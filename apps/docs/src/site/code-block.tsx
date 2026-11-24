@@ -25,7 +25,7 @@ export function CodeBlock({ code, language = "tsx", fileName, collapsible = fals
           <span className="truncate">{fileName}</span>
         </div>
       )}
-      <div className="absolute top-1.5 right-1.5 z-10">
+      <div className="absolute top-1.5 right-1.5 z-10 rounded-full bg-surface">
         <CopyButton text={code} />
       </div>
       <pre
