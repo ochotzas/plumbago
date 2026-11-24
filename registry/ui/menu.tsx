@@ -1,7 +1,7 @@
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu"
 import { Menu as BaseMenu } from "@base-ui/react/menu"
-import type { ComponentProps, ReactNode } from "react"
 import { cn } from "@plumbago/lib/cn"
+import type { ComponentProps, ReactNode } from "react"
 
 const panel = cn(
   "flex max-h-(--available-height) w-max max-w-[min(280px,var(--available-width))] min-w-[200px] flex-col overflow-y-auto overscroll-contain rounded-md bg-surface p-1.5 text-ink shadow-float outline-none",
@@ -31,9 +31,10 @@ type Placement = {
   alignOffset?: number
 }
 
-export type MenuContentProps = Omit<ComponentProps<typeof BaseMenu.Popup>, "className"> & Placement & {
-  className?: string
-}
+export type MenuContentProps = Omit<ComponentProps<typeof BaseMenu.Popup>, "className"> &
+  Placement & {
+    className?: string
+  }
 
 export function MenuContent({ side = "bottom", align = "start", sideOffset = 6, alignOffset = 0, className, ...props }: MenuContentProps) {
   return (
@@ -79,7 +80,11 @@ function ItemContent({ icon, subtitle, trailing, children }: ItemContentProps) {
 
 function TrailingValue({ children }: { children?: ReactNode }) {
   if (!children) return null
-  return <span data-slot="menu-item-value" className="shrink-0 text-[15px] text-ink-2 tabular-nums">{children}</span>
+  return (
+    <span data-slot="menu-item-value" className="shrink-0 text-[15px] text-ink-2 tabular-nums">
+      {children}
+    </span>
+  )
 }
 
 export type MenuItemProps = Omit<ComponentProps<typeof BaseMenu.Item>, "className" | "children"> & {

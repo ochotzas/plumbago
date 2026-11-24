@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { dirname, join, relative } from "node:path"
-import { installPackages, detectPackageManager } from "../install.ts"
+import { detectPackageManager, installPackages } from "../install.ts"
 import { bold, dim, green, say, yellow } from "../output.ts"
 import { readConfig, readPackageJson } from "../project.ts"
 import { registrySource, resolveItems } from "../registry.ts"
@@ -63,10 +63,13 @@ export async function add(names: string[], options: AddOptions) {
     for (const file of item.files) {
       const target = targetPath(options.cwd, config, file)
       const fromDir = dirname(target)
-      const content = file.type === "style" ? file.content : rewriteImports(file.content, {
-        ui: importBase(options.cwd, config, "ui", fromDir),
-        lib: importBase(options.cwd, config, "lib", fromDir),
-      })
+      const content =
+        file.type === "style"
+          ? file.content
+          : rewriteImports(file.content, {
+              ui: importBase(options.cwd, config, "ui", fromDir),
+              lib: importBase(options.cwd, config, "lib", fromDir),
+            })
       const shown = relative(options.cwd, target)
       if (existsSync(target)) {
         const current = await readFile(target, "utf8")

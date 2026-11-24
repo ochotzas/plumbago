@@ -1,5 +1,5 @@
-import { useState } from "react"
 import { Select, SelectContent, SelectGroup, SelectGroupLabel, SelectItem, SelectLabel, SelectSeparator, SelectTrigger } from "@plumbago/ui/select"
+import { useState } from "react"
 import { Stage, Stages } from "../site/stage.tsx"
 
 export const order = 80
@@ -94,9 +94,7 @@ export default function SelectDemo() {
           <div className="flex items-center justify-between gap-3">
             <h3 className="m-0 text-headline font-semibold">Mains</h3>
             <Select variant="popup" items={sorts} value={sort} onValueChange={(value) => value && setSort(value)}>
-              <SelectTrigger aria-label="Sort dishes">
-                {(value: Sort) => `Sort: ${sorts[value]}`}
-              </SelectTrigger>
+              <SelectTrigger aria-label="Sort dishes">{(value: Sort) => `Sort: ${sorts[value]}`}</SelectTrigger>
               <SelectContent>
                 {Object.entries(sorts).map(([value, label]) => (
                   <SelectItem key={value} value={value}>

@@ -20,6 +20,8 @@ export function installPackages(cwd: string, packages: string[]) {
   return new Promise<void>((resolve, reject) => {
     const child = spawn(manager, args, { cwd, stdio: "inherit", shell: process.platform === "win32" })
     child.on("error", () => reject(new CliError(`Couldn't run ${manager}. Install these yourself: ${packages.join(" ")}`)))
-    child.on("exit", (code) => (code === 0 ? resolve() : reject(new CliError(`${manager} exited with code ${code}. Install these yourself: ${packages.join(" ")}`))))
+    child.on("exit", (code) =>
+      code === 0 ? resolve() : reject(new CliError(`${manager} exited with code ${code}. Install these yourself: ${packages.join(" ")}`)),
+    )
   })
 }

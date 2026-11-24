@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises"
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { basename, extname, join } from "node:path"
 
 export type RegistryFileType = "ui" | "lib" | "style"
@@ -46,9 +46,11 @@ function importsOf(content: string) {
 
 async function readMeta(folder: string, name: string) {
   const metaPath = join(sourceDir, folder, `${name}.json`)
-  const meta = JSON.parse(await readFile(metaPath, "utf8").catch(() => {
-    throw new Error(`Missing ${metaPath} with a title and description for "${name}".`)
-  }))
+  const meta = JSON.parse(
+    await readFile(metaPath, "utf8").catch(() => {
+      throw new Error(`Missing ${metaPath} with a title and description for "${name}".`)
+    }),
+  )
   if (typeof meta.title !== "string" || typeof meta.description !== "string") {
     throw new Error(`${metaPath} needs a string title and description.`)
   }

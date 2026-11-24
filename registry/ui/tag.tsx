@@ -1,5 +1,5 @@
-import { type ComponentProps, type ReactNode, useId } from "react"
 import { cn } from "@plumbago/lib/cn"
+import { type ComponentProps, type ReactNode, useId } from "react"
 
 const variants = {
   neutral: "bg-track text-ink",
@@ -41,7 +41,10 @@ export function Tag({ variant = "neutral", icon, onRemove, removeLabel, classNam
       {...props}
     >
       {icon && (
-        <span aria-hidden="true" className="-ml-px grid shrink-0 place-items-center [&_svg]:size-3 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:[stroke-width:2.2]">
+        <span
+          aria-hidden="true"
+          className="-ml-px grid shrink-0 place-items-center [&_svg]:size-3 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:[stroke-width:2.2]"
+        >
           {icon}
         </span>
       )}

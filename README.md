@@ -20,12 +20,17 @@ npx plumbago list
 
 ```sh
 bun install
-bun run dev
-bun test
-bun run build
+bun run dev            docs site
+bun run new <name>   scaffold a component
+bun run shots <name> screenshot it in light, dark and on a phone
+bun run check        lint, typecheck, tests and build
 ```
 
 - `registry/` the components, helpers and theme: the source of truth
 - `packages/cli/` the `plumbago` command, with the registry bundled in
 - `apps/docs/` the docs site, which also serves the registry as JSON
-- `CONVENTIONS.md` how components are written
+- `AGENTS.md` how the project works and how components are written (Claude reads it through `CLAUDE.md`)
+
+## License
+
+Apache 2.0

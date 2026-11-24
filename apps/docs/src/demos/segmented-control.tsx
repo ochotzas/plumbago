@@ -1,5 +1,5 @@
-import { useState } from "react"
 import { SegmentedControl, SegmentedControlItem, SegmentedControlList, SegmentedControlPanel, SegmentedControlRoot } from "@plumbago/ui/segmented-control"
+import { useState } from "react"
 import { Stage, Stages } from "../site/stage.tsx"
 
 export const order = 70

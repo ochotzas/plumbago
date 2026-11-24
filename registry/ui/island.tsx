@@ -1,7 +1,7 @@
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
-import type { ComponentProps } from "react"
 import { cn } from "@plumbago/lib/cn"
+import type { ComponentProps } from "react"
 
 type PartProps<T extends keyof React.JSX.IntrinsicElements = "div"> = Omit<ComponentProps<T>, "className"> & { className?: string }
 
@@ -10,13 +10,7 @@ export type IslandProps = PartProps<"div"> & {
 }
 
 export function Island({ variant = "content", className, ...props }: IslandProps) {
-  return (
-    <div
-      data-slot="island"
-      className={cn("on-surface rounded-lg bg-surface", variant === "list" ? "overflow-hidden" : "p-6", className)}
-      {...props}
-    />
-  )
+  return <div data-slot="island" className={cn("on-surface rounded-lg bg-surface", variant === "list" ? "overflow-hidden" : "p-6", className)} {...props} />
 }
 
 export function IslandLabel({ className, ...props }: PartProps<"div">) {
@@ -52,20 +46,17 @@ export function ListRow({ render, done, className, ...props }: ListRowProps) {
 }
 
 export function ListRowIcon({ className, ...props }: PartProps<"span">) {
-  return (
-    <span
-      data-slot="list-row-icon"
-      className={cn("grid size-6 shrink-0 place-items-center text-ink-2 [&_svg]:size-6", className)}
-      {...props}
-    />
-  )
+  return <span data-slot="list-row-icon" className={cn("grid size-6 shrink-0 place-items-center text-ink-2 [&_svg]:size-6", className)} {...props} />
 }
 
 export function ListRowThumb({ className, ...props }: PartProps<"span">) {
   return (
     <span
       data-slot="list-row-thumb"
-      className={cn("grid size-9 shrink-0 place-items-center overflow-hidden rounded-sm bg-track text-ink-2 [&_svg]:size-5 [&_img]:size-full [&_img]:object-cover", className)}
+      className={cn(
+        "grid size-9 shrink-0 place-items-center overflow-hidden rounded-sm bg-track text-ink-2 [&_svg]:size-5 [&_img]:size-full [&_img]:object-cover",
+        className,
+      )}
       {...props}
     />
   )

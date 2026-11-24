@@ -1,6 +1,6 @@
 import { Select as BaseSelect } from "@base-ui/react/select"
-import { createContext, useContext, type ComponentProps, type ReactNode } from "react"
 import { cn } from "@plumbago/lib/cn"
+import { type ComponentProps, createContext, type ReactNode, useContext } from "react"
 
 export type SelectVariant = "field" | "popup"
 

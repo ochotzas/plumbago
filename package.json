@@ -12,17 +12,25 @@
     "dev": "bun run build:registry && bun run --cwd apps/docs dev",
     "build": "bun run build:registry && bun run build:cli && bun run --cwd apps/docs build",
     "typecheck": "tsc -p tsconfig.json --noEmit && bun run --cwd packages/cli typecheck && bun run --cwd apps/docs typecheck",
-    "test": "bun test"
+    "test": "bun test",
+    "new": "bun scripts/new-component.ts",
+    "shots": "bun scripts/screenshots.ts",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "check": "bun run lint && bun run typecheck && bun test && bun run build"
   },
   "devDependencies": {
     "@base-ui/react": "^1.9.0",
+    "@biomejs/biome": "2.6.8",
     "@types/bun": "latest",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "clsx": "^2.1.1",
+    "playwright": "1.65.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwind-merge": "^3.7.1",
     "typescript": "^7.0.2"
-  }
+  },
+  "license": "Apache-2.0"
 }

@@ -8,21 +8,21 @@ export default function SwitchDemo() {
   return (
     <Stages>
       <div className="grid gap-3">
-      <Stage label="On the page">
-        <div className="flex flex-wrap items-center gap-6">
-          <Switch aria-label="Accept online orders" defaultChecked />
-          <Switch aria-label="Show prices" />
-          <Switch aria-label="Archived" disabled />
-          <Switch aria-label="Locked on" defaultChecked disabled />
-        </div>
-      </Stage>
-      <Stage label="Inside an island" tone="surface">
-        <div className="flex flex-wrap items-center gap-6">
-          <Switch aria-label="Notify the kitchen" defaultChecked />
-          <Switch aria-label="Notify the bar" />
-          <Switch aria-label="Notify the host" disabled />
-        </div>
-      </Stage>
+        <Stage label="On the page">
+          <div className="flex flex-wrap items-center gap-6">
+            <Switch aria-label="Accept online orders" defaultChecked />
+            <Switch aria-label="Show prices" />
+            <Switch aria-label="Archived" disabled />
+            <Switch aria-label="Locked on" defaultChecked disabled />
+          </div>
+        </Stage>
+        <Stage label="Inside an island" tone="surface">
+          <div className="flex flex-wrap items-center gap-6">
+            <Switch aria-label="Notify the kitchen" defaultChecked />
+            <Switch aria-label="Notify the bar" />
+            <Switch aria-label="Notify the host" disabled />
+          </div>
+        </Stage>
       </div>
       <Stage label="Trailing control in rows">
         <Island variant="list">

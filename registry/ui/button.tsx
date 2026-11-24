@@ -1,6 +1,6 @@
 import { Button as BaseButton } from "@base-ui/react/button"
-import type { ComponentProps } from "react"
 import { cn } from "@plumbago/lib/cn"
+import type { ComponentProps } from "react"
 
 const variants = {
   primary: "bg-ink text-on-ink",
@@ -54,7 +54,7 @@ export function Button({ variant = "primary", size = "md", loading = false, disa
 function ButtonSpinner() {
   return (
     <span className="absolute inset-0 grid place-items-center" aria-hidden="true">
-      <svg viewBox="0 0 20 20" className="size-5 animate-spin-turn fill-none stroke-current">
+      <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 animate-spin-turn fill-none stroke-current">
         <circle cx="10" cy="10" r="7.5" strokeWidth="2.25" className="opacity-25" />
         <path d="M10 2.5a7.5 7.5 0 0 1 7.5 7.5" strokeWidth="2.25" strokeLinecap="round" />
       </svg>

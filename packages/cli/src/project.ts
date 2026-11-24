@@ -79,9 +79,7 @@ async function readTsconfigPaths(cwd: string) {
     try {
       const parsed = JSON.parse(stripJsonc(await readFile(path, "utf8"))) as { compilerOptions?: { paths?: Record<string, string[]> } }
       if (parsed.compilerOptions?.paths) return parsed.compilerOptions.paths
-    } catch {
-      continue
-    }
+    } catch {}
   }
   return null
 }

@@ -4,4 +4,9 @@ import { App } from "./site/app.tsx"
 import "./index.css"
 
 const root = document.getElementById("root")
-if (root) createRoot(root).render(<StrictMode><App /></StrictMode>)
+if (root)
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )

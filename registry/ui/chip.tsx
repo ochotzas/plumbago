@@ -1,7 +1,7 @@
 import { Toggle } from "@base-ui/react/toggle"
 import { ToggleGroup } from "@base-ui/react/toggle-group"
-import type { ComponentProps } from "react"
 import { cn } from "@plumbago/lib/cn"
+import type { ComponentProps } from "react"
 
 export type ChipProps = Omit<ComponentProps<typeof Toggle>, "className"> & {
   className?: string

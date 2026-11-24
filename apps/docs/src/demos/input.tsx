@@ -7,7 +7,12 @@ export default function InputDemo() {
   return (
     <Stages>
       <Stage label="On the page">
-        <TextField label="Dish name" placeholder="Slow-roasted lamb shoulder" defaultValue="Smoked aubergine" description="Shown on the menu and on printed tickets." />
+        <TextField
+          label="Dish name"
+          placeholder="Slow-roasted lamb shoulder"
+          defaultValue="Smoked aubergine"
+          description="Shown on the menu and on printed tickets."
+        />
         <TextField label="Price" placeholder="0.00" inputMode="decimal" error="Enter a price, like 14.50." />
         <TextField label="Kitchen station" defaultValue="Grill" disabled />
         <SearchInput placeholder="Search dishes" aria-label="Search dishes" />

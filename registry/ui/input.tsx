@@ -1,7 +1,7 @@
 import { Field } from "@base-ui/react/field"
 import { Input as BaseInput } from "@base-ui/react/input"
-import type { ComponentProps, ReactNode } from "react"
 import { cn } from "@plumbago/lib/cn"
+import type { ComponentProps, ReactNode } from "react"
 
 type WithClassName<T> = Omit<T, "className"> & { className?: string }
 
@@ -61,11 +61,7 @@ export function SearchInput({ className, ...props }: WithClassName<ComponentProp
         <circle cx="11" cy="11" r="6.5" />
         <path d="m16 16 4 4" />
       </svg>
-      <BaseInput
-        type="search"
-        className={cn(inputStyle, "h-11 pr-4 pl-10 [&::-webkit-search-cancel-button]:appearance-none", className)}
-        {...props}
-      />
+      <BaseInput type="search" className={cn(inputStyle, "h-11 pr-4 pl-10 [&::-webkit-search-cancel-button]:appearance-none", className)} {...props} />
     </div>
   )
 }

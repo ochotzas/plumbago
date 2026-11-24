@@ -1,6 +1,6 @@
 import { Tabs } from "@base-ui/react/tabs"
-import type { ComponentProps, CSSProperties, ReactNode } from "react"
 import { cn } from "@plumbago/lib/cn"
+import type { ComponentProps, CSSProperties, ReactNode } from "react"
 
 const movingLeft = "left var(--pb-dur-spring-fast) var(--pb-spring-fast), right var(--pb-dur-spring-slow) var(--pb-spring-slow)"
 const movingRight = "left var(--pb-dur-spring-slow) var(--pb-spring-slow), right var(--pb-dur-spring-fast) var(--pb-spring-fast)"

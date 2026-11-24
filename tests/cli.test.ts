@@ -1,11 +1,11 @@
 import { afterEach, beforeAll, describe, expect, test } from "bun:test"
 import { existsSync } from "node:fs"
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises"
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { fontImport } from "../packages/cli/src/commands/add.ts"
 import { run } from "../packages/cli/src/index.ts"
 import { stripJsonc } from "../packages/cli/src/project.ts"
-import { fontImport } from "../packages/cli/src/commands/add.ts"
 import { writeRegistry } from "../scripts/build-registry.ts"
 
 const registryDir = join(import.meta.dir, "../.tmp/registry")
@@ -22,7 +22,10 @@ afterEach(async () => {
 async function makeProject(options: { alias: boolean; css?: string }) {
   const dir = await mkdtemp(join(tmpdir(), "plumbago-"))
   projects.push(dir)
-  await writeFile(join(dir, "package.json"), JSON.stringify({ name: "app", dependencies: { react: "^19.0.0", "react-dom": "^19.0.0", clsx: "^2.0.0" }, devDependencies: { tailwindcss: "^4.0.0" } }))
+  await writeFile(
+    join(dir, "package.json"),
+    JSON.stringify({ name: "app", dependencies: { react: "^19.0.0", "react-dom": "^19.0.0", clsx: "^2.0.0" }, devDependencies: { tailwindcss: "^4.0.0" } }),
+  )
   if (options.alias) await writeFile(join(dir, "tsconfig.json"), `{\n  // app config\n  "compilerOptions": { "paths": { "@/*": ["./src/*"] }, },\n}\n`)
   const css = options.css ?? "src/index.css"
   await mkdir(join(dir, css, ".."), { recursive: true })
@@ -72,7 +75,10 @@ describe("tsconfig detection", () => {
   test("reads the @ alias from Vite's commented tsconfig.app.json", async () => {
     const dir = await makeProject({ alias: false })
     await writeFile(join(dir, "tsconfig.json"), JSON.stringify({ files: [], references: [{ path: "./tsconfig.app.json" }] }))
-    await writeFile(join(dir, "tsconfig.app.json"), `{\n  "compilerOptions": {\n    /* Bundler mode */\n    "moduleResolution": "bundler",\n    "paths": { "@/*": ["./src/*"] },\n    /* Linting */\n    "strict": true, // on\n  },\n  "include": ["src"]\n}\n`)
+    await writeFile(
+      join(dir, "tsconfig.app.json"),
+      `{\n  "compilerOptions": {\n    /* Bundler mode */\n    "moduleResolution": "bundler",\n    "paths": { "@/*": ["./src/*"] },\n    /* Linting */\n    "strict": true, // on\n  },\n  "include": ["src"]\n}\n`,
+    )
     await quiet(["init", "--cwd", dir, "--registry", registryDir, "--no-install"])
     const config = JSON.parse(await readFile(join(dir, "plumbago.json"), "utf8"))
     expect(config.aliases).toEqual({ ui: "@/components/ui", lib: "@/lib" })

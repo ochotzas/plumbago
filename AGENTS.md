@@ -1,0 +1,58 @@
+# Plumbago
+
+Plumbago is the Graphite design system as copy-in React components, in the spirit of shadcn/ui but with its own CLI and registry. Base UI gives behavior and accessibility, Tailwind CSS v4 gives style, and `npx plumbago add <name>` copies a component's source into a project, which then owns it. Plumbago is the old name for graphite.
+
+## Layout
+
+- `registry/` the source of truth that gets copied into projects
+  - `ui/<name>.tsx` a component, `ui/<name>.json` its `{ "title", "description" }`
+  - `lib/cn.ts` (+ `cn.json`) the class-merging helper, aware of Plumbago's tokens
+  - `styles/plumbago.css` (+ `plumbago.json`) the theme: Graphite tokens as `--pb-*` variables, light and dark, mapped to Tailwind utilities with `@theme inline`
+- `scripts/build-registry.ts` turns `registry/` into JSON items (one per component plus `index.json`) in `apps/docs/public/r`. It works out npm dependencies from imports (versions pinned from the root `package.json`) and registry dependencies from `@plumbago/*` imports, and fails on relative imports, unpinned packages or missing metadata.
+- `packages/cli/` the `plumbago` npm package. `src/main.ts` is the bin entry, `src/index.ts` exports `run(argv)` for tests, `src/commands/{init,add,list}.ts` do the work. The built registry is bundled into `dist/registry`, so the CLI works offline; `--registry <url|folder>` or `PLUMBAGO_REGISTRY` points it elsewhere.
+- `apps/docs/` a Vite + React site. It finds components through `import.meta.glob` on `registry/ui/*.json` and `src/demos/*.tsx`, so adding a component never means editing a list. `src/site/stage.tsx` has the `Stage`/`Stages` frames every demo uses.
+- `tests/` Bun tests: CLI end to end in temp projects, and registry rules.
+
+## Commands
+
+```
+bun install
+bun run dev                  docs site with live reload
+bun run new <name> "Title"   scaffold registry/ui/<name>.tsx, .json and the demo
+bun run shots [sections...]  build, then screenshot docs sections at 1440 light/dark and 390 into .tmp/shots; fails on console errors or sideways scroll
+bun run check                lint + typecheck + tests + build; must pass before every commit
+bun run format               Biome fix and format
+```
+
+## Hard rules
+
+- **No code comments and no doc strings, in any file**, including config and CSS. Names and structure explain the code. `tests/registry.test.ts` fails on comments in registry files.
+- Look and behavior come from Graphite, in `/Users/olger/Desktop/Projects/design` (also the `graphite` skill for Claude): `components.md`, `motion.md`, `foundations.md`, `checklist.md`, and the working HTML references in `examples/` (`showcase.html`, `selectors.html`, `motion.html`). When Graphite and a habit disagree, Graphite wins.
+- Behavior and accessibility come from Base UI (`@base-ui/react`). Its docs ship in `node_modules/@base-ui/react/docs/react/` (`components/*.md`, `handbook/*.md`, `utils/`). They are the source of truth for its API; don't rely on memory of older Base UI or Radix.
+- Inside `registry/`, import other registry files only as `@plumbago/lib/<name>` and `@plumbago/ui/<name>`, never relatively. The CLI rewrites these per project.
+- Only import npm packages pinned in the root `package.json`. Adding one means adding it there first.
+- Components must work when copied into a fresh Vite + React + Tailwind v4 app with strict TypeScript (`erasableSyntaxOnly`, `verbatimModuleSyntax`, `noUnusedLocals`). No enums, no namespaces, no parameter properties.
+
+## Writing a component
+
+- Start with `bun run new <name> "Title"`, then write `registry/ui/<name>.tsx`, the one-sentence description in `<name>.json` (Graphite voice: plain, specific, no hype), and a demo with realistic content (a restaurant menu app or a tasks app), shown on the page and inside an island, with every state worth seeing.
+- `registry/ui/button.tsx` is the reference. Named exports only. Accept `className?: string` (string only) and pass it last through `cn(...)`. Put `data-slot="<name>"` on the root and `data-slot="<name>-<part>"` on parts. Wrap Base UI parts and keep their props; export named parts for compound components.
+- Tokens are Tailwind utilities:
+  - color: `bg-bg bg-surface bg-press bg-track text-ink text-ink-2 text-ink-3 text-on-ink bg-ink border-line ring-ring bg-scrim`, `accent success warning danger` and their `-tint`, categories `cat-<slate|sage|sand|clay|rose|lilac>` with `-tint` and `-text`
+  - context fills `bg-fill-secondary` (secondary buttons, chips) and `bg-fill-field` (inputs): they switch on their own inside an `on-surface` container such as `Island`
+  - type `text-caption text-footnote text-body text-headline text-title2 text-title1 text-stat`; radius `rounded-sm` 8, `rounded-md` 14, `rounded-lg` 22, `rounded-xl` 34, `rounded-full`; `shadow-float`; spacing `p-gutter`, `max-w-read`, `max-w-app`
+  - motion `ease-spring duration-spring` (and `-fast`, `-slow`), `ease-out ease-in duration-fast duration-base`, `active:scale-press`, animations `animate-pop-in animate-menu-in animate-fade-out animate-sheet-in animate-dialog-in animate-toast-in animate-skeleton animate-spin-turn`
+- Prefer Base UI's `data-starting-style` / `data-ending-style` transitions so motion can be interrupted. Animate transform, opacity and filter only. Reduced motion is handled globally by the theme. No looping motion on things that aren't loading.
+- Popups: `rounded-md bg-surface p-1.5 shadow-float`, `origin-(--transform-origin)`, open with spring scale 0.96 → 1 + fade, close with a fast fade, stay inside the screen.
+- Touch targets reach 44px; use an invisible `after:` hit area when the visual is smaller. Decorative SVGs get `aria-hidden="true"`.
+- Before calling it done: `bun run check`, then `bun run shots <name>` and look at all three screenshots against Graphite's `checklist.md`.
+
+## Changing the CLI
+
+- Keep it dependency-free (Node built-ins only) and runnable on Node 20+.
+- Every behavior change gets a test in `tests/cli.test.ts` that runs `run([...])` against a temp project with `--registry .tmp/registry --no-install`.
+- Messages are plain sentences that say what to do next.
+
+## Releasing
+
+- Bump `packages/cli/package.json` version, then `bun run build` (which bundles the registry into the CLI) and `npm publish` from `packages/cli`. Tag `v<version>` on main. The repo is private for now; ask before publishing anything.

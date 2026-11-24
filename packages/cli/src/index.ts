@@ -52,4 +52,3 @@ export async function run(argv: string[]) {
   if (command === "list") return list({ cwd, registry: values.registry })
   throw new CliError(`Unknown command "${command}". Run "npx plumbago --help".`)
 }
-

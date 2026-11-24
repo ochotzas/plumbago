@@ -6,7 +6,11 @@ type DemoModule = { default: ComponentType; order?: number }
 const metas = import.meta.glob<Meta>("../../../../registry/ui/*.json", { eager: true, import: "default" })
 const demos = import.meta.glob<DemoModule>("../demos/*.tsx", { eager: true })
 
-const nameOf = (path: string) => path.split("/").at(-1)?.replace(/\.(json|tsx)$/, "") ?? path
+const nameOf = (path: string) =>
+  path
+    .split("/")
+    .at(-1)
+    ?.replace(/\.(json|tsx)$/, "") ?? path
 
 export type Entry = Meta & { name: string; Demo: ComponentType | null; order: number }
 
