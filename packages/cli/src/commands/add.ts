@@ -31,17 +31,25 @@ export function rewriteImports(content: string, bases: { ui: string; lib: string
   return content.replaceAll("@plumbago/ui/", `${bases.ui}/`).replaceAll("@plumbago/lib/", `${bases.lib}/`)
 }
 
+export const fontImport = '@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap");'
+
 async function linkTheme(cwd: string, config: PlumbagoConfig, themeFile: string) {
   const cssPath = join(cwd, config.css)
   const css = await readFile(cssPath, "utf8")
   const importPath = `./${relative(dirname(cssPath), themeFile)}`
-  if (css.includes(importPath)) return false
-  const line = `@import "${importPath}";`
   const lines = css.split("\n")
-  const tailwindAt = lines.findIndex((text) => /@import\s+["']tailwindcss["']/.test(text))
-  lines.splice(tailwindAt + 1, 0, line)
-  await writeFile(cssPath, lines.join("\n"))
-  return true
+  let changed = false
+  if (!css.includes(importPath)) {
+    const tailwindAt = lines.findIndex((text) => /@import\s+["']tailwindcss["']/.test(text))
+    lines.splice(tailwindAt + 1, 0, `@import "${importPath}";`)
+    changed = true
+  }
+  if (!/family=Figtree/.test(css)) {
+    lines.unshift(fontImport)
+    changed = true
+  }
+  if (changed) await writeFile(cssPath, lines.join("\n"))
+  return changed
 }
 
 export async function add(names: string[], options: AddOptions) {

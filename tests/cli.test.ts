@@ -5,6 +5,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { run } from "../packages/cli/src/index.ts"
 import { stripJsonc } from "../packages/cli/src/project.ts"
+import { fontImport } from "../packages/cli/src/commands/add.ts"
 import { writeRegistry } from "../scripts/build-registry.ts"
 
 const registryDir = join(import.meta.dir, "../.tmp/registry")
@@ -49,7 +50,9 @@ describe("init", () => {
     expect(existsSync(join(dir, "src/plumbago.css"))).toBe(true)
     expect(existsSync(join(dir, "src/lib/cn.ts"))).toBe(true)
     const css = await readFile(join(dir, "src/index.css"), "utf8")
-    expect(css.split("\n").slice(0, 2)).toEqual(['@import "tailwindcss";', '@import "./plumbago.css";'])
+    expect(css.split("\n").slice(0, 3)).toEqual([fontImport, '@import "tailwindcss";', '@import "./plumbago.css";'])
+    await quiet(["init", "--cwd", dir, "--registry", registryDir, "--no-install", "--force"])
+    expect((await readFile(join(dir, "src/index.css"), "utf8")).match(/family=Figtree/g)?.length).toBe(1)
   })
 
   test("refuses to run twice without --force", async () => {
