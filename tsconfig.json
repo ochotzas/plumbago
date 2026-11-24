@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["bun"],
+    "paths": {
+      "@plumbago/ui/*": ["./registry/ui/*"],
+      "@plumbago/lib/*": ["./registry/lib/*"]
+    }
+  },
+  "include": ["registry", "scripts", "tests"]
+}

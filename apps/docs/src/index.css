@@ -1,0 +1,3 @@
+@import "tailwindcss";
+@import "../../../registry/styles/plumbago.css";
+@source "../../../registry";

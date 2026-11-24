@@ -1,0 +1,17 @@
+{
+  "name": "plumbago",
+  "version": "0.1.0",
+  "description": "Add Plumbago components to your React + Tailwind project. Calm, graphite-toned, Apple-simple.",
+  "type": "module",
+  "bin": { "plumbago": "dist/index.js" },
+  "files": ["dist"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "bun build src/index.ts --target node --outfile dist/index.js && bun scripts/copy-registry.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "@types/node": "^24.0.0"
+  }
+}

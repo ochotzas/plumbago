@@ -1,0 +1,31 @@
+# Plumbago
+
+Calm, graphite-toned React components you copy into your project and own. Built on [Base UI](https://base-ui.com) and Tailwind CSS v4, styled by the Graphite design system.
+
+Plumbago is the old name for graphite, the stuff inside pencils.
+
+## Use it
+
+In a React project with Tailwind CSS v4:
+
+```sh
+npx plumbago init
+npx plumbago add button select menu
+npx plumbago list
+```
+
+`init` writes `plumbago.json`, copies the theme next to your Tailwind CSS file and imports it, and adds the `cn` helper. `add` copies components and whatever they need into `components/ui`, rewrites their imports for your project and installs missing packages. Files you've changed are kept unless you pass `--overwrite`.
+
+## Work on it
+
+```sh
+bun install
+bun run dev
+bun test
+bun run build
+```
+
+- `registry/` the components, helpers and theme: the source of truth
+- `packages/cli/` the `plumbago` command, with the registry bundled in
+- `apps/docs/` the docs site, which also serves the registry as JSON
+- `CONVENTIONS.md` how components are written
