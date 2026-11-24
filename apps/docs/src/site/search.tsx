@@ -47,7 +47,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
               open
               inline
               items={searchGroups}
-              itemToStringValue={(item: NavItem) => `${item.title} ${item.description}`}
+              itemToStringValue={(item: NavItem) => [item.title, ...(item.keywords ?? []), item.description].join(" ")}
               autoHighlight="always"
               keepHighlight
             >

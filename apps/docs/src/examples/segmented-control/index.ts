@@ -2,6 +2,8 @@ import { Columns3 } from "lucide-react"
 
 export const icon = Columns3
 
+export const aliases = ["tabs", "toggle group"]
+
 export const usage = `import { SegmentedControl, SegmentedControlItem } from "@plumbago/ui/segmented-control"
 
 <SegmentedControl aria-label="Order type" defaultValue="dine-in">

@@ -2,6 +2,8 @@ import { PanelBottom } from "lucide-react"
 
 export const icon = PanelBottom
 
+export const aliases = ["dialog", "drawer", "modal", "alert dialog"]
+
 export const usage = `import { Sheet, SheetContent, SheetTrigger } from "@plumbago/ui/sheet"
 
 <Sheet>

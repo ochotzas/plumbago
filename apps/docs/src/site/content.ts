@@ -2,7 +2,7 @@ import type { LucideIcon } from "lucide-react"
 import type { ComponentType } from "react"
 
 type Meta = { title: string; description: string }
-type ExampleIndex = { icon: LucideIcon; usage: string; examples: string[] }
+type ExampleIndex = { icon: LucideIcon; aliases?: string[]; usage: string; examples: string[] }
 
 const metas = import.meta.glob<Meta>("../../../../registry/ui/*.json", { eager: true, import: "default" })
 const sources = import.meta.glob<string>("../../../../registry/ui/*.tsx", { eager: true, query: "?raw", import: "default" })
@@ -25,6 +25,7 @@ export type DocsComponent = {
   description: string
   path: string
   icon: LucideIcon | null
+  aliases: string[]
   usage: string
   source: string
   packages: string[]
@@ -78,6 +79,7 @@ function componentFrom(metaPath: string, meta: Meta): DocsComponent {
     ...meta,
     path: `/components/${name}`,
     icon: index?.icon ?? null,
+    aliases: index?.aliases ?? [],
     usage: displayCode(index?.usage ?? ""),
     source: displayCode(source),
     packages: [...new Set(external.map(packageNameOf))].sort(),

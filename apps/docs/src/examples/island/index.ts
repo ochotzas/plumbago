@@ -2,6 +2,8 @@ import { LayoutList } from "lucide-react"
 
 export const icon = LayoutList
 
+export const aliases = ["card", "list"]
+
 export const usage = `import { Island, ListRow, ListRowText, ListRowTitle, ListRowValue } from "@plumbago/ui/island"
 
 <Island variant="list">

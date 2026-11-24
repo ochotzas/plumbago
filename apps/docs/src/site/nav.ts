@@ -1,7 +1,7 @@
 import { BookOpen, Download, type LucideIcon, Palette, SquareDashed, SquareTerminal } from "lucide-react"
 import { components } from "./content.ts"
 
-export type NavItem = { title: string; path: string; icon: LucideIcon; description: string }
+export type NavItem = { title: string; path: string; icon: LucideIcon; description: string; keywords?: string[] }
 export type NavGroup = { title: string; items: NavItem[] }
 
 export const guides: NavItem[] = [
@@ -16,6 +16,7 @@ export const componentItems: NavItem[] = components.map((component) => ({
   path: component.path,
   icon: component.icon ?? SquareDashed,
   description: component.description,
+  keywords: component.aliases,
 }))
 
 export const navGroups: NavGroup[] = [

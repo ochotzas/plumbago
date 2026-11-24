@@ -2,6 +2,8 @@ import { ChevronsUpDown } from "lucide-react"
 
 export const icon = ChevronsUpDown
 
+export const aliases = ["dropdown", "picker"]
+
 export const usage = `import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger } from "@plumbago/ui/select"
 
 <Select items={{ daily: "Every day", weekly: "Every week" }} defaultValue="daily">
