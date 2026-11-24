@@ -1,6 +1,7 @@
-import { FieldDescription, FieldLabel, FieldRoot, Input } from "@plumbago/ui/input"
+import { FieldDescription, FieldLabel, FieldRoot } from "@plumbago/ui/field"
+import { Input } from "@plumbago/ui/input"
 
-export default function InputBuiltFromParts() {
+export default function FieldDemo() {
   return (
     <FieldRoot className="max-w-sm">
       <FieldLabel>Table name</FieldLabel>
