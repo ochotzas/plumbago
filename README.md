@@ -28,7 +28,7 @@ bun run check        lint, typecheck, tests and build
 
 - `registry/` the components, helpers and theme: the source of truth
 - `packages/cli/` the `plumbago` command, with the registry bundled in
-- `apps/docs/` the docs site, which also serves the registry as JSON
+- `apps/docs/` the docs site, which also serves the registry as JSON. `bun run build` puts a static site in `apps/docs/dist` that works on any static host; page links fall back to the app through `_redirects` (Netlify, Cloudflare Pages) or `404.html` (GitHub Pages)
 - `AGENTS.md` how the project works and how components are written (Claude reads it through `CLAUDE.md`)
 
 ## License
