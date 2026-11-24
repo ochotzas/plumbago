@@ -1,0 +1,103 @@
+import { Check, Copy } from "lucide-react"
+import { useMemo, useState } from "react"
+import { SugarHigh, tokenize } from "sugar-high/core"
+
+type CodeBlockProps = {
+  code: string
+  language?: "tsx" | "shell" | "css" | "json"
+  fileName?: string
+  collapsible?: boolean
+  className?: string
+}
+
+const collapsedLines = 14
+
+export function CodeBlock({ code, language = "tsx", fileName, collapsible = false, className = "" }: CodeBlockProps) {
+  const tokens = useMemo(() => (language === "shell" ? [{ value: code, className: "", offset: 0 }] : highlightedTokens(code)), [code, language])
+  const long = collapsible && code.split("\n").length > collapsedLines
+  const [expanded, setExpanded] = useState(false)
+  const collapsed = long && !expanded
+
+  return (
+    <div data-code-block className={`group/code relative min-w-0 overflow-hidden rounded-lg bg-surface ${className}`}>
+      {fileName && (
+        <div className="flex h-11 items-center gap-2 border-b border-line pr-14 pl-5 font-mono text-[13px] text-ink-2">
+          <span className="truncate">{fileName}</span>
+        </div>
+      )}
+      <div className="absolute top-1.5 right-1.5 z-10">
+        <CopyButton text={code} />
+      </div>
+      <pre
+        className={`m-0 overflow-x-auto py-4 pr-14 pl-5 font-mono text-[13px]/[22px] text-ink ${collapsed ? "max-h-[340px] overflow-y-hidden" : "max-h-[640px]"}`}
+      >
+        <code className={language === "shell" ? "before:mr-3 before:text-ink-3 before:content-['$']" : undefined}>
+          {tokens.map((token) => (
+            <span key={token.offset} className={token.className}>
+              {token.value}
+            </span>
+          ))}
+        </code>
+      </pre>
+      {long && (
+        <div
+          className={
+            collapsed
+              ? "absolute inset-x-0 bottom-0 flex h-28 items-end justify-center bg-linear-to-t from-surface from-30% to-transparent pb-4"
+              : "flex justify-center pb-4"
+          }
+        >
+          <button
+            type="button"
+            onClick={() => setExpanded(!expanded)}
+            className="h-9 rounded-full bg-fill-secondary px-4 text-[15px] font-semibold text-ink transition-[scale] duration-spring ease-spring active:scale-press"
+          >
+            {collapsed ? "Show all code" : "Show less"}
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function CopyButton({ text, label = "Copy code" }: { text: string; label?: string }) {
+  const [copied, setCopied] = useState(false)
+  const copy = async () => {
+    await navigator.clipboard.writeText(text).catch(() => undefined)
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1600)
+  }
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      aria-label={copied ? "Copied" : label}
+      className="grid size-11 place-items-center rounded-full text-ink-2 transition-[scale,color,background-color] duration-spring ease-spring hover:bg-press hover:text-ink active:scale-press"
+    >
+      {copied ? (
+        <Check className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+      ) : (
+        <Copy className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+      )}
+    </button>
+  )
+}
+
+const tokenClasses: Record<string, string> = {
+  keyword: "text-ink-2",
+  string: "text-ink-2",
+  class: "font-semibold text-ink",
+  entity: "font-semibold text-ink",
+  property: "text-ink-2",
+  sign: "text-ink-3",
+  comment: "text-ink-3",
+}
+
+function highlightedTokens(code: string) {
+  let offset = 0
+  return tokenize(code).map(([type, value]) => {
+    const token = { value, offset, className: tokenClasses[SugarHigh.TokenTypes[type] ?? ""] ?? "" }
+    offset += value.length
+    return token
+  })
+}

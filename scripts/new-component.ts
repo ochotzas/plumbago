@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs"
-import { readdir, readFile, writeFile } from "node:fs/promises"
+import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 
 const rootDir = join(import.meta.dir, "..")
@@ -15,7 +15,7 @@ const title = titleWords.join(" ") || pascal.replace(/([a-z])([A-Z])/g, "$1 $2")
 const files = {
   component: join(rootDir, "registry/ui", `${name}.tsx`),
   meta: join(rootDir, "registry/ui", `${name}.json`),
-  demo: join(rootDir, "apps/docs/src/demos", `${name}.tsx`),
+  examples: join(rootDir, "apps/docs/src/examples", name),
 }
 
 for (const path of Object.values(files)) {
@@ -24,12 +24,6 @@ for (const path of Object.values(files)) {
     process.exit(1)
   }
 }
-
-const demoDir = join(rootDir, "apps/docs/src/demos")
-const orders = await Promise.all(
-  (await readdir(demoDir)).map(async (file) => Number((await readFile(join(demoDir, file), "utf8")).match(/export const order = (\d+)/)?.[1] ?? 0)),
-)
-const order = Math.max(0, ...orders) + 10
 
 await writeFile(
   files.component,
@@ -46,23 +40,39 @@ export function ${pascal}({ className, ...props }: ${pascal}Props) {
 `,
 )
 await writeFile(files.meta, `${JSON.stringify({ title, description: `TODO: one sentence about ${title.toLowerCase()} in Graphite voice.` }, null, 2)}\n`)
+await mkdir(files.examples)
 await writeFile(
-  files.demo,
-  `import { ${pascal} } from "@plumbago/ui/${name}"
-import { Stage, Stages } from "../site/stage.tsx"
+  join(files.examples, "index.ts"),
+  `import { SquareDashed } from "lucide-react"
 
-export const order = ${order}
+export const icon = SquareDashed
+
+export const usage = \`import { ${pascal} } from "@plumbago/ui/${name}"
+
+<${pascal} />\`
+
+export const examples = ["demo", "inside-an-island"]
+`,
+)
+await writeFile(
+  join(files.examples, "demo.tsx"),
+  `import { ${pascal} } from "@plumbago/ui/${name}"
 
 export default function ${pascal}Demo() {
+  return <${pascal} />
+}
+`,
+)
+await writeFile(
+  join(files.examples, "inside-an-island.tsx"),
+  `import { Island } from "@plumbago/ui/island"
+import { ${pascal} } from "@plumbago/ui/${name}"
+
+export default function ${pascal}InsideAnIsland() {
   return (
-    <Stages>
-      <Stage label="On the page">
-        <${pascal} />
-      </Stage>
-      <Stage label="Inside an island" tone="surface">
-        <${pascal} />
-      </Stage>
-    </Stages>
+    <Island className="w-full max-w-md">
+      <${pascal} />
+    </Island>
   )
 }
 `,
@@ -71,4 +81,4 @@ export default function ${pascal}Demo() {
 console.log(`Created ${name}:
   registry/ui/${name}.tsx
   registry/ui/${name}.json   (write the description)
-  apps/docs/src/demos/${name}.tsx   (order ${order})`)
+  apps/docs/src/examples/${name}/   (pick a Lucide icon, write usage and examples)`)

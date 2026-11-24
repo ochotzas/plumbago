@@ -10,7 +10,9 @@ Plumbago is the Graphite design system as copy-in React components, in the spiri
   - `styles/plumbago.css` (+ `plumbago.json`) the theme: Graphite tokens as `--pb-*` variables, light and dark, mapped to Tailwind utilities with `@theme inline`
 - `scripts/build-registry.ts` turns `registry/` into JSON items (one per component plus `index.json`) in `apps/docs/public/r`. It works out npm dependencies from imports (versions pinned from the root `package.json`) and registry dependencies from `@plumbago/*` imports, and fails on relative imports, unpinned packages or missing metadata.
 - `packages/cli/` the `plumbago` npm package. `src/main.ts` is the bin entry, `src/index.ts` exports `run(argv)` for tests, `src/commands/{init,add,list}.ts` do the work. The built registry is bundled into `dist/registry`, so the CLI works offline; `--registry <url|folder>` or `PLUMBAGO_REGISTRY` points it elsewhere.
-- `apps/docs/` a Vite + React site. It finds components through `import.meta.glob` on `registry/ui/*.json` and `src/demos/*.tsx`, so adding a component never means editing a list. `src/site/stage.tsx` has the `Stage`/`Stages` frames every demo uses.
+- `apps/docs/` a Vite + React docs site laid out like ui.shadcn.com: Getting started guides (`src/site/guides.tsx`), one page per component at `/components/<name>` (`src/site/component-page.tsx`: Preview/Code, Command/Manual install, usage, examples, API reference), an "On this page" list and ⌘K search. It finds components through `import.meta.glob` on `registry/ui/*.json` and `src/examples/<name>/`, so adding a component never means editing a list.
+  - `src/examples/<name>/index.ts` exports the sidebar `icon` (Lucide), a short `usage` snippet and the `examples` order; `"demo"` is the big preview at the top, the rest become titled examples (`with-icon` → "With icon").
+  - `src/examples/<name>/<slug>.tsx` is one standalone example with a default export. Its source is shown in the Code tab exactly as written (with `@plumbago/*` shown as `@/components/ui` and `@/lib`), so it must read as code someone would copy: no docs-only wrappers. Show the inside-an-island case by wrapping in `<Island>`.
 - `tests/` Bun tests: CLI end to end in temp projects, and registry rules.
 
 ## Commands
@@ -18,8 +20,8 @@ Plumbago is the Graphite design system as copy-in React components, in the spiri
 ```
 bun install
 bun run dev                  docs site with live reload
-bun run new <name> "Title"   scaffold registry/ui/<name>.tsx, .json and the demo
-bun run shots [sections...]  build, then screenshot docs sections at 1440 light/dark and 390 into .tmp/shots; fails on console errors or sideways scroll
+bun run new <name> "Title"   scaffold registry/ui/<name>.tsx, .json and apps/docs/src/examples/<name>/
+bun run shots [pages...]     build, then screenshot full docs pages (component names, or introduction, installation, theming, cli) at 1440 light/dark, 1920, 2560 and 390 into .tmp/shots; fails on console errors or sideways scroll
 bun run check                lint + typecheck + tests + build; must pass before every commit
 bun run format               Biome fix and format
 ```
@@ -35,7 +37,7 @@ bun run format               Biome fix and format
 
 ## Writing a component
 
-- Start with `bun run new <name> "Title"`, then write `registry/ui/<name>.tsx`, the one-sentence description in `<name>.json` (Graphite voice: plain, specific, no hype), and a demo with realistic content (a restaurant menu app or a tasks app), shown on the page and inside an island, with every state worth seeing.
+- Start with `bun run new <name> "Title"`, then write `registry/ui/<name>.tsx`, the one-sentence description in `<name>.json` (Graphite voice: plain, specific, no hype), and examples with realistic content (a restaurant menu app or a tasks app): a `demo`, then one small example per variant or state worth seeing, including inside an island. Examples may import `lucide-react` icons (1.75 stroke); registry components never do.
 - `registry/ui/button.tsx` is the reference. Named exports only. Accept `className?: string` (string only) and pass it last through `cn(...)`. Put `data-slot="<name>"` on the root and `data-slot="<name>-<part>"` on parts. Wrap Base UI parts and keep their props; export named parts for compound components.
 - Tokens are Tailwind utilities:
   - color: `bg-bg bg-surface bg-press bg-track text-ink text-ink-2 text-ink-3 text-on-ink bg-ink border-line ring-ring bg-scrim`, `accent success warning danger` and their `-tint`, categories `cat-<slate|sage|sand|clay|rose|lilac>` with `-tint` and `-text`
@@ -45,7 +47,7 @@ bun run format               Biome fix and format
 - Prefer Base UI's `data-starting-style` / `data-ending-style` transitions so motion can be interrupted. Animate transform, opacity and filter only. Reduced motion is handled globally by the theme. No looping motion on things that aren't loading.
 - Popups: `rounded-md bg-surface p-1.5 shadow-float`, `origin-(--transform-origin)`, open with spring scale 0.96 → 1 + fade, close with a fast fade, stay inside the screen.
 - Touch targets reach 44px; use an invisible `after:` hit area when the visual is smaller. Decorative SVGs get `aria-hidden="true"`.
-- Before calling it done: `bun run check`, then `bun run shots <name>` and look at all three screenshots against Graphite's `checklist.md`.
+- Before calling it done: `bun run check`, then `bun run shots <name>` and look at the screenshots against Graphite's `checklist.md`.
 
 ## Changing the CLI
 

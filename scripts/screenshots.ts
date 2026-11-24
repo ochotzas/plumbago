@@ -5,10 +5,14 @@ import { chromium } from "playwright"
 const rootDir = join(import.meta.dir, "..")
 const outDir = join(rootDir, ".tmp/shots")
 const port = 4400 + Math.floor(Math.random() * 400)
-const sections = process.argv.slice(2)
+const guidePaths: Record<string, string> = { introduction: "/", installation: "/installation", theming: "/theming", cli: "/cli" }
+const pages = process.argv.slice(2).length > 0 ? process.argv.slice(2) : ["introduction"]
+const pathOf = (page: string) => guidePaths[page] ?? `/components/${page}`
 const views = [
   { name: "1440-light", width: 1440, height: 900, colorScheme: "light" as const },
   { name: "1440-dark", width: 1440, height: 900, colorScheme: "dark" as const },
+  { name: "1920-light", width: 1920, height: 1080, colorScheme: "light" as const },
+  { name: "2560-light", width: 2560, height: 1440, colorScheme: "light" as const },
   { name: "390-light", width: 390, height: 844, colorScheme: "light" as const },
 ]
 
@@ -44,22 +48,14 @@ try {
     const page = await browser.newPage({ viewport: { width: view.width, height: view.height }, colorScheme: view.colorScheme })
     page.on("pageerror", (error) => problems.push(`${view.name}: ${error.message}`))
     page.on("console", (message) => message.type() === "error" && problems.push(`${view.name}: ${message.text()}`))
-    await page.goto(url)
-    await page.waitForTimeout(400)
-    if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) problems.push(`${view.name}: the page scrolls sideways`)
-    if (sections.length === 0) {
-      await page.screenshot({ path: join(outDir, `page-${view.name}.png`), fullPage: true })
-      continue
+    for (const name of pages) {
+      await page.goto(new URL(pathOf(name), url).href)
+      await page.waitForTimeout(400)
+      if ((await page.locator("h1").textContent()) === "Page not found") problems.push(`${view.name}: no page for "${name}"`)
+      if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) problems.push(`${view.name}: ${name} scrolls sideways`)
+      await page.screenshot({ path: join(outDir, `${name}-${view.name}.png`), fullPage: true })
     }
-    for (const section of sections) {
-      const locator = page.locator(`section#${section}`)
-      if ((await locator.count()) === 0) {
-        problems.push(`${view.name}: no section #${section}`)
-        continue
-      }
-      await locator.scrollIntoViewIfNeeded()
-      await locator.screenshot({ path: join(outDir, `${section}-${view.name}.png`) })
-    }
+    await page.close()
   }
 } finally {
   await browser.close()

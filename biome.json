@@ -44,7 +44,7 @@
       }
     },
     {
-      "includes": ["apps/docs/src/demos/**"],
+      "includes": ["apps/docs/src/examples/**"],
       "linter": {
         "rules": {
           "a11y": {

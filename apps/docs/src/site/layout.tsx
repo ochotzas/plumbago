@@ -1,0 +1,85 @@
+import { Button } from "@plumbago/ui/button"
+import { Sheet, SheetContent } from "@plumbago/ui/sheet"
+import { Menu, Search } from "lucide-react"
+import { type ReactNode, useCallback, useState } from "react"
+import { navGroups } from "./nav.ts"
+import { Link, usePath } from "./router.tsx"
+import { SearchButton, SearchDialog, useSearchShortcut } from "./search.tsx"
+import { ThemeToggle } from "./theme-toggle.tsx"
+
+export function Layout({ children }: { children: ReactNode }) {
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const openSearch = useCallback(() => setSearchOpen(true), [])
+  useSearchShortcut(openSearch)
+
+  return (
+    <div className="mx-auto grid max-w-[2000px] px-gutter lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-x-12 2xl:gap-x-16">
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-5 py-8 lg:flex">
+        <Logo />
+        <SearchButton onClick={openSearch} />
+        <SidebarNav className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-4" />
+        <div className="px-1">
+          <ThemeToggle />
+        </div>
+      </aside>
+      <div className="min-w-0">
+        <header className="sticky top-0 z-40 -mx-gutter flex h-16 items-center gap-2 bg-bg/85 px-gutter backdrop-blur-xl lg:hidden">
+          <Logo />
+          <div className="ml-auto flex items-center gap-2">
+            <Button variant="secondary" size="icon" aria-label="Search" onClick={openSearch}>
+              <Search strokeWidth={1.75} aria-hidden="true" />
+            </Button>
+            <ThemeToggle />
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+              <Button variant="secondary" size="icon" aria-label="Open navigation" onClick={() => setMenuOpen(true)}>
+                <Menu strokeWidth={1.75} aria-hidden="true" />
+              </Button>
+              <SheetContent title="Plumbago">
+                <SidebarNav onNavigate={() => setMenuOpen(false)} />
+              </SheetContent>
+            </Sheet>
+          </div>
+        </header>
+        {children}
+      </div>
+      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
+    </div>
+  )
+}
+
+function Logo() {
+  return (
+    <Link href="/" className="flex h-11 items-center gap-2.5 px-2 text-headline font-semibold">
+      <span className="grid size-7 place-items-center rounded-full bg-ink text-[13px] font-bold text-on-ink" aria-hidden="true">
+        P
+      </span>
+      Plumbago
+    </Link>
+  )
+}
+
+function SidebarNav({ className = "", onNavigate }: { className?: string; onNavigate?: () => void }) {
+  const path = usePath()
+  return (
+    <nav aria-label="Docs" className={`flex flex-col gap-6 ${className}`}>
+      {navGroups.map((group) => (
+        <div key={group.title} className="flex flex-col gap-0.5">
+          <h2 className="px-3 pb-1.5 text-footnote font-medium text-ink-2">{group.title}</h2>
+          {group.items.map((item) => (
+            <Link
+              key={item.path}
+              href={item.path}
+              onClick={onNavigate}
+              aria-current={path === item.path ? "page" : undefined}
+              className="flex h-10 shrink-0 items-center gap-3 rounded-md px-3 text-[15px] text-ink-2 transition-colors duration-fast hover:text-ink aria-[current=page]:bg-surface aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+            >
+              <item.icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span className="truncate">{item.title}</span>
+            </Link>
+          ))}
+        </div>
+      ))}
+    </nav>
+  )
+}

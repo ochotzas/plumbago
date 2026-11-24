@@ -1,0 +1,31 @@
+import { BookOpen, Download, type LucideIcon, Palette, SquareDashed, SquareTerminal } from "lucide-react"
+import { components } from "./content.ts"
+
+export type NavItem = { title: string; path: string; icon: LucideIcon; description: string }
+export type NavGroup = { title: string; items: NavItem[] }
+
+export const guides: NavItem[] = [
+  { title: "Introduction", path: "/", icon: BookOpen, description: "What Plumbago is and how it differs from a component package." },
+  { title: "Installation", path: "/installation", icon: Download, description: "Set up a React and Tailwind project, then add your first component." },
+  { title: "Theming", path: "/theming", icon: Palette, description: "The Graphite tokens behind every component, in light and dark." },
+  { title: "CLI", path: "/cli", icon: SquareTerminal, description: "Every plumbago command and option." },
+]
+
+export const componentItems: NavItem[] = components.map((component) => ({
+  title: component.title,
+  path: component.path,
+  icon: component.icon ?? SquareDashed,
+  description: component.description,
+}))
+
+export const navGroups: NavGroup[] = [
+  { title: "Getting started", items: guides },
+  { title: "Components", items: componentItems },
+]
+
+export const allItems = navGroups.flatMap((group) => group.items)
+
+export function neighbours(path: string) {
+  const index = allItems.findIndex((item) => item.path === path)
+  return { previous: index > 0 ? allItems[index - 1] : undefined, next: index >= 0 ? allItems[index + 1] : undefined }
+}
