@@ -188,10 +188,8 @@ export function Steps({ steps }: { steps: { title: string; body: ReactNode }[] }
     <ol className="flex min-w-0 flex-col">
       {steps.map((step, index) => (
         <li key={step.title} className="relative flex min-w-0 gap-4 pb-8 last:pb-0">
-          <div className="flex shrink-0 flex-col items-center">
-            <span className="grid size-8 place-items-center rounded-full bg-surface text-footnote font-semibold text-ink tabular-nums">{index + 1}</span>
-            {index < steps.length - 1 && <span aria-hidden="true" className="mt-2 w-px flex-1 bg-line" />}
-          </div>
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-surface text-footnote font-semibold text-ink tabular-nums">{index + 1}</span>
+          {index < steps.length - 1 && <span aria-hidden="true" className="absolute top-10 bottom-2 left-4 w-px -translate-x-1/2 bg-line" />}
           <div className="flex min-w-0 flex-1 flex-col gap-3 pt-1">
             <h3 className="font-semibold text-ink">{step.title}</h3>
             {step.body}

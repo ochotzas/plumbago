@@ -19,13 +19,13 @@ export function CodeBlock({ code, language = "tsx", fileName, collapsible = fals
   const collapsed = long && !expanded
 
   return (
-    <div data-code-block className={`group/code relative min-w-0 overflow-hidden rounded-lg bg-surface ${className}`}>
+    <div data-code-block className={`group/code on-surface relative min-w-0 overflow-hidden rounded-lg bg-surface ${className}`}>
       {fileName && (
         <div className="flex h-11 items-center gap-2 border-b border-line pr-14 pl-5 font-mono text-[13px] text-ink-2">
           <span className="truncate">{fileName}</span>
         </div>
       )}
-      <div className="absolute top-1.5 right-1.5 z-10 rounded-full bg-surface">
+      <div className={`absolute right-1.5 z-10 rounded-full bg-surface ${fileName ? "top-0" : "top-1.5"}`}>
         <CopyButton text={code} />
       </div>
       <pre
