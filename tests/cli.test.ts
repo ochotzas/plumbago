@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { run } from "../packages/cli/src/index.ts"
+import { stripJsonc } from "../packages/cli/src/project.ts"
 import { writeRegistry } from "../scripts/build-registry.ts"
 
 const registryDir = join(import.meta.dir, "../.tmp/registry")
@@ -61,6 +62,21 @@ describe("init", () => {
     const dir = await makeProject({ alias: true, css: "src/other.css" })
     await writeFile(join(dir, "src/other.css"), "body {}\n")
     expect(quiet(["init", "--cwd", dir, "--registry", registryDir, "--no-install"])).rejects.toThrow("Tailwind")
+  })
+})
+
+describe("tsconfig detection", () => {
+  test("reads the @ alias from Vite's commented tsconfig.app.json", async () => {
+    const dir = await makeProject({ alias: false })
+    await writeFile(join(dir, "tsconfig.json"), JSON.stringify({ files: [], references: [{ path: "./tsconfig.app.json" }] }))
+    await writeFile(join(dir, "tsconfig.app.json"), `{\n  "compilerOptions": {\n    /* Bundler mode */\n    "moduleResolution": "bundler",\n    "paths": { "@/*": ["./src/*"] },\n    /* Linting */\n    "strict": true, // on\n  },\n  "include": ["src"]\n}\n`)
+    await quiet(["init", "--cwd", dir, "--registry", registryDir, "--no-install"])
+    const config = JSON.parse(await readFile(join(dir, "plumbago.json"), "utf8"))
+    expect(config.aliases).toEqual({ ui: "@/components/ui", lib: "@/lib" })
+  })
+
+  test("keeps comment-like text inside strings", () => {
+    expect(JSON.parse(stripJsonc('{ "a": "http://x/*y*/", /* gone */ "b": 1, }'))).toEqual({ a: "http://x/*y*/", b: 1 })
   })
 })
 

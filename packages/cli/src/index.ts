@@ -1,11 +1,10 @@
-#!/usr/bin/env node
 import { resolve } from "node:path"
 import { parseArgs } from "node:util"
 import manifest from "../package.json" with { type: "json" }
 import { add } from "./commands/add.ts"
 import { init } from "./commands/init.ts"
 import { list } from "./commands/list.ts"
-import { bold, CliError, dim, red, say } from "./output.ts"
+import { bold, CliError, dim, say } from "./output.ts"
 
 const help = `${bold("plumbago")} ${dim(manifest.version)}
 Copy calm, graphite-toned React components into your project.
@@ -54,10 +53,3 @@ export async function run(argv: string[]) {
   throw new CliError(`Unknown command "${command}". Run "npx plumbago --help".`)
 }
 
-if (import.meta.main) {
-  run(process.argv.slice(2)).catch((error: unknown) => {
-    const message = error instanceof CliError || (error instanceof TypeError && "code" in error) ? error.message : error instanceof Error ? (error.stack ?? error.message) : String(error)
-    say(`${red("✗")} ${message}`)
-    process.exitCode = 1
-  })
-}

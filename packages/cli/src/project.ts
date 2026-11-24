@@ -43,13 +43,41 @@ export async function findTailwindCss(cwd: string) {
   return null
 }
 
+export function stripJsonc(text: string) {
+  let out = ""
+  let inString = false
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i]
+    const next = text[i + 1]
+    if (inString) {
+      out += char
+      if (char === "\\") {
+        out += next ?? ""
+        i++
+      } else if (char === '"') inString = false
+      continue
+    }
+    if (char === '"') {
+      inString = true
+      out += char
+    } else if (char === "/" && next === "/") {
+      while (i < text.length && text[i] !== "\n") i++
+      out += "\n"
+    } else if (char === "/" && next === "*") {
+      i += 2
+      while (i < text.length && !(text[i] === "*" && text[i + 1] === "/")) i++
+      i++
+    } else out += char
+  }
+  return out.replace(/,(\s*[}\]])/g, "$1")
+}
+
 async function readTsconfigPaths(cwd: string) {
   for (const file of ["tsconfig.app.json", "tsconfig.json", "jsconfig.json"]) {
     const path = join(cwd, file)
     if (!existsSync(path)) continue
-    const text = (await readFile(path, "utf8")).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/,(\s*[}\]])/g, "$1")
     try {
-      const parsed = JSON.parse(text) as { compilerOptions?: { paths?: Record<string, string[]> } }
+      const parsed = JSON.parse(stripJsonc(await readFile(path, "utf8"))) as { compilerOptions?: { paths?: Record<string, string[]> } }
       if (parsed.compilerOptions?.paths) return parsed.compilerOptions.paths
     } catch {
       continue

@@ -7,7 +7,7 @@
   "files": ["dist"],
   "engines": { "node": ">=20" },
   "scripts": {
-    "build": "bun build src/index.ts --target node --outfile dist/index.js && bun scripts/copy-registry.ts",
+    "build": "bun build src/main.ts --target node --outfile dist/index.js && bun scripts/copy-registry.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
