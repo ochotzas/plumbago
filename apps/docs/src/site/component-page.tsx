@@ -1,13 +1,14 @@
 import { SegmentedControlItem, SegmentedControlList, SegmentedControlPanel, SegmentedControlRoot } from "@plumbago/ui/segmented-control"
+import { Skeleton } from "@plumbago/ui/skeleton"
 import { ArrowUpRight } from "lucide-react"
-import type { ReactNode } from "react"
+import { type ReactNode, Suspense, use } from "react"
 import { CodeBlock } from "./code-block.tsx"
-import { componentNamed, type DocsComponent, type Example } from "./content.ts"
-import { DocPage, Prose, Section, type TocItem } from "./doc-page.tsx"
+import { type ComponentSummary, componentNamed, type DocsComponent, type Example, loadComponent } from "./content.ts"
+import { DocPage, Prose, Section, type TocItem, useScrollToHash } from "./doc-page.tsx"
 import { Link } from "./router.tsx"
 
-export function ComponentPage({ component }: { component: DocsComponent }) {
-  const [preview, ...examples] = component.examples
+export function ComponentPage({ component }: { component: ComponentSummary }) {
+  const [, ...examples] = component.examples
   const toc: TocItem[] = [
     { id: "installation", title: "Installation" },
     { id: "usage", title: "Usage" },
@@ -22,19 +23,50 @@ export function ComponentPage({ component }: { component: DocsComponent }) {
       title={component.title}
       description={component.description}
       toc={toc}
-      actions={component.baseUiParts.map((part) => (
-        <ExternalChip key={part.href} href={part.href}>
-          Base UI {part.name}
-        </ExternalChip>
-      ))}
+      actions={
+        <Suspense fallback={<Skeleton className="h-9 w-36 rounded-full" />}>
+          <BaseUiChips component={component} />
+        </Suspense>
+      }
     >
+      <Suspense fallback={<PageSkeleton />}>
+        <ComponentBody component={component} />
+      </Suspense>
+    </DocPage>
+  )
+}
+
+function BaseUiChips({ component }: { component: ComponentSummary }) {
+  const details = use(loadComponent(component))
+  return details.baseUiParts.map((part) => (
+    <ExternalChip key={part.href} href={part.href}>
+      Base UI {part.name}
+    </ExternalChip>
+  ))
+}
+
+function PageSkeleton() {
+  return (
+    <div className="flex flex-col gap-3" role="status" aria-label="Loading">
+      <Skeleton className="h-11 w-40 rounded-full" />
+      <Skeleton className="h-[240px] rounded-lg sm:h-[360px]" />
+    </div>
+  )
+}
+
+function ComponentBody({ component }: { component: ComponentSummary }) {
+  const details = use(loadComponent(component))
+  const [preview, ...examples] = details.loadedExamples
+  useScrollToHash()
+  return (
+    <>
       {preview && <ExampleView example={preview} size="large" />}
       <Section id="installation" title="Installation">
-        <Installation component={component} />
+        <Installation component={details} />
       </Section>
-      {component.usage && (
+      {details.usage && (
         <Section id="usage" title="Usage">
-          <CodeBlock code={component.usage} />
+          <CodeBlock code={details.usage} />
         </Section>
       )}
       {examples.length > 0 && (
@@ -49,9 +81,9 @@ export function ComponentPage({ component }: { component: DocsComponent }) {
         </Section>
       )}
       <Section id="api-reference" title="API reference">
-        <ApiReference component={component} />
+        <ApiReference component={details} />
       </Section>
-    </DocPage>
+    </>
   )
 }
 
@@ -82,7 +114,7 @@ function ExampleView({ example, size = "regular" }: { example: Example; size?: "
 }
 
 function Installation({ component }: { component: DocsComponent }) {
-  const uiDependencies = component.registryDependencies.map(componentNamed).filter((dependency): dependency is DocsComponent => dependency !== undefined)
+  const uiDependencies = component.registryDependencies.map(componentNamed).filter((dependency): dependency is ComponentSummary => dependency !== undefined)
   const steps: { title: string; body: ReactNode }[] = [
     {
       title: "Set up Plumbago",

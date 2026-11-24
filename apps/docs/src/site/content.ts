@@ -5,10 +5,10 @@ type Meta = { title: string; description: string }
 type ExampleIndex = { icon: LucideIcon; aliases?: string[]; usage: string; examples: string[] }
 
 const metas = import.meta.glob<Meta>("../../../../registry/ui/*.json", { eager: true, import: "default" })
-const sources = import.meta.glob<string>("../../../../registry/ui/*.tsx", { eager: true, query: "?raw", import: "default" })
+const sources = import.meta.glob<string>("../../../../registry/ui/*.tsx", { query: "?raw", import: "default" })
 const indexes = import.meta.glob<ExampleIndex>("../examples/*/index.ts", { eager: true })
-const exampleComponents = import.meta.glob<ComponentType>("../examples/*/*.tsx", { eager: true, import: "default" })
-const exampleSources = import.meta.glob<string>("../examples/*/*.tsx", { eager: true, query: "?raw", import: "default" })
+const exampleComponents = import.meta.glob<ComponentType>("../examples/*/*.tsx", { import: "default" })
+const exampleSources = import.meta.glob<string>("../examples/*/*.tsx", { query: "?raw", import: "default" })
 
 export type Example = {
   slug: string
@@ -19,7 +19,9 @@ export type Example = {
 
 export type BaseUiPart = { name: string; href: string }
 
-export type DocsComponent = {
+export type ExampleSummary = { slug: string; title: string }
+
+export type ComponentSummary = {
   name: string
   title: string
   description: string
@@ -27,11 +29,15 @@ export type DocsComponent = {
   icon: LucideIcon | null
   aliases: string[]
   usage: string
+  examples: ExampleSummary[]
+}
+
+export type DocsComponent = ComponentSummary & {
   source: string
   packages: string[]
   registryDependencies: string[]
   baseUiParts: BaseUiPart[]
-  examples: Example[]
+  loadedExamples: Example[]
 }
 
 const bundledWithReact = new Set(["react", "react-dom", "react/jsx-runtime"])
@@ -58,22 +64,23 @@ const titleOf = (slug: string) => {
 
 export const displayCode = (code: string) => code.replaceAll("@plumbago/ui/", "@/components/ui/").replaceAll("@plumbago/lib/", "@/lib/").trimEnd()
 
-function examplesFor(name: string, order: string[]): Example[] {
-  return order.flatMap((slug) => {
-    const key = `../examples/${name}/${slug}.tsx`
-    const Component = exampleComponents[key]
-    const code = exampleSources[key]
-    if (!Component || code === undefined) return []
-    return [{ slug, title: slug === "demo" ? "Preview" : titleOf(slug), Component, code: displayCode(code) }]
-  })
+async function loadExamples(name: string, summaries: ExampleSummary[]): Promise<Example[]> {
+  const loaded = await Promise.all(
+    summaries.map(async (summary) => {
+      const key = `../examples/${name}/${summary.slug}.tsx`
+      const loadComponent = exampleComponents[key]
+      const loadCode = exampleSources[key]
+      if (!loadComponent || !loadCode) return null
+      const [Component, code] = await Promise.all([loadComponent(), loadCode()])
+      return { ...summary, Component, code: displayCode(code) }
+    }),
+  )
+  return loaded.filter((example): example is Example => example !== null)
 }
 
-function componentFrom(metaPath: string, meta: Meta): DocsComponent {
+function summaryFrom(metaPath: string, meta: Meta): ComponentSummary {
   const name = fileNameOf(metaPath)
-  const source = sources[metaPath.replace(/\.json$/, ".tsx")] ?? ""
   const index = Object.entries(indexes).find(([path]) => folderOf(path) === name)?.[1]
-  const imports = importsOf(source)
-  const external = imports.filter((specifier) => !specifier.startsWith("@plumbago/") && !bundledWithReact.has(specifier))
   return {
     name,
     ...meta,
@@ -81,6 +88,19 @@ function componentFrom(metaPath: string, meta: Meta): DocsComponent {
     icon: index?.icon ?? null,
     aliases: index?.aliases ?? [],
     usage: displayCode(index?.usage ?? ""),
+    examples: (index?.examples ?? []).map((slug) => ({ slug, title: slug === "demo" ? "Preview" : titleOf(slug) })),
+  }
+}
+
+async function loadDetails(summary: ComponentSummary): Promise<DocsComponent> {
+  const [source, loadedExamples] = await Promise.all([
+    sources[`../../../../registry/ui/${summary.name}.tsx`]?.() ?? Promise.resolve(""),
+    loadExamples(summary.name, summary.examples),
+  ])
+  const imports = importsOf(source)
+  const external = imports.filter((specifier) => !specifier.startsWith("@plumbago/") && !bundledWithReact.has(specifier))
+  return {
+    ...summary,
     source: displayCode(source),
     packages: [...new Set(external.map(packageNameOf))].sort(),
     registryDependencies: [...new Set(imports.filter((specifier) => specifier.startsWith("@plumbago/")).map(fileNameOf))],
@@ -88,12 +108,22 @@ function componentFrom(metaPath: string, meta: Meta): DocsComponent {
       name: titleOf(part),
       href: `https://base-ui.com/react/components/${part}`,
     })),
-    examples: examplesFor(name, index?.examples ?? []),
+    loadedExamples,
   }
 }
 
-export const components: DocsComponent[] = Object.entries(metas)
-  .map(([path, meta]) => componentFrom(path, meta))
+export const components: ComponentSummary[] = Object.entries(metas)
+  .map(([path, meta]) => summaryFrom(path, meta))
   .sort((a, b) => a.title.localeCompare(b.title))
 
 export const componentNamed = (name: string) => components.find((component) => component.name === name)
+
+const loading = new Map<string, Promise<DocsComponent>>()
+
+export function loadComponent(summary: ComponentSummary) {
+  const cached = loading.get(summary.name)
+  if (cached) return cached
+  const promise = loadDetails(summary)
+  loading.set(summary.name, promise)
+  return promise
+}

@@ -16,6 +16,7 @@ type DocPageProps = {
 export function DocPage({ title, description, toc, actions, children }: DocPageProps) {
   const path = usePath()
   const { previous, next } = neighbours(path)
+  useScrollToHash()
   useEffect(() => {
     document.title = title === "Introduction" ? "Plumbago" : `${title} · Plumbago`
   }, [title])
@@ -117,21 +118,43 @@ function useActiveSection(items: TocItem[]) {
   const [active, setActive] = useState<string | undefined>(items[0]?.id)
   const ids = items.map((item) => item.id).join(" ")
   useEffect(() => {
-    const elements = ids
-      .split(" ")
-      .map((id) => document.getElementById(id))
-      .filter((element): element is HTMLElement => element !== null)
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
-        if (visible) setActive(visible.target.id)
-      },
-      { rootMargin: "0px 0px -70% 0px" },
-    )
-    for (const element of elements) observer.observe(element)
-    return () => observer.disconnect()
+    let frame = 0
+    const update = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const line = window.innerHeight * 0.3
+        const passed = ids
+          .split(" ")
+          .map((id) => document.getElementById(id))
+          .filter((element): element is HTMLElement => element !== null && element.getBoundingClientRect().top <= line)
+        const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+        const lastId = ids.split(" ").at(-1)
+        const linked = document.getElementById(decodeURIComponent(window.location.hash.slice(1)))
+        const linkedOnScreen = linked !== null && ids.split(" ").includes(linked.id) && linked.getBoundingClientRect().top >= 0
+        const bottomPick = linkedOnScreen ? linked.id : lastId
+        setActive(atBottom && bottomPick && document.getElementById(bottomPick) ? bottomPick : (passed.at(-1)?.id ?? ids.split(" ")[0]))
+      })
+    }
+    update()
+    const mutations = new MutationObserver(update)
+    mutations.observe(document.body, { childList: true, subtree: true })
+    window.addEventListener("scroll", update, { passive: true })
+    window.addEventListener("resize", update)
+    return () => {
+      cancelAnimationFrame(frame)
+      mutations.disconnect()
+      window.removeEventListener("scroll", update)
+      window.removeEventListener("resize", update)
+    }
   }, [ids])
   return active
+}
+
+export function useScrollToHash() {
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    if (id) document.getElementById(id)?.scrollIntoView({ block: "start" })
+  }, [])
 }
 
 export function Section({ id, title, children, level = 2 }: { id: string; title: string; children: ReactNode; level?: 2 | 3 }) {
