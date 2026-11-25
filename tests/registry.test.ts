@@ -23,7 +23,8 @@ test("ui items merge classes through the registry cn helper", async () => {
 test("tailwind classes are written out in full so the scanner can find them", async () => {
   const items = await buildRegistry()
   const interpolatedVariant = /\$\{[^}]+\}:[a-z[]/
-  const interpolatedUtility = /(?:^|[\s"'`])-?(?:bg|text|border|ring|fill|stroke|shadow|rounded|p[xytrbl]?|m[xytrbl]?|w|h|size|gap|z|inset|top|left|right|bottom|translate-[xy]|scale|opacity|duration|ease|animate)-\$\{/
+  const interpolatedUtility =
+    /(?:^|[\s"'`])-?(?:bg|text|border|ring|fill|stroke|shadow|rounded|p[xytrbl]?|m[xytrbl]?|w|h|size|gap|z|inset|top|left|right|bottom|translate-[xy]|scale|opacity|duration|ease|animate)-\$\{/
   for (const item of items.filter((entry) => entry.type === "ui")) {
     for (const file of item.files) {
       expect(file.content, `${file.path} builds a class from a variable`).not.toMatch(interpolatedVariant)
