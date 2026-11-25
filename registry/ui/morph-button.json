@@ -1,0 +1,4 @@
+{
+  "title": "Morphing button",
+  "description": "A primary button that shrinks into a progress ring while a job runs, then opens up to show the result."
+}
