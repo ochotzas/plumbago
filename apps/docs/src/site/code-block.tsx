@@ -21,24 +21,29 @@ export function CodeBlock({ code, language = "tsx", fileName, collapsible = fals
   return (
     <div data-code-block className={`group/code on-surface relative min-w-0 overflow-hidden rounded-lg bg-surface ${className}`}>
       {fileName && (
-        <div className="flex h-11 items-center gap-2 border-b border-line pr-14 pl-5 font-mono text-[13px] text-ink-2">
-          <span className="truncate">{fileName}</span>
+        <div className="flex h-11 items-center gap-2 border-b border-line pr-1.5 pl-5 font-mono text-[13px] text-ink-2">
+          <span className="min-w-0 flex-1 truncate">{fileName}</span>
+          <CopyButton text={code} />
         </div>
       )}
-      <div className={`absolute right-1.5 z-10 rounded-full bg-surface ${fileName ? "top-0" : "top-1.5"}`}>
-        <CopyButton text={code} />
+      <div className="flex items-start">
+        <pre
+          className={`m-0 min-w-0 flex-1 overflow-x-auto py-4 pl-5 font-mono text-[13px]/[22px] text-ink ${fileName ? "pr-5" : "pr-2"} ${collapsed ? "max-h-[340px] overflow-y-hidden" : "max-h-[640px]"}`}
+        >
+          <code className={language === "shell" ? "before:mr-3 before:text-ink-3 before:content-['$']" : undefined}>
+            {tokens.map((token) => (
+              <span key={token.offset} className={token.className}>
+                {token.value}
+              </span>
+            ))}
+          </code>
+        </pre>
+        {!fileName && (
+          <div className="shrink-0 pt-1.5 pr-1.5">
+            <CopyButton text={code} />
+          </div>
+        )}
       </div>
-      <pre
-        className={`m-0 overflow-x-auto py-4 pr-14 pl-5 font-mono text-[13px]/[22px] text-ink ${collapsed ? "max-h-[340px] overflow-y-hidden" : "max-h-[640px]"}`}
-      >
-        <code className={language === "shell" ? "before:mr-3 before:text-ink-3 before:content-['$']" : undefined}>
-          {tokens.map((token) => (
-            <span key={token.offset} className={token.className}>
-              {token.value}
-            </span>
-          ))}
-        </code>
-      </pre>
       {long && (
         <div
           className={
