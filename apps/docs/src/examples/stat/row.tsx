@@ -9,15 +9,17 @@ const stats = [
 
 export default function StatRow() {
   return (
-    <div className="grid w-full gap-3 sm:grid-cols-3">
-      {stats.map((stat) => (
-        <Island key={stat.label}>
-          <Stat>
-            <StatValue>{stat.value}</StatValue>
-            <StatLabel>{stat.label}</StatLabel>
-          </Stat>
-        </Island>
-      ))}
+    <div className="@container w-full">
+      <div className="grid gap-3 @2xl:grid-cols-3">
+        {stats.map((stat) => (
+          <Island key={stat.label}>
+            <Stat>
+              <StatValue>{stat.value}</StatValue>
+              <StatLabel>{stat.label}</StatLabel>
+            </Stat>
+          </Island>
+        ))}
+      </div>
     </div>
   )
 }

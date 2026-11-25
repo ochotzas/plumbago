@@ -1,4 +1,5 @@
 import { Button } from "@plumbago/ui/button"
+import { ScrollFade } from "@plumbago/ui/scroll-fade"
 import { Sheet, SheetContent } from "@plumbago/ui/sheet"
 import { Menu, Search } from "lucide-react"
 import { type ReactNode, useCallback, useState } from "react"
@@ -18,7 +19,9 @@ export function Layout({ children }: { children: ReactNode }) {
       <aside className="sticky top-0 hidden h-dvh flex-col gap-5 py-8 lg:flex">
         <Logo />
         <SearchButton onClick={openSearch} />
-        <SidebarNav className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-4" />
+        <ScrollFade className="-mx-1 min-h-0 flex-1">
+          <SidebarNav className="px-1 pb-4" />
+        </ScrollFade>
         <div className="px-1">
           <ThemeToggle />
         </div>
