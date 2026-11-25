@@ -4,8 +4,10 @@ import { cn } from "@plumbago/lib/cn"
 import { Button } from "@plumbago/ui/button"
 import { type ComponentProps, createContext, type ReactElement, type ReactNode, type RefObject, useCallback, useContext, useRef } from "react"
 
+type Closer = { close: () => void }
+
 type SheetContextValue = {
-  actions: RefObject<Dialog.Root.Actions | null>
+  actions: RefObject<Closer | null>
   onClosed: RefObject<(() => void) | null>
 }
 
@@ -20,6 +22,14 @@ const dragIgnoredTargets = "input, textarea, select, button, a, label, [contente
 const scrimClasses = cn(
   "fixed inset-0 z-50 bg-scrim backdrop-blur-[6px] [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none",
   "transition-opacity duration-base ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:ease-in",
+)
+
+const mobilePanelClasses = cn(
+  "max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[calc(100dvh-40px)] max-sm:rounded-t-xl max-sm:px-gutter max-sm:pt-3 max-sm:pb-[calc(32px+env(safe-area-inset-bottom))]",
+  "max-sm:cursor-grab max-sm:touch-none max-sm:data-scrollable:touch-pan-y max-sm:data-dragging:cursor-grabbing max-sm:data-dragging:select-none",
+  "max-sm:transition-[translate,opacity] max-sm:duration-spring max-sm:ease-spring",
+  "max-sm:data-starting-style:translate-y-[105%] max-sm:data-ending-style:translate-y-[105%] max-sm:data-ending-style:duration-[250ms] max-sm:data-ending-style:ease-in",
+  "max-sm:motion-reduce:data-starting-style:translate-y-0 max-sm:motion-reduce:data-starting-style:opacity-0 max-sm:motion-reduce:data-ending-style:translate-y-0 max-sm:motion-reduce:data-ending-style:opacity-0",
 )
 
 const closeHitArea = "after:absolute after:-inset-1"
@@ -38,6 +48,28 @@ export function Sheet({ actionsRef, onOpenChangeComplete, ...props }: SheetProps
     <SheetContext value={{ actions, onClosed }}>
       <Dialog.Root actionsRef={actions} onOpenChangeComplete={handleOpenChangeComplete} {...props} />
     </SheetContext>
+  )
+}
+
+export type SheetPushBackProps = Omit<ComponentProps<"div">, "className"> & { className?: string }
+
+export function SheetPushBack({ className, children, ...props }: SheetPushBackProps) {
+  return (
+    <div data-slot="sheet-push-back" className="bg-black" {...props}>
+      <div
+        data-slot="sheet-push-back-screen"
+        className={cn(
+          "origin-top overflow-clip bg-bg",
+          "max-sm:in-data-sheet-open:[transform:translateY(calc(var(--sheet-progress,0)*14px))_scale(calc(1-var(--sheet-progress,0)*0.08))]",
+          "max-sm:in-data-sheet-open:rounded-[calc(var(--sheet-progress,0)*26px)] max-sm:in-data-sheet-open:[filter:brightness(calc(1-var(--sheet-progress,0)*0.25))]",
+          "max-sm:transition-[transform,filter,border-radius] max-sm:duration-spring max-sm:ease-spring",
+          "max-sm:in-data-sheet-dragging:transition-none max-sm:motion-reduce:in-data-sheet-open:transform-none max-sm:motion-reduce:in-data-sheet-open:rounded-none max-sm:motion-reduce:duration-base",
+          className,
+        )}
+      >
+        {children}
+      </div>
+    </div>
   )
 }
 
@@ -66,11 +98,7 @@ export function SheetContent({ title, description, showClose = true, className, 
         data-slot="sheet"
         className={cn(
           "on-bg fixed z-50 flex flex-col overflow-y-auto overscroll-contain bg-bg text-ink shadow-float outline-none",
-          "max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[calc(100dvh-40px)] max-sm:rounded-t-xl max-sm:px-gutter max-sm:pt-3 max-sm:pb-[calc(32px+env(safe-area-inset-bottom))]",
-          "max-sm:cursor-grab max-sm:touch-none max-sm:data-scrollable:touch-pan-y max-sm:data-dragging:cursor-grabbing max-sm:data-dragging:select-none",
-          "max-sm:transition-[translate,opacity] max-sm:duration-spring max-sm:ease-spring",
-          "max-sm:data-starting-style:translate-y-[105%] max-sm:data-ending-style:translate-y-[105%] max-sm:data-ending-style:duration-[250ms] max-sm:data-ending-style:ease-in",
-          "max-sm:motion-reduce:data-starting-style:translate-y-0 max-sm:motion-reduce:data-starting-style:opacity-0 max-sm:motion-reduce:data-ending-style:translate-y-0 max-sm:motion-reduce:data-ending-style:opacity-0",
+          mobilePanelClasses,
           "sm:top-1/2 sm:left-1/2 sm:max-h-[calc(100dvh-48px)] sm:w-[min(440px,calc(100%-48px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:p-6",
           "sm:transition-[translate,scale,opacity] sm:duration-spring sm:ease-spring",
           "sm:data-starting-style:-translate-y-[46%] sm:data-starting-style:scale-96 sm:data-starting-style:opacity-0",
@@ -152,23 +180,19 @@ export type ConfirmDialogProps = Omit<AlertDialog.Root.Props, "children"> & {
 
 export function ConfirmDialog({ trigger, title, description, confirmLabel, cancelLabel = "Cancel", onConfirm, className, ...props }: ConfirmDialogProps) {
   const cancelRef = useRef<HTMLButtonElement | null>(null)
+  const ownActions = useRef<AlertDialog.Root.Actions | null>(null)
+  const onClosed = useRef<(() => void) | null>(null)
+  const { actionsRef, onOpenChangeComplete, ...rootProps } = props
+  const actions = actionsRef ?? ownActions
+  const handleOpenChangeComplete = (open: boolean) => {
+    if (!open) onClosed.current?.()
+    onOpenChangeComplete?.(open)
+  }
   return (
-    <AlertDialog.Root {...props}>
+    <AlertDialog.Root actionsRef={actions} onOpenChangeComplete={handleOpenChangeComplete} {...rootProps}>
       {trigger && <AlertDialog.Trigger data-slot="confirm-dialog-trigger" render={trigger} />}
       <AlertDialog.Portal>
-        <AlertDialog.Backdrop data-slot="confirm-dialog-scrim" className={scrimClasses} />
-        <AlertDialog.Popup
-          data-slot="confirm-dialog"
-          initialFocus={cancelRef}
-          className={cn(
-            "on-surface fixed top-1/2 left-1/2 z-50 flex w-[min(400px,calc(100%-48px))] -translate-x-1/2 -translate-y-1/2 flex-col gap-2 rounded-xl bg-surface p-6 text-ink shadow-float outline-none",
-            "transition-[translate,scale,opacity] duration-spring ease-spring",
-            "data-starting-style:-translate-y-[46%] data-starting-style:scale-96 data-starting-style:opacity-0",
-            "data-ending-style:scale-96 data-ending-style:opacity-0 data-ending-style:duration-[220ms] data-ending-style:ease-in",
-            "motion-reduce:data-starting-style:-translate-y-1/2 motion-reduce:data-starting-style:scale-100 motion-reduce:data-ending-style:scale-100",
-            className,
-          )}
-        >
+        <ConfirmPanel actions={actions} onClosed={onClosed} cancelRef={cancelRef} className={className}>
           <AlertDialog.Title data-slot="confirm-dialog-title" className="text-headline font-semibold text-ink">
             {title}
           </AlertDialog.Title>
@@ -185,9 +209,44 @@ export function ConfirmDialog({ trigger, title, description, confirmLabel, cance
               {cancelLabel}
             </AlertDialog.Close>
           </div>
-        </AlertDialog.Popup>
+        </ConfirmPanel>
       </AlertDialog.Portal>
     </AlertDialog.Root>
+  )
+}
+
+type ConfirmPanelProps = {
+  actions: RefObject<Closer | null>
+  onClosed: RefObject<(() => void) | null>
+  cancelRef: RefObject<HTMLButtonElement | null>
+  className?: string
+  children: ReactNode
+}
+
+function ConfirmPanel({ actions, onClosed, cancelRef, className, children }: ConfirmPanelProps) {
+  const { scrimRef, panelRef } = useDragToDismiss({ actions, onClosed })
+  return (
+    <>
+      <AlertDialog.Backdrop ref={scrimRef} data-slot="confirm-dialog-scrim" className={scrimClasses} />
+      <AlertDialog.Popup
+        ref={panelRef}
+        data-slot="confirm-dialog"
+        initialFocus={cancelRef}
+        className={cn(
+          "on-surface fixed z-50 flex flex-col gap-2 bg-surface text-ink shadow-float outline-none",
+          mobilePanelClasses,
+          "sm:top-1/2 sm:left-1/2 sm:w-[min(400px,calc(100%-48px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:p-6",
+          "sm:transition-[translate,scale,opacity] sm:duration-spring sm:ease-spring",
+          "sm:data-starting-style:-translate-y-[46%] sm:data-starting-style:scale-96 sm:data-starting-style:opacity-0",
+          "sm:data-ending-style:scale-96 sm:data-ending-style:opacity-0 sm:data-ending-style:duration-[220ms] sm:data-ending-style:ease-in",
+          "sm:motion-reduce:data-starting-style:-translate-y-1/2 sm:motion-reduce:data-starting-style:scale-100 sm:motion-reduce:data-ending-style:scale-100",
+          className,
+        )}
+      >
+        <div data-slot="confirm-dialog-grabber" aria-hidden="true" className="mx-auto mb-2 h-[5px] w-9 shrink-0 touch-none rounded-full bg-track sm:hidden" />
+        {children}
+      </AlertDialog.Popup>
+    </>
   )
 }
 
@@ -245,6 +304,14 @@ function createVelocityTracker() {
   }
 }
 
+const root = () => document.documentElement
+
+const setPushBack = (progress: number) => root().style.setProperty("--sheet-progress", String(progress))
+
+const setPushBackActive = (active: boolean) => root().toggleAttribute("data-sheet-open", active)
+
+const setPushBackDragging = (dragging: boolean) => root().toggleAttribute("data-sheet-dragging", dragging)
+
 const resistPullUp = (offset: number) => (offset >= 0 ? offset : -Math.sqrt(-offset) * pullUpResistance)
 
 function useDragToDismiss(context: SheetContextValue | null) {
@@ -270,6 +337,8 @@ function useDragToDismiss(context: SheetContextValue | null) {
       const progress = Math.min(1, Math.max(0, y / panel.offsetHeight))
       panel.style.transition = "none"
       panel.style.translate = `0 ${y}px`
+      setPushBackDragging(true)
+      setPushBack(1 - progress)
       if (scrim.current) {
         scrim.current.style.transition = "none"
         scrim.current.style.opacity = String(1 - progress)
@@ -277,6 +346,7 @@ function useDragToDismiss(context: SheetContextValue | null) {
     }
 
     const reset = () => {
+      setPushBackDragging(false)
       panel.style.transition = ""
       panel.style.translate = ""
       if (scrim.current) {
@@ -291,7 +361,20 @@ function useDragToDismiss(context: SheetContextValue | null) {
       else reset()
     }
 
-    if (contextRef.current) contextRef.current.onClosed.current = reset
+    if (contextRef.current)
+      contextRef.current.onClosed.current = () => {
+        reset()
+        setPushBackActive(false)
+      }
+
+    const pushBackWhileOpen = new MutationObserver(() => {
+      if (panel.hasAttribute("data-ending-style") && !panel.hasAttribute("data-dragging")) setPushBack(0)
+    })
+    pushBackWhileOpen.observe(panel, { attributes: true, attributeFilter: ["data-ending-style"] })
+    if (compact.matches) {
+      setPushBackActive(true)
+      setPushBack(1)
+    }
 
     const markScrollable = () => {
       panel.toggleAttribute("data-scrollable", panel.scrollHeight > panel.clientHeight + 1)
@@ -337,7 +420,10 @@ function useDragToDismiss(context: SheetContextValue | null) {
       const from = resistPullUp(offset)
       if (reducedMotion.matches) {
         if (dismiss) close()
-        else reset()
+        else {
+          setPushBack(1)
+          reset()
+        }
         return
       }
       settling = settleSpring(from, dismiss ? height + 24 : 0, velocity, paint, () => {
@@ -353,6 +439,10 @@ function useDragToDismiss(context: SheetContextValue | null) {
     panel.addEventListener("pointercancel", onPointerEnd)
     return () => {
       settling?.stop()
+      pushBackWhileOpen.disconnect()
+      setPushBackDragging(false)
+      setPushBack(0)
+      setPushBackActive(false)
       sizeObserver.disconnect()
       panel.removeEventListener("pointerdown", onPointerDown)
       panel.removeEventListener("pointermove", onPointerMove)
