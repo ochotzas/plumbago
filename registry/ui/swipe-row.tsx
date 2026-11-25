@@ -1,8 +1,8 @@
 import { cn } from "@plumbago/lib/cn"
+import { createVelocityTracker, type Settle, settleSpring, springEasing } from "@plumbago/lib/spring"
 import { ListRow } from "@plumbago/ui/island"
 import { type ComponentProps, type ReactNode, type RefObject, useEffect, useRef, useState } from "react"
 
-const spring = { stiffness: 620, damping: 44 }
 const deleteWidth = 90
 const snapOpenDistance = 45
 const removeFraction = 0.55
@@ -17,7 +17,6 @@ const clickSuppressDistance = 8
 const actionDelayMs = 120
 const slideOutMs = 220
 const collapseMs = 350
-const velocityWindowMs = 90
 const easeIn = "cubic-bezier(0.4, 0, 1, 1)"
 
 const tones = {
@@ -26,8 +25,6 @@ const tones = {
   danger: { layer: "bg-danger-tint", disc: "bg-danger" },
   accent: { layer: "bg-accent-tint", disc: "bg-accent" },
 }
-
-const dividerSiblings = "[:is([data-slot=list-row],[data-slot=swipe-row])+&]"
 
 export type SwipeRowTone = keyof typeof tones
 
@@ -103,10 +100,10 @@ export function SwipeRow({ onDelete, deleteLabel = "Delete", action, done, appea
       data-open={open ? "" : undefined}
       className={cn(
         "group/swipe relative overflow-hidden",
-        `${dividerSiblings}:before:pointer-events-none ${dividerSiblings}:before:absolute ${dividerSiblings}:before:inset-x-0 ${dividerSiblings}:before:top-0 ${dividerSiblings}:before:z-10 ${dividerSiblings}:before:ml-4 ${dividerSiblings}:before:h-px`,
-        `${dividerSiblings}:before:bg-line ${dividerSiblings}:before:transition-opacity ${dividerSiblings}:before:duration-fast`,
+        "[:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:pointer-events-none [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:absolute [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:inset-x-0 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:top-0 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:z-10 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:ml-4 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:h-px",
+        "[:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:bg-line [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:transition-opacity [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:duration-fast",
         "hover:before:opacity-0 data-shifted:before:opacity-0",
-        "[&:hover+:is([data-slot=list-row],[data-slot=swipe-row])]:before:opacity-0",
+        "[&:hover+:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])]:before:opacity-0",
         className,
       )}
       {...props}
@@ -158,53 +155,6 @@ export function SwipeRow({ onDelete, deleteLabel = "Delete", action, done, appea
       </ListRow>
     </div>
   )
-}
-
-function springEasing(element: Element) {
-  return getComputedStyle(element).getPropertyValue("--pb-spring").trim() || "ease-out"
-}
-
-type Settle = { stop: () => void }
-
-function settleSpring(from: number, to: number, velocity: number, onUpdate: (value: number) => void, onDone: () => void): Settle {
-  let position = from
-  let speed = velocity
-  let last = performance.now()
-  let frame = requestAnimationFrame(tick)
-  function tick(now: number) {
-    const elapsed = Math.min(0.05, (now - last) / 1000)
-    last = now
-    const steps = Math.max(1, Math.ceil(elapsed * 240))
-    const step = elapsed / steps
-    for (let index = 0; index < steps; index++) {
-      speed += (-spring.stiffness * (position - to) - spring.damping * speed) * step
-      position += speed * step
-    }
-    if (Math.abs(speed) < 1.2 && Math.abs(position - to) < 0.3) {
-      onUpdate(to)
-      onDone()
-      return
-    }
-    onUpdate(position)
-    frame = requestAnimationFrame(tick)
-  }
-  return { stop: () => cancelAnimationFrame(frame) }
-}
-
-function createVelocityTracker() {
-  let samples: { x: number; time: number }[] = []
-  return {
-    add(x: number) {
-      const time = performance.now()
-      samples = [...samples.filter((sample) => time - sample.time < velocityWindowMs), { x, time }]
-    },
-    velocity() {
-      const first = samples[0]
-      const latest = samples[samples.length - 1]
-      if (!first || !latest || first === latest) return 0
-      return ((latest.x - first.x) / Math.max(1, latest.time - first.time)) * 1000
-    },
-  }
 }
 
 const resistDelete = (raw: number) => {
