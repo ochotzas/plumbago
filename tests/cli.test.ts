@@ -101,6 +101,15 @@ describe("add", () => {
     expect(existsSync(join(dir, "src/lib/cn.ts"))).toBe(true)
   })
 
+  test("brings a shared lib helper a component imports, with its .tsx extension", async () => {
+    const dir = await makeProject({ alias: true })
+    await quiet(["init", "--cwd", dir, "--registry", registryDir, "--no-install"])
+    await quiet(["add", "stepper", "--cwd", dir, "--registry", registryDir, "--no-install"])
+    const stepper = await readFile(join(dir, "src/components/ui/stepper.tsx"), "utf8")
+    expect(stepper).toContain('from "@/lib/count-change"')
+    expect(existsSync(join(dir, "src/lib/count-change.tsx"))).toBe(true)
+  })
+
   test("uses relative imports when the project has no @ alias", async () => {
     const dir = await makeProject({ alias: false })
     await quiet(["init", "--cwd", dir, "--registry", registryDir, "--no-install"])
