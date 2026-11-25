@@ -47,7 +47,7 @@ const triggerStyles: Record<SelectVariant, string> = {
   popup: cn(
     "relative inline-flex h-9 items-center gap-1 rounded-full bg-fill-secondary pr-2 pl-3.5 text-[15px] font-medium whitespace-nowrap text-ink",
     "after:absolute after:inset-x-0 after:-inset-y-1",
-    "transition-[scale,background-color] duration-spring ease-spring hover:not-data-disabled:bg-[color-mix(in_srgb,var(--pb-fill-secondary),var(--pb-ink)_7%)]",
+    "transition-control hover:not-data-disabled:bg-[color-mix(in_srgb,var(--pb-fill-secondary),var(--pb-ink)_7%)]",
     "active:not-data-disabled:scale-press active:not-data-disabled:duration-[90ms] data-disabled:cursor-default data-disabled:opacity-40",
   ),
 }

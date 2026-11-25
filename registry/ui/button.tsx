@@ -36,7 +36,7 @@ export function Button({ variant = "primary", size = "md", loading = false, disa
       aria-busy={loading || undefined}
       className={cn(
         "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap select-none [-webkit-tap-highlight-color:transparent]",
-        "transition-[scale,background-color,color,opacity] duration-spring ease-spring active:not-data-disabled:scale-press active:not-data-disabled:duration-[90ms]",
+        "transition-control active:not-data-disabled:scale-press active:not-data-disabled:duration-[90ms]",
         "data-disabled:cursor-default data-disabled:opacity-40 [&_svg]:size-5 [&_svg]:shrink-0",
         variants[variant],
         sizes[size],

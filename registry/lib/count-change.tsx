@@ -36,6 +36,7 @@ export function CountSlot({ text, value }: { text: string; value: number }) {
             "starting:data-[direction=up]:translate-y-[70%] starting:data-[direction=down]:-translate-y-[70%] starting:data-[direction]:opacity-0",
             "data-exit:absolute data-exit:inset-0 data-exit:text-center data-exit:opacity-0 data-exit:blur-[3px] data-exit:duration-[calc(var(--pb-dur-spring)*0.55)] data-exit:ease-out",
             "data-[exit=up]:-translate-y-[70%] data-[exit=down]:translate-y-[70%]",
+            "motion-reduce:starting:data-[direction]:translate-y-0 motion-reduce:data-exit:blur-none motion-reduce:data-[exit]:translate-y-0",
           )}
         >
           {item.text}

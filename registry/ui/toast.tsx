@@ -3,7 +3,6 @@ import { cn } from "@plumbago/lib/cn"
 import type { ReactNode } from "react"
 
 const shortTimeout = 2500
-const longTimeout = 4200
 
 const manager = Toast.createToastManager()
 let nextId = 0
@@ -28,14 +27,13 @@ function show(input: ToastInput, type: "default" | "error") {
   const options: ToastOptions = isOptions(input) ? input : { title: input }
   nextId += 1
   const id = `plumbago-toast-${nextId}`
-  const lingers = type === "error" || options.action !== undefined
   manager.add({
     id,
     type,
     title: options.title,
     description: options.description,
     priority: type === "error" ? "high" : "low",
-    timeout: options.timeout ?? (lingers ? longTimeout : shortTimeout),
+    timeout: options.timeout ?? shortTimeout,
     actionProps: options.action && {
       children: options.action.label,
       onClick: () => {

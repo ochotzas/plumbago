@@ -255,6 +255,7 @@ function CalendarBase({
           className={cn(
             "flex flex-col gap-1 transition-[opacity,translate] duration-spring ease-spring starting:data-direction:opacity-0",
             "starting:data-[direction=next]:translate-x-[18px] starting:data-[direction=prev]:-translate-x-[18px]",
+            "motion-reduce:starting:data-[direction=next]:translate-x-0 motion-reduce:starting:data-[direction=prev]:translate-x-0",
           )}
         >
           {rows.map((row) => (
@@ -350,6 +351,8 @@ function MonthTitle({ id, text, value }: { id: string; text: string; value: numb
             "col-start-1 row-start-1 truncate transition-[opacity,translate,scale,filter] duration-spring ease-spring",
             "starting:translate-y-1.5 starting:scale-98 starting:opacity-0 starting:blur-[8px]",
             "data-exiting:-translate-y-1 data-exiting:scale-98 data-exiting:opacity-0 data-exiting:blur-[8px] data-exiting:duration-[180ms] data-exiting:ease-in",
+            "motion-reduce:starting:translate-y-0 motion-reduce:starting:scale-100 motion-reduce:starting:blur-none",
+            "motion-reduce:data-exiting:translate-y-0 motion-reduce:data-exiting:scale-100 motion-reduce:data-exiting:blur-none",
           )}
         >
           {item.text}

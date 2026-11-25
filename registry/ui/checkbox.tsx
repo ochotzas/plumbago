@@ -12,7 +12,7 @@ export function Checkbox({ className, ...props }: CheckboxProps) {
     <BaseCheckbox.Root
       data-slot="checkbox"
       className={cn(
-        "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-full ring-[1.5px] ring-ring ring-inset transition-[background-color,box-shadow] duration-fast ease-out [-webkit-tap-highlight-color:transparent]",
+        "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-full ring-[1.5px] ring-ring ring-inset transition-[background-color,box-shadow] duration-base ease-out [-webkit-tap-highlight-color:transparent]",
         "data-checked:bg-ink data-checked:ring-ink data-indeterminate:bg-ink data-indeterminate:ring-ink",
         "data-disabled:cursor-default data-disabled:opacity-40",
         "after:absolute after:-inset-2.5 after:content-['']",

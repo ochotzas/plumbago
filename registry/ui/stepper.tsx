@@ -10,7 +10,7 @@ export type StepperProps = Omit<ComponentProps<typeof NumberField.Root>, "classN
 
 const buttonStyle = cn(
   "relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink select-none [-webkit-tap-highlight-color:transparent]",
-  "transition-[scale,background-color,color,opacity] duration-spring ease-spring after:absolute after:-inset-1 after:content-['']",
+  "transition-control after:absolute after:-inset-1 after:content-['']",
   "hover:not-data-disabled:bg-press active:not-data-disabled:scale-press active:not-data-disabled:duration-[90ms]",
   "data-disabled:cursor-default data-disabled:text-ink-3 [&_svg]:size-[18px] [&_svg]:shrink-0",
 )

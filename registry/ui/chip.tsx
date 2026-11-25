@@ -13,7 +13,7 @@ export function Chip({ className, ...props }: ChipProps) {
       data-slot="chip"
       className={cn(
         "relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-fill-secondary px-3.5 text-[15px] font-medium whitespace-nowrap text-ink select-none [-webkit-tap-highlight-color:transparent]",
-        "transition-[scale,background-color,color,opacity] duration-spring ease-spring active:not-data-disabled:scale-press active:not-data-disabled:duration-[90ms]",
+        "transition-control active:not-data-disabled:scale-press active:not-data-disabled:duration-[90ms]",
         "after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-['']",
         "hover:not-data-pressed:bg-[color-mix(in_srgb,var(--pb-fill-secondary),var(--pb-ink)_7%)]",
         "data-pressed:bg-ink data-pressed:text-on-ink",

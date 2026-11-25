@@ -327,7 +327,7 @@ function ChevronDown() {
     <svg
       viewBox="0 0 24 24"
       aria-hidden="true"
-      className="size-5 fill-none stroke-current transition-transform duration-base ease-spring group-data-popup-open/trigger:rotate-180"
+      className="size-5 fill-none stroke-current transition-transform duration-spring ease-spring group-data-popup-open/trigger:rotate-180"
       strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"

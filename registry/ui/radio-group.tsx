@@ -20,7 +20,7 @@ export function Radio({ className, ...props }: RadioProps) {
     <BaseRadio.Root
       data-slot="radio"
       className={cn(
-        "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-full ring-[1.5px] ring-ring ring-inset transition-[background-color,box-shadow] duration-fast ease-out [-webkit-tap-highlight-color:transparent]",
+        "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-full ring-[1.5px] ring-ring ring-inset transition-[background-color,box-shadow] duration-base ease-out [-webkit-tap-highlight-color:transparent]",
         "data-checked:bg-ink data-checked:ring-ink data-disabled:cursor-default data-disabled:opacity-40",
         "after:absolute after:-inset-2.5 after:content-['']",
         className,
@@ -29,7 +29,7 @@ export function Radio({ className, ...props }: RadioProps) {
     >
       <BaseRadio.Indicator
         data-slot="radio-indicator"
-        className="size-2.5 rounded-full bg-on-ink transition-[scale,opacity] duration-spring ease-spring data-starting-style:scale-50 data-starting-style:opacity-0"
+        className="size-2.5 rounded-full bg-on-ink transition-[scale,opacity] duration-spring ease-spring data-starting-style:scale-60 data-starting-style:opacity-0"
       />
     </BaseRadio.Root>
   )

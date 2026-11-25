@@ -41,7 +41,7 @@ function StatDigit({ digit, delay }: { digit: number; delay: number }) {
   return (
     <span aria-hidden="true" data-slot="stat-digit" className="inline-flex h-[1lh] overflow-clip">
       <span
-        className="flex flex-col transition-transform duration-spring ease-spring"
+        className="flex flex-col transition-transform duration-spring ease-spring motion-reduce:transition-none"
         style={{ transform: `translateY(calc(${digit} * -1lh))`, transitionDelay: `${delay}ms` }}
       >
         {DIGITS.map((value) => (

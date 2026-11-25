@@ -408,6 +408,7 @@
   --animate-sheet-in: pb-sheet-in var(--pb-dur-spring) var(--pb-spring);
   --animate-dialog-in: pb-dialog-in var(--pb-dur-spring) var(--pb-spring);
   --animate-toast-in: pb-toast-in var(--pb-dur-spring) var(--pb-spring);
+  --animate-shake: pb-shake 480ms cubic-bezier(0.3, 0, 0.3, 1);
   --animate-skeleton: pb-skeleton 1.2s ease-in-out infinite alternate;
   --animate-spin-turn: pb-spin 900ms linear infinite;
   --animate-progress-sweep: pb-progress-sweep 1.4s var(--pb-ease-out) infinite;
@@ -427,6 +428,11 @@
 }
 @utility duration-base {
   transition-duration: var(--pb-dur-base);
+}
+@utility transition-control {
+  transition-property: scale, background-color, color, opacity;
+  transition-duration: var(--pb-dur-spring), var(--pb-dur-fast), var(--pb-dur-fast), var(--pb-dur-fast);
+  transition-timing-function: var(--pb-spring), var(--pb-ease-out), var(--pb-ease-out), var(--pb-ease-out);
 }
 @utility scale-press {
   scale: var(--pb-press-scale);
@@ -474,6 +480,30 @@
     transform: translateY(160%);
   }
 }
+@keyframes pb-shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  14.3% {
+    translate: -12px 0;
+  }
+  28.6% {
+    translate: 11px 0;
+  }
+  42.9% {
+    translate: -9px 0;
+  }
+  57.1% {
+    translate: 7px 0;
+  }
+  71.4% {
+    translate: -4px 0;
+  }
+  85.7% {
+    translate: 2px 0;
+  }
+}
 @keyframes pb-skeleton {
   to {
     opacity: 0.6;
@@ -517,13 +547,45 @@
     *,
     *::before,
     *::after {
-      animation-duration: 1ms !important;
+      animation-duration: var(--pb-dur-base) !important;
       animation-iteration-count: 1 !important;
-      transition-duration: var(--pb-dur-fast) !important;
+      transition-duration: var(--pb-dur-base) !important;
     }
     .animate-spin-turn {
       animation-duration: 2400ms !important;
       animation-iteration-count: infinite !important;
+    }
+    .animate-skeleton,
+    .animate-shake {
+      animation: none !important;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes pb-pop-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pb-menu-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pb-sheet-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pb-dialog-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pb-toast-in {
+    from {
+      opacity: 0;
     }
   }
 }

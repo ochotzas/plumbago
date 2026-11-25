@@ -28,7 +28,7 @@ export function Banner({ tone = "info", role, className, children, ...props }: B
         role={role ?? (tone === "danger" ? "alert" : "status")}
         className={cn(
           "@container w-full rounded-lg px-4 py-3 text-body text-ink transition-[opacity,translate] duration-spring ease-spring in-[.on-surface]:rounded-md",
-          "starting:translate-y-2.5 starting:opacity-0",
+          "starting:translate-y-2.5 starting:opacity-0 motion-reduce:starting:translate-y-0",
           tones[tone].fill,
           className,
         )}

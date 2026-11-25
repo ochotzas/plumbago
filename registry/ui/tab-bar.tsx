@@ -42,6 +42,8 @@ export function TabBarPanel({ className, ...props }: TabBarPanelProps) {
         "data-ending-style:duration-[160ms] data-ending-style:ease-in",
         "data-starting-style:translate-y-1.5 data-starting-style:scale-[0.98] data-starting-style:opacity-0 data-starting-style:blur-[8px]",
         "data-ending-style:-translate-y-1 data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:blur-[8px]",
+        "motion-reduce:data-starting-style:translate-y-0 motion-reduce:data-starting-style:scale-100 motion-reduce:data-starting-style:blur-none",
+        "motion-reduce:data-ending-style:translate-y-0 motion-reduce:data-ending-style:scale-100 motion-reduce:data-ending-style:blur-none",
         "data-ending-style:pointer-events-none",
         className,
       )}
