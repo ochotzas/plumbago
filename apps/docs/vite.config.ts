@@ -23,6 +23,8 @@ function pageLinksOnStaticHosts(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), pageLinksOnStaticHosts()],
+  server: { host: true },
+  preview: { host: true },
   resolve: {
     alias: [
       { find: /^@plumbago\/ui\/(.*)$/, replacement: `${registry}/ui/$1` },
