@@ -4,3 +4,4 @@ dist
 apps/docs/public/r
 *.log
 .tmp
+.claude/worktrees

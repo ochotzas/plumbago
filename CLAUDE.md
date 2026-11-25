@@ -12,7 +12,7 @@
 The main session (Opus) leads: it plans, writes briefs, reviews diffs, makes judgment calls and commits. Hand the hands-on work to cheaper agents to save usage; the user has asked for this.
 
 - New component or a big rework: a `component-builder` agent (Sonnet) per component, with a brief that names the component, the Graphite sections to follow, the Base UI parts, the examples wanted and anything shared it may touch.
-- Several components at once: run builders in parallel with `isolation: "worktree"`, because builds and screenshots write to shared folders. Merge their worktrees one by one and run `bun run check` after each.
+- Several components at once: give each builder its own worktree, because builds and screenshots write to shared folders. Don't use `isolation: "worktree"`: it branches from `origin/main`, which can be behind local `main`. Instead run `git worktree add -b build-<name> .claude/worktrees/build-<name> main` and `bun install` there, and tell the builder to work only in that path. Merge the branches one by one, run `bun run check` after each, then remove the worktrees.
 - Looking at screenshots: a `visual-reviewer` agent (Sonnet) instead of reading every PNG in the main session.
 - Finding code across many files: the built-in `Explore` agent.
 - Keep small edits, CLI changes, registry build changes and anything that needs a decision from the user in the main session.
