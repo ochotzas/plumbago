@@ -410,6 +410,7 @@
   --animate-toast-in: pb-toast-in var(--pb-dur-spring) var(--pb-spring);
   --animate-skeleton: pb-skeleton 1.2s ease-in-out infinite alternate;
   --animate-spin-turn: pb-spin 900ms linear infinite;
+  --animate-progress-sweep: pb-progress-sweep 1.4s var(--pb-ease-out) infinite;
 }
 
 @utility duration-spring {
@@ -483,6 +484,14 @@
     transform: rotate(360deg);
   }
 }
+@keyframes pb-progress-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
 
 @layer base {
   html {
@@ -511,6 +520,10 @@
       animation-duration: 1ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: var(--pb-dur-fast) !important;
+    }
+    .animate-spin-turn {
+      animation-duration: 2400ms !important;
+      animation-iteration-count: infinite !important;
     }
   }
 }
