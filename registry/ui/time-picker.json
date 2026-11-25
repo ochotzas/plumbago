@@ -1,0 +1,4 @@
+{
+  "title": "Time picker",
+  "description": "A select-style field that opens two snapping wheels for hours and minutes, with an AM/PM wheel in 12-hour locales."
+}
