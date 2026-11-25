@@ -1,13 +1,43 @@
 import { Field } from "@base-ui/react/field"
 import { cn } from "@plumbago/lib/cn"
-import type { ComponentProps } from "react"
+import { type ComponentProps, useEffect, useRef } from "react"
 
 type WithClassName<T> = Omit<T, "className"> & { className?: string }
 
-export type FieldRootProps = WithClassName<ComponentProps<typeof Field.Root>>
+export type FieldRootProps = WithClassName<ComponentProps<typeof Field.Root>> & {
+  shakeKey?: number
+}
 
-export function FieldRoot({ className, ...props }: FieldRootProps) {
-  return <Field.Root data-slot="field" className={cn("flex w-full flex-col items-stretch gap-2", className)} {...props} />
+function replayShake(element: HTMLElement) {
+  for (const control of element.querySelectorAll<HTMLElement>("[data-invalid]")) {
+    control.style.animation = "none"
+    void control.offsetWidth
+    control.style.removeProperty("animation")
+  }
+}
+
+export function FieldRoot({ className, shakeKey, ref, ...props }: FieldRootProps) {
+  const elementRef = useRef<HTMLDivElement | null>(null)
+  const previousKey = useRef(shakeKey)
+
+  useEffect(() => {
+    if (shakeKey === previousKey.current) return
+    previousKey.current = shakeKey
+    if (elementRef.current) replayShake(elementRef.current)
+  }, [shakeKey])
+
+  return (
+    <Field.Root
+      data-slot="field"
+      ref={(node) => {
+        elementRef.current = node
+        if (typeof ref === "function") ref(node)
+        else if (ref) ref.current = node
+      }}
+      className={cn("flex w-full flex-col items-stretch gap-2", className)}
+      {...props}
+    />
+  )
 }
 
 export type FieldLabelProps = WithClassName<ComponentProps<typeof Field.Label>>

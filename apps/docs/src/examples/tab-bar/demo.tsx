@@ -85,7 +85,11 @@ export default function TabBarDemo() {
         <TabBarItem value="today" icon={<House strokeWidth={1.75} />}>
           Today
         </TabBarItem>
-        <TabBarItem value="upcoming" icon={<CalendarDays strokeWidth={1.75} />} activeIcon={<Calendar strokeWidth={1.75} fill="currentColor" />}>
+        <TabBarItem
+          value="upcoming"
+          icon={<CalendarDays strokeWidth={1.75} />}
+          activeIcon={<Calendar strokeWidth={1.75} fill="currentColor" className="[&_path:last-child]:stroke-bg" />}
+        >
           Upcoming
         </TabBarItem>
         <TabBarItem

@@ -13,7 +13,7 @@ export default function TabBarAsLinks() {
           nativeButton={false}
           render={<a href="/upcoming" />}
           icon={<CalendarDays strokeWidth={1.75} />}
-          activeIcon={<Calendar strokeWidth={1.75} fill="currentColor" />}
+          activeIcon={<Calendar strokeWidth={1.75} fill="currentColor" className="[&_path:last-child]:stroke-bg" />}
         >
           Upcoming
         </TabBarItem>

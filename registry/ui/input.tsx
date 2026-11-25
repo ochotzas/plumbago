@@ -15,11 +15,12 @@ export type TextFieldProps = WithClassName<ComponentProps<typeof BaseInput>> & {
   label: ReactNode
   description?: ReactNode
   error?: ReactNode
+  shakeKey?: number
 }
 
-export function TextField({ label, description, error, className, ...inputProps }: TextFieldProps) {
+export function TextField({ label, description, error, shakeKey, className, ...inputProps }: TextFieldProps) {
   return (
-    <FieldRoot invalid={error ? true : undefined} disabled={inputProps.disabled} className={className}>
+    <FieldRoot shakeKey={shakeKey} invalid={error ? true : undefined} disabled={inputProps.disabled} className={className}>
       <FieldLabel>{label}</FieldLabel>
       <Input {...inputProps} />
       {error ? <FieldError match>{error}</FieldError> : description && <FieldDescription>{description}</FieldDescription>}

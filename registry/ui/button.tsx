@@ -12,9 +12,9 @@ const variants = {
 const sizes = {
   lg: "h-[54px] gap-2 px-6 text-[17px]",
   md: "h-11 gap-2 px-5 text-[15px]",
-  sm: "h-9 gap-1.5 px-4 text-[15px]",
+  sm: "h-9 gap-1.5 px-4 text-[15px] after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']",
   icon: "size-11 p-0",
-  "icon-sm": "size-9 p-0",
+  "icon-sm": "size-9 p-0 after:absolute after:-inset-1 after:content-['']",
 }
 
 export type ButtonVariant = keyof typeof variants

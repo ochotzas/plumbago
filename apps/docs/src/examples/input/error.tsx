@@ -5,6 +5,7 @@ import { useState } from "react"
 export default function InputError() {
   const [price, setPrice] = useState("")
   const [error, setError] = useState<string>()
+  const [rejections, setRejections] = useState(0)
 
   return (
     <form
@@ -12,7 +13,12 @@ export default function InputError() {
       className="flex w-full max-w-sm flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault()
-        setError(/^\d+(\.\d{1,2})?$/.test(price) ? undefined : "Enter a price, like 14.50.")
+        if (/^\d+(\.\d{1,2})?$/.test(price)) {
+          setError(undefined)
+          return
+        }
+        setError("Enter a price, like 14.50.")
+        setRejections((count) => count + 1)
       }}
     >
       <TextField
@@ -21,6 +27,7 @@ export default function InputError() {
         inputMode="decimal"
         value={price}
         error={error}
+        shakeKey={rejections}
         onChange={(event) => {
           setPrice(event.target.value)
           setError(undefined)

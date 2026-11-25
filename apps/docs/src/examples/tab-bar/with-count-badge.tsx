@@ -31,7 +31,11 @@ export default function TabBarWithCountBadge() {
         >
           Today
         </TabBarItem>
-        <TabBarItem value="upcoming" icon={<CalendarDays strokeWidth={1.75} />} activeIcon={<Calendar strokeWidth={1.75} fill="currentColor" />}>
+        <TabBarItem
+          value="upcoming"
+          icon={<CalendarDays strokeWidth={1.75} />}
+          activeIcon={<Calendar strokeWidth={1.75} fill="currentColor" className="[&_path:last-child]:stroke-bg" />}
+        >
           Upcoming
         </TabBarItem>
         <TabBarItem value="lists" icon={<Folder strokeWidth={1.75} />}>
