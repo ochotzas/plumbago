@@ -28,11 +28,7 @@ export function CodeBlock({ code, language = "tsx", fileName, collapsible = fals
         </div>
       )}
       <div className="flex items-start">
-        <ScrollFade
-          orientation="horizontal"
-          className={`min-w-0 flex-1 ${collapsed ? "max-h-[340px]" : "max-h-[640px]"}`}
-          viewportClassName={collapsed ? "overflow-y-hidden" : undefined}
-        >
+        <ScrollFade orientation="horizontal" className="min-w-0 flex-1" viewportClassName={collapsed ? "max-h-[340px] overflow-y-hidden" : "max-h-[640px]"}>
           <pre className={`m-0 py-4 pl-5 font-mono text-[13px]/[22px] text-ink ${fileName ? "pr-5" : "pr-2"}`}>
             <code className={language === "shell" ? "before:mr-3 before:text-ink-3 before:content-['$']" : undefined}>
               {tokens.map((token) => (
