@@ -51,7 +51,7 @@ try {
     for (const name of pages) {
       await page.goto(new URL(pathOf(name), url).href)
       await page.waitForTimeout(400)
-      if ((await page.locator("h1").textContent()) === "Page not found") problems.push(`${view.name}: no page for "${name}"`)
+      if ((await page.locator("h1").first().textContent()) === "Page not found") problems.push(`${view.name}: no page for "${name}"`)
       if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) problems.push(`${view.name}: ${name} scrolls sideways`)
       await page.screenshot({ path: join(outDir, `${name}-${view.name}.png`), fullPage: true })
     }
