@@ -1,3 +1,4 @@
+import { Accessibility, FileCode, Palette } from "lucide-react"
 import { CodeBlock } from "./code-block.tsx"
 import { Steps } from "./component-page.tsx"
 import { components } from "./content.ts"
@@ -24,8 +25,8 @@ export function IntroductionPage() {
       <Section id="how-it-works" title="How it works">
         <Prose>
           <p>
-            Plumbago isn't a package you install and wait on. The <code>plumbago</code> command copies each component's source into your project, next to your
-            own code. From then on it's yours: change the markup, the styles, the behavior, anything.
+            You don't install Plumbago as a dependency. The <code>plumbago</code> command copies a component's source into your project, next to your own code.
+            After that it's yours to change.
           </p>
           <p>
             It follows the idea behind shadcn/ui, with a different look. Every component sits on Base UI for keyboard support, focus and screen readers, and
@@ -34,15 +35,22 @@ export function IntroductionPage() {
         </Prose>
       </Section>
       <Section id="what-you-get" title="What you get">
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="on-surface divide-y divide-line overflow-hidden rounded-lg bg-surface">
           {[
-            { title: "Source you own", body: "Plain TypeScript and Tailwind in components/ui. No wrapper package, no version lock." },
-            { title: "Accessible behavior", body: "Base UI handles focus, keyboard and ARIA, so you can change the look without breaking them." },
-            { title: "One calm look", body: "Graphite surfaces, ink for emphasis, soft color only for meaning, one spring for motion." },
+            { icon: FileCode, title: "Source you own", body: "Plain TypeScript and Tailwind in components/ui. No wrapper package, no version lock." },
+            {
+              icon: Accessibility,
+              title: "Accessible behavior",
+              body: "Base UI handles focus, keyboard and ARIA, so you can change the look without breaking them.",
+            },
+            { icon: Palette, title: "One calm look", body: "Graphite surfaces, ink for emphasis, soft color only for meaning, one spring for motion." },
           ].map((item) => (
-            <div key={item.title} className="flex flex-col gap-1.5 rounded-lg bg-surface p-5">
-              <h3 className="font-semibold">{item.title}</h3>
-              <p className="text-footnote text-ink-2">{item.body}</p>
+            <div key={item.title} className="flex items-start gap-4 px-5 py-4">
+              <item.icon className="mt-0.5 size-5 shrink-0 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <h3 className="font-semibold">{item.title}</h3>
+                <p className="text-footnote text-ink-2">{item.body}</p>
+              </div>
             </div>
           ))}
         </div>

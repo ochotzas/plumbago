@@ -1,3 +1,4 @@
+import { ScrollFade } from "@plumbago/ui/scroll-fade"
 import { Check, Copy } from "lucide-react"
 import { useMemo, useState } from "react"
 import { SugarHigh, tokenize } from "sugar-high/core"
@@ -27,17 +28,21 @@ export function CodeBlock({ code, language = "tsx", fileName, collapsible = fals
         </div>
       )}
       <div className="flex items-start">
-        <pre
-          className={`m-0 min-w-0 flex-1 overflow-x-auto py-4 pl-5 font-mono text-[13px]/[22px] text-ink ${fileName ? "pr-5" : "pr-2"} ${collapsed ? "max-h-[340px] overflow-y-hidden" : "max-h-[640px]"}`}
+        <ScrollFade
+          orientation="horizontal"
+          className={`min-w-0 flex-1 ${collapsed ? "max-h-[340px]" : "max-h-[640px]"}`}
+          viewportClassName={collapsed ? "overflow-y-hidden" : undefined}
         >
-          <code className={language === "shell" ? "before:mr-3 before:text-ink-3 before:content-['$']" : undefined}>
-            {tokens.map((token) => (
-              <span key={token.offset} className={token.className}>
-                {token.value}
-              </span>
-            ))}
-          </code>
-        </pre>
+          <pre className={`m-0 py-4 pl-5 font-mono text-[13px]/[22px] text-ink ${fileName ? "pr-5" : "pr-2"}`}>
+            <code className={language === "shell" ? "before:mr-3 before:text-ink-3 before:content-['$']" : undefined}>
+              {tokens.map((token) => (
+                <span key={token.offset} className={token.className}>
+                  {token.value}
+                </span>
+              ))}
+            </code>
+          </pre>
+        </ScrollFade>
         {!fileName && (
           <div className="shrink-0 pt-1.5 pr-1.5">
             <CopyButton text={code} />

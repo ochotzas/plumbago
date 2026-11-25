@@ -62,5 +62,7 @@ export type AvatarGroupProps = Omit<ComponentProps<"div">, "className"> & {
 }
 
 export function AvatarGroup({ className, ...props }: AvatarGroupProps) {
-  return <div data-slot="avatar-group" className={cn("flex items-center -space-x-2 *:ring-2 *:ring-bg", className)} {...props} />
+  return (
+    <div data-slot="avatar-group" className={cn("flex items-center -space-x-1.5 *:ring-2 *:ring-bg in-[.on-surface]:*:ring-surface", className)} {...props} />
+  )
 }

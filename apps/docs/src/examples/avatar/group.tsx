@@ -10,7 +10,7 @@ export default function AvatarGroupExample() {
         <Avatar name="Priya Nair" tone="category" />
       </AvatarGroup>
       <Island className="flex items-center gap-3 py-4">
-        <AvatarGroup className="*:ring-surface">
+        <AvatarGroup>
           <Avatar name="Tom Okafor" tone="category" />
           <Avatar name="Lea Martin" tone="category" />
         </AvatarGroup>

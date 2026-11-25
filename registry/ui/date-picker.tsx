@@ -371,7 +371,7 @@ function NavButton({ label, disabled, onClick, children }: { label: string; disa
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-ink-2 outline-none after:absolute after:-inset-0.5",
+        "relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-ink-2 outline-none after:absolute after:-inset-1",
         "transition-[background-color,scale,opacity] duration-fast ease-out hover:bg-press focus-visible:ring-2 focus-visible:ring-accent active:scale-press",
         "disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent disabled:active:scale-100 [-webkit-tap-highlight-color:transparent]",
       )}

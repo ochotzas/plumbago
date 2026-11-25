@@ -1,5 +1,5 @@
 import { Button } from "@plumbago/ui/button"
-import { Ellipsis, Plus } from "lucide-react"
+import { Plus, SlidersHorizontal, X } from "lucide-react"
 
 export default function ButtonIconOnly() {
   return (
@@ -7,11 +7,11 @@ export default function ButtonIconOnly() {
       <Button size="icon" aria-label="Add dish">
         <Plus strokeWidth={1.75} aria-hidden="true" />
       </Button>
-      <Button size="icon" variant="secondary" aria-label="More actions">
-        <Ellipsis strokeWidth={1.75} aria-hidden="true" />
+      <Button size="icon" variant="secondary" aria-label="Filter menu">
+        <SlidersHorizontal strokeWidth={1.75} aria-hidden="true" />
       </Button>
-      <Button size="icon-sm" variant="secondary" aria-label="More actions">
-        <Ellipsis strokeWidth={1.75} aria-hidden="true" />
+      <Button size="icon-sm" variant="secondary" aria-label="Remove dish">
+        <X strokeWidth={1.75} aria-hidden="true" />
       </Button>
     </div>
   )

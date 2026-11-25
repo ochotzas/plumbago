@@ -49,7 +49,7 @@ export function SegmentedControlItem({ className, children, ...props }: Segmente
     <Tabs.Tab
       data-slot="segmented-control-item"
       className={cn(
-        "group/segment relative flex h-9 min-w-0 cursor-pointer items-center justify-center rounded-full px-3 text-[15px] font-medium whitespace-nowrap text-ink-2 select-none [-webkit-tap-highlight-color:transparent]",
+        "group/segment relative flex h-9 after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] min-w-0 cursor-pointer items-center justify-center rounded-full px-3 text-[15px] font-medium whitespace-nowrap text-ink-2 select-none [-webkit-tap-highlight-color:transparent]",
         "transition-colors duration-base ease-out hover:not-data-active:not-data-disabled:text-ink",
         "data-active:text-ink data-disabled:cursor-default data-disabled:opacity-40",
         className,
