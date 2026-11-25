@@ -1,4 +1,4 @@
 {
   "title": "Sheet",
-  "description": "Bottom sheet on phones that pushes the screen back and can be dragged or flung away, a centered dialog from 640px, and a confirm for destructive actions."
+  "description": "Bottom sheet on phones that pushes the screen back and can be dragged or flung away, a centered dialog from 640px, an optional photo header the row's thumbnail flies into, and a confirm for destructive actions."
 }

@@ -1,6 +1,7 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog"
 import { Dialog } from "@base-ui/react/dialog"
 import { cn } from "@plumbago/lib/cn"
+import { createVelocityTracker, type Settle, settleSpring } from "@plumbago/lib/spring"
 import { Button } from "@plumbago/ui/button"
 import { type ComponentProps, createContext, type ReactElement, type ReactNode, type RefObject, useCallback, useContext, useRef } from "react"
 
@@ -9,14 +10,14 @@ type Closer = { close: () => void }
 type SheetContextValue = {
   actions: RefObject<Closer | null>
   onClosed: RefObject<(() => void) | null>
+  photoSource?: RefObject<HTMLElement | null | undefined>
+  trigger?: RefObject<HTMLElement | null>
 }
 
 const SheetContext = createContext<SheetContextValue | null>(null)
 
-const spring = { stiffness: 620, damping: 44 }
 const flingSpeed = 700
 const pullUpResistance = 4
-const velocityWindowMs = 90
 const dragIgnoredTargets = "input, textarea, select, button, a, label, [contenteditable], [data-sheet-no-drag]"
 
 const scrimClasses = cn(
@@ -34,18 +35,30 @@ const mobilePanelClasses = cn(
 
 const closeHitArea = "after:absolute after:-inset-1"
 
-export type SheetProps = Dialog.Root.Props
+const photoSourceSelector = "[data-sheet-photo-source], [data-slot=list-row-thumb]"
+const photoGhostLayer = 60
+const photoInViewTolerance = 8
 
-export function Sheet({ actionsRef, onOpenChangeComplete, ...props }: SheetProps) {
+export type SheetProps = Dialog.Root.Props & {
+  photoSource?: HTMLElement | null
+}
+
+export function Sheet({ actionsRef, onOpenChangeComplete, photoSource, ...props }: SheetProps) {
   const ownActions = useRef<Dialog.Root.Actions | null>(null)
   const onClosed = useRef<(() => void) | null>(null)
+  const photoSourceRef = useRef(photoSource)
+  photoSourceRef.current = photoSource
+  const trigger = useRef<HTMLElement | null>(null)
   const actions = actionsRef ?? ownActions
   const handleOpenChangeComplete = (open: boolean) => {
-    if (!open) onClosed.current?.()
+    if (!open) {
+      onClosed.current?.()
+      trigger.current = null
+    }
     onOpenChangeComplete?.(open)
   }
   return (
-    <SheetContext value={{ actions, onClosed }}>
+    <SheetContext value={{ actions, onClosed, photoSource: photoSourceRef, trigger }}>
       <Dialog.Root actionsRef={actions} onOpenChangeComplete={handleOpenChangeComplete} {...props} />
     </SheetContext>
   )
@@ -75,8 +88,19 @@ export function SheetPushBack({ className, children, ...props }: SheetPushBackPr
 
 export type SheetTriggerProps = Omit<Dialog.Trigger.Props, "className"> & { className?: string }
 
-export function SheetTrigger({ className, ...props }: SheetTriggerProps) {
-  return <Dialog.Trigger data-slot="sheet-trigger" className={className} {...props} />
+export function SheetTrigger({ className, onClick, ...props }: SheetTriggerProps) {
+  const context = useContext(SheetContext)
+  return (
+    <Dialog.Trigger
+      data-slot="sheet-trigger"
+      className={className}
+      onClick={(event) => {
+        if (context?.trigger) context.trigger.current = event.currentTarget
+        onClick?.(event)
+      }}
+      {...props}
+    />
+  )
 }
 
 export type SheetContentProps = Omit<Dialog.Popup.Props, "className" | "title"> & {
@@ -97,7 +121,7 @@ export function SheetContent({ title, description, showClose = true, className, 
         ref={panelRef}
         data-slot="sheet"
         className={cn(
-          "on-bg fixed z-50 flex flex-col overflow-y-auto overscroll-contain bg-bg text-ink shadow-float outline-none",
+          "group/sheet on-bg fixed z-50 flex flex-col overflow-y-auto overscroll-contain bg-bg text-ink shadow-float outline-none",
           mobilePanelClasses,
           "sm:top-1/2 sm:left-1/2 sm:max-h-[calc(100dvh-48px)] sm:w-[min(440px,calc(100%-48px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:p-6",
           "sm:transition-[translate,scale,opacity] sm:duration-spring sm:ease-spring",
@@ -107,7 +131,11 @@ export function SheetContent({ title, description, showClose = true, className, 
           className,
         )}
       >
-        <div data-slot="sheet-grabber" aria-hidden="true" className="mx-auto mb-4 h-[5px] w-9 shrink-0 touch-none rounded-full bg-track sm:hidden" />
+        <div
+          data-slot="sheet-grabber"
+          aria-hidden="true"
+          className="relative z-10 mx-auto mb-4 h-[5px] w-9 shrink-0 touch-none rounded-full bg-track group-has-data-[slot=sheet-photo]/sheet:bg-surface/80 sm:hidden"
+        />
         {title !== undefined && (
           <SheetHeader showClose={showClose}>
             <SheetTitle>{title}</SheetTitle>
@@ -117,6 +145,21 @@ export function SheetContent({ title, description, showClose = true, className, 
         {children}
       </Dialog.Popup>
     </Dialog.Portal>
+  )
+}
+
+export type SheetPhotoProps = Omit<ComponentProps<"div">, "className"> & { className?: string }
+
+export function SheetPhoto({ className, ...props }: SheetPhotoProps) {
+  return (
+    <div
+      data-slot="sheet-photo"
+      className={cn(
+        "relative mb-4 aspect-[16/10] shrink-0 overflow-hidden bg-track [&_img]:pointer-events-none [&_img]:size-full [&_img]:object-cover [&_img]:select-none max-sm:-mx-gutter max-sm:-mt-[33px] sm:-mx-6 sm:-mt-6",
+        className,
+      )}
+      {...props}
+    />
   )
 }
 
@@ -258,48 +301,176 @@ function CloseIcon() {
   )
 }
 
-type Settle = { stop: () => void }
+type Rect = { x: number; y: number; w: number; h: number }
 
-function settleSpring(from: number, to: number, velocity: number, onUpdate: (value: number) => void, onDone: () => void): Settle {
-  let position = from
-  let speed = velocity
-  let last = performance.now()
-  let frame = requestAnimationFrame(tick)
-  const leavingDownward = to > from
-  function tick(now: number) {
-    const elapsed = Math.min(0.05, (now - last) / 1000)
-    last = now
-    const steps = Math.max(1, Math.ceil(elapsed * 240))
-    const step = elapsed / steps
-    for (let index = 0; index < steps; index++) {
-      speed += (-spring.stiffness * (position - to) - spring.damping * speed) * step
-      position += speed * step
-    }
-    const arrived = Math.abs(speed) < 1.2 && Math.abs(position - to) < 0.3
-    const offScreen = leavingDownward && to > 0 && position >= to
-    if (arrived || offScreen) {
-      onUpdate(to)
-      onDone()
-      return
-    }
-    onUpdate(position)
-    frame = requestAnimationFrame(tick)
-  }
-  return { stop: () => cancelAnimationFrame(frame) }
+const rectOf = (element: Element): Rect => {
+  const rect = element.getBoundingClientRect()
+  return { x: rect.left, y: rect.top, w: rect.width, h: rect.height }
 }
 
-function createVelocityTracker() {
-  let samples: { y: number; time: number }[] = []
+const lerp = (from: number, to: number, progress: number) => from + (to - from) * progress
+
+const lerpRect = (from: Rect, to: Rect, progress: number): Rect => ({
+  x: lerp(from.x, to.x, progress),
+  y: lerp(from.y, to.y, progress),
+  w: lerp(from.w, to.w, progress),
+  h: lerp(from.h, to.h, progress),
+})
+
+const cornerRadius = (element: Element) => Number.parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0
+
+function findPhotoSource(origin: HTMLElement | null | undefined) {
+  if (!origin?.isConnected) return null
+  return origin.matches(photoSourceSelector) ? origin : origin.querySelector<HTMLElement>(photoSourceSelector)
+}
+
+type PhotoFlight = {
+  close: () => void
+  grab: () => void
+  abort: () => void
+}
+
+function startPhotoFlight(panel: HTMLElement, source: HTMLElement, photo: HTMLElement, image: HTMLImageElement): PhotoFlight {
+  const base = { w: photo.offsetWidth, h: photo.offsetHeight }
+  const sourceRadius = cornerRadius(source)
+  const photoRadius = cornerRadius(panel)
+  let lastSource = rectOf(source)
+  let lastPhoto = rectOf(photo)
+  let progress = 0
+  let ghost: HTMLImageElement | null = null
+  let settling: Settle | null = null
+  let closing = false
+
+  const setRealVisible = (visible: boolean) => {
+    const value = visible ? "" : "hidden"
+    photo.style.visibility = value
+    source.style.visibility = value
+  }
+
+  const place = () => {
+    if (!ghost) return
+    if (source.isConnected) lastSource = rectOf(source)
+    if (photo.isConnected) lastPhoto = rectOf(photo)
+    const t = Math.min(1, Math.max(0, progress))
+    const rect = lerpRect(lastSource, lastPhoto, t)
+    const scale = Math.max(rect.w / base.w, rect.h / base.h)
+    const cropX = (base.w * scale - rect.w) / 2
+    const cropY = (base.h * scale - rect.h) / 2
+    const top = lerp(sourceRadius, photoRadius, t) / scale
+    const bottom = lerp(sourceRadius, 0, t) / scale
+    ghost.style.transform = `translate(${rect.x - cropX}px, ${rect.y - cropY}px) scale(${scale})`
+    ghost.style.clipPath = `inset(${cropY / scale}px ${cropX / scale}px round ${top}px ${top}px ${bottom}px ${bottom}px)`
+  }
+
+  const addGhost = () => {
+    const clone = image.cloneNode() as HTMLImageElement
+    clone.removeAttribute("class")
+    clone.removeAttribute("id")
+    clone.alt = ""
+    clone.setAttribute("aria-hidden", "true")
+    clone.setAttribute("data-slot", "sheet-photo-ghost")
+    Object.assign(clone.style, {
+      position: "fixed",
+      left: "0",
+      top: "0",
+      margin: "0",
+      maxWidth: "none",
+      width: `${base.w}px`,
+      height: `${base.h}px`,
+      objectFit: "cover",
+      transformOrigin: "0 0",
+      pointerEvents: "none",
+      willChange: "transform",
+      zIndex: String(photoGhostLayer),
+    })
+    document.body.appendChild(clone)
+    ghost = clone
+  }
+
+  const dropGhost = () => {
+    settling?.stop()
+    settling = null
+    ghost?.remove()
+    ghost = null
+  }
+
+  const flyTo = (target: number, onLanded: () => void) => {
+    settling?.stop()
+    settling = settleSpring(
+      progress,
+      target,
+      0,
+      (value) => {
+        progress = value
+        place()
+      },
+      () => {
+        progress = target
+        if (target === 1) followUntilStill(onLanded)
+        else {
+          dropGhost()
+          onLanded()
+        }
+      },
+      { restSpeed: 0.002, restDistance: 0.001 },
+    )
+  }
+
+  const followUntilStill = (onLanded: () => void) => {
+    let previous = lastPhoto
+    let frame = 0
+    const step = () => {
+      place()
+      const moved = Math.abs(lastPhoto.x - previous.x) + Math.abs(lastPhoto.y - previous.y) + Math.abs(lastPhoto.w - previous.w)
+      previous = lastPhoto
+      frame += 1
+      if (moved > 0.05 && frame < 60) {
+        settling = { stop: () => cancelAnimationFrame(handle) }
+        handle = requestAnimationFrame(step)
+        return
+      }
+      dropGhost()
+      onLanded()
+    }
+    let handle = requestAnimationFrame(step)
+    settling = { stop: () => cancelAnimationFrame(handle) }
+  }
+
+  setRealVisible(false)
+  addGhost()
+  place()
+  flyTo(1, () => setRealVisible(true))
+
   return {
-    add(y: number) {
-      const time = performance.now()
-      samples = [...samples.filter((sample) => time - sample.time < velocityWindowMs), { y, time }]
+    grab() {
+      if (closing || !ghost) return
+      dropGhost()
+      progress = 1
+      setRealVisible(true)
     },
-    velocity() {
-      const first = samples[0]
-      const latest = samples[samples.length - 1]
-      if (!first || !latest || first === latest) return 0
-      return ((latest.y - first.y) / Math.max(1, latest.time - first.time)) * 1000
+    close() {
+      if (closing) return
+      closing = true
+      const stillInView = !photo.isConnected || rectOf(photo).y >= rectOf(panel).y - photoInViewTolerance
+      if (!stillInView) {
+        dropGhost()
+        setRealVisible(true)
+        return
+      }
+      setRealVisible(false)
+      if (!ghost) {
+        progress = 1
+        addGhost()
+      }
+      place()
+      flyTo(0, () => {
+        source.style.visibility = ""
+      })
+    },
+    abort() {
+      if (closing) return
+      dropGhost()
+      setRealVisible(true)
     },
   }
 }
@@ -367,7 +538,18 @@ function useDragToDismiss(context: SheetContextValue | null) {
         setPushBackActive(false)
       }
 
+    const startFlight = () => {
+      if (reducedMotion.matches) return null
+      const photo = panel.querySelector<HTMLElement>("[data-slot=sheet-photo]")
+      const image = photo?.querySelector("img")
+      const source = findPhotoSource(contextRef.current?.photoSource?.current ?? contextRef.current?.trigger?.current)
+      if (!photo || !image || !source || !image.complete || image.naturalWidth === 0) return null
+      return startPhotoFlight(panel, source, photo, image)
+    }
+    const flight = startFlight()
+
     const pushBackWhileOpen = new MutationObserver(() => {
+      if (panel.hasAttribute("data-ending-style")) flight?.close()
       if (panel.hasAttribute("data-ending-style") && !panel.hasAttribute("data-dragging")) setPushBack(0)
     })
     pushBackWhileOpen.observe(panel, { attributes: true, attributeFilter: ["data-ending-style"] })
@@ -396,6 +578,7 @@ function useDragToDismiss(context: SheetContextValue | null) {
       tracker = createVelocityTracker()
       tracker.add(event.clientY)
       pointerId = event.pointerId
+      flight?.grab()
       panel.setPointerCapture(event.pointerId)
       panel.setAttribute("data-dragging", "")
       paint(visibleOffset)
@@ -418,6 +601,7 @@ function useDragToDismiss(context: SheetContextValue | null) {
       const pulledFarEnough = offset > height / 3 && velocity > -flingSpeed
       const dismiss = event.type === "pointerup" && (flungDown || pulledFarEnough)
       const from = resistPullUp(offset)
+      if (dismiss) flight?.close()
       if (reducedMotion.matches) {
         if (dismiss) close()
         else {
@@ -426,11 +610,18 @@ function useDragToDismiss(context: SheetContextValue | null) {
         }
         return
       }
-      settling = settleSpring(from, dismiss ? height + 24 : 0, velocity, paint, () => {
-        settling = null
-        if (dismiss) close()
-        else reset()
-      })
+      settling = settleSpring(
+        from,
+        dismiss ? height + 24 : 0,
+        velocity,
+        paint,
+        () => {
+          settling = null
+          if (dismiss) close()
+          else reset()
+        },
+        { stopPastTarget: dismiss },
+      )
     }
 
     panel.addEventListener("pointerdown", onPointerDown)
@@ -439,6 +630,7 @@ function useDragToDismiss(context: SheetContextValue | null) {
     panel.addEventListener("pointercancel", onPointerEnd)
     return () => {
       settling?.stop()
+      flight?.abort()
       pushBackWhileOpen.disconnect()
       setPushBackDragging(false)
       setPushBack(0)

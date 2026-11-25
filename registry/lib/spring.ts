@@ -4,7 +4,7 @@ const velocityWindowMs = 90
 
 export type Settle = { stop: () => void }
 
-export type SettleOptions = { restSpeed?: number; restDistance?: number }
+export type SettleOptions = { restSpeed?: number; restDistance?: number; stopPastTarget?: boolean }
 
 export function settleSpring(
   from: number,
@@ -12,12 +12,13 @@ export function settleSpring(
   velocity: number,
   onUpdate: (value: number) => void,
   onDone: () => void,
-  { restSpeed = 1.2, restDistance = 0.3 }: SettleOptions = {},
+  { restSpeed = 1.2, restDistance = 0.3, stopPastTarget = false }: SettleOptions = {},
 ): Settle {
   let position = from
   let speed = velocity
   let last = performance.now()
   let frame = requestAnimationFrame(tick)
+  const forward = to > from
   function tick(now: number) {
     const elapsed = Math.min(0.05, (now - last) / 1000)
     last = now
@@ -27,7 +28,9 @@ export function settleSpring(
       speed += (-spring.stiffness * (position - to) - spring.damping * speed) * step
       position += speed * step
     }
-    if (Math.abs(speed) < restSpeed && Math.abs(position - to) < restDistance) {
+    const arrived = Math.abs(speed) < restSpeed && Math.abs(position - to) < restDistance
+    const passed = stopPastTarget && (forward ? position >= to : position <= to)
+    if (arrived || passed) {
       onUpdate(to)
       onDone()
       return

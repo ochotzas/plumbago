@@ -4,7 +4,7 @@ export const icon = PanelBottom
 
 export const aliases = ["dialog", "drawer", "modal", "alert dialog"]
 
-export const usage = `import { Sheet, SheetContent, SheetPushBack, SheetTrigger } from "@plumbago/ui/sheet"
+export const usage = `import { Sheet, SheetContent, SheetHeader, SheetPhoto, SheetPushBack, SheetTitle, SheetTrigger } from "@plumbago/ui/sheet"
 
 <Sheet>
   <SheetTrigger render={<Button />}>Edit dish</SheetTrigger>
@@ -13,8 +13,19 @@ export const usage = `import { Sheet, SheetContent, SheetPushBack, SheetTrigger 
   </SheetContent>
 </Sheet>
 
+<Sheet open={open} onOpenChange={setOpen} photoSource={rowElement}>
+  <SheetContent>
+    <SheetPhoto>
+      <img src={dish.photo} alt={dish.name} />
+    </SheetPhoto>
+    <SheetHeader>
+      <SheetTitle>{dish.name}</SheetTitle>
+    </SheetHeader>
+  </SheetContent>
+</Sheet>
+
 <SheetPushBack>
   <App />
 </SheetPushBack>`
 
-export const examples = ["demo", "confirm-dialog"]
+export const examples = ["demo", "photo-fly-in", "confirm-dialog"]
