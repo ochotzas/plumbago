@@ -14,4 +14,4 @@ import { CountBadge, CountBadgeAnchor } from "@plumbago/ui/count-badge"
   <CountBadge count={3} label="3 unread" />
 </CountBadgeAnchor>`
 
-export const examples = ["demo", "dot", "overflow", "toolbar", "in-list-rows"]
+export const examples = ["demo", "dot", "changing", "overflow", "toolbar", "in-list-rows"]
