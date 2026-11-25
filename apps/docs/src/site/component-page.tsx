@@ -71,7 +71,7 @@ function ComponentBody({ component }: { component: ComponentSummary }) {
       )}
       {examples.length > 0 && (
         <Section id="examples" title="Examples">
-          <div className="grid gap-x-8 gap-y-12 min-[1800px]:grid-cols-2">
+          <div className="grid gap-x-8 gap-y-12 min-[1800px]:grid-cols-2 min-[1800px]:[&>*:last-child:nth-child(odd)]:col-span-2">
             {examples.map((example) => (
               <Section key={example.slug} id={example.slug} title={example.title} level={3}>
                 <ExampleView example={example} />
@@ -90,7 +90,7 @@ function ComponentBody({ component }: { component: ComponentSummary }) {
 function ExampleView({ example, size = "regular" }: { example: Example; size?: "regular" | "large" }) {
   const frame = size === "large" ? "min-h-[240px] sm:min-h-[360px] sm:p-12" : "min-h-[180px] sm:min-h-[240px] sm:p-10"
   return (
-    <SegmentedControlRoot defaultValue="preview" className="min-w-0 gap-3">
+    <SegmentedControlRoot defaultValue="preview" className="min-w-0 flex-1 gap-3">
       <SegmentedControlList aria-label={`${example.title} view`} className="w-fit">
         <SegmentedControlItem value="preview" className="px-4">
           Preview
@@ -99,8 +99,8 @@ function ExampleView({ example, size = "regular" }: { example: Example; size?: "
           Code
         </SegmentedControlItem>
       </SegmentedControlList>
-      <SegmentedControlPanel value="preview" keepMounted className="data-hidden:hidden">
-        <div className={`on-bg flex min-w-0 items-center justify-center rounded-lg bg-bg p-5 ring-1 ring-line ring-inset ${frame}`}>
+      <SegmentedControlPanel value="preview" keepMounted className="flex flex-1 flex-col data-hidden:hidden">
+        <div className={`on-bg flex min-w-0 flex-1 items-center justify-center rounded-lg bg-bg p-5 ring-1 ring-line ring-inset ${frame}`}>
           <div className="flex w-full min-w-0 justify-center">
             <example.Component />
           </div>
