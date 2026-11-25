@@ -6,20 +6,19 @@ import { useState } from "react"
 export default function BannerWithClose() {
   const [open, setOpen] = useState(true)
   return (
-    <div className="flex w-full max-w-lg flex-col items-center gap-4">
-      {open ? (
-        <Banner tone="warning" className="w-full">
-          <BannerIcon>
-            <Clock strokeWidth={1.75} />
-          </BannerIcon>
-          <BannerContent>
-            <BannerTitle>Trial ends in 3 days</BannerTitle>
-            <BannerDescription>Pick a plan to keep your menus.</BannerDescription>
-          </BannerContent>
-          <BannerAction>See plans</BannerAction>
-          <BannerClose onClick={() => setOpen(false)} />
-        </Banner>
-      ) : (
+    <div className="flex w-full max-w-lg flex-col items-center">
+      <Banner tone="warning" open={open} className="w-full">
+        <BannerIcon>
+          <Clock strokeWidth={1.75} />
+        </BannerIcon>
+        <BannerContent>
+          <BannerTitle>Trial ends in 3 days</BannerTitle>
+          <BannerDescription>Pick a plan to keep your menus.</BannerDescription>
+        </BannerContent>
+        <BannerAction>See plans</BannerAction>
+        <BannerClose onClick={() => setOpen(false)} />
+      </Banner>
+      {!open && (
         <Button variant="secondary" onClick={() => setOpen(true)}>
           Show banner
         </Button>

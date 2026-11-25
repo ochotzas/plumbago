@@ -1,6 +1,6 @@
 import { cn } from "@plumbago/lib/cn"
 import { Button, type ButtonProps } from "@plumbago/ui/button"
-import { type ComponentProps, createContext, useContext } from "react"
+import { type ComponentProps, createContext, useContext, useLayoutEffect, useRef, useState } from "react"
 
 type PartProps<T extends keyof React.JSX.IntrinsicElements = "div"> = Omit<ComponentProps<T>, "className"> & { className?: string }
 
@@ -17,18 +17,61 @@ const ToneContext = createContext<BannerTone>("info")
 
 export type BannerProps = PartProps<"div"> & {
   tone?: BannerTone
+  open?: boolean
+  onExitComplete?: () => void
 }
 
-export function Banner({ tone = "info", role, className, children, ...props }: BannerProps) {
+const leavingTransition =
+  "data-leaving:overflow-hidden data-leaving:my-0 data-leaving:py-0 data-leaving:opacity-0 data-leaving:translate-y-2 motion-reduce:data-leaving:translate-y-0 data-leaving:[transition:opacity_var(--pb-dur-base)_var(--pb-ease-in),translate_var(--pb-dur-base)_var(--pb-ease-in),height_var(--pb-dur-spring)_var(--pb-spring),padding_var(--pb-dur-spring)_var(--pb-spring),margin_var(--pb-dur-spring)_var(--pb-spring)]"
+
+export function Banner({ tone = "info", open = true, onExitComplete, role, ref, className, children, ...props }: BannerProps) {
+  const [present, setPresent] = useState(open)
+  const elementRef = useRef<HTMLDivElement | null>(null)
+  const exitCompleteRef = useRef(onExitComplete)
+  exitCompleteRef.current = onExitComplete
+  if (open && !present) setPresent(true)
+  const leaving = present && !open
+
+  useLayoutEffect(() => {
+    const element = elementRef.current
+    if (!leaving || !element) return
+    let cancelled = false
+    element.style.height = `${element.getBoundingClientRect().height}px`
+    element.getBoundingClientRect()
+    element.dataset.leaving = ""
+    element.style.height = "0px"
+    Promise.all(element.getAnimations().map((animation) => animation.finished))
+      .then(() => {
+        if (cancelled) return
+        setPresent(false)
+        exitCompleteRef.current?.()
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+      element.style.height = ""
+      delete element.dataset.leaving
+    }
+  }, [leaving])
+
+  if (!present) return null
+
   return (
     <ToneContext.Provider value={tone}>
       <div
         data-slot="banner"
         data-tone={tone}
         role={role ?? (tone === "danger" ? "alert" : "status")}
+        inert={leaving}
+        ref={(node) => {
+          elementRef.current = node
+          if (typeof ref === "function") ref(node)
+          else if (ref) ref.current = node
+        }}
         className={cn(
           "@container w-full rounded-lg px-4 py-3 text-body text-ink transition-[opacity,translate] duration-spring ease-spring in-[.on-surface]:rounded-md",
           "starting:translate-y-2.5 starting:opacity-0 motion-reduce:starting:translate-y-0",
+          leavingTransition,
           tones[tone].fill,
           className,
         )}
