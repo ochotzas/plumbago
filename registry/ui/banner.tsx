@@ -1,0 +1,102 @@
+import { cn } from "@plumbago/lib/cn"
+import { Button, type ButtonProps } from "@plumbago/ui/button"
+import { type ComponentProps, createContext, useContext } from "react"
+
+type PartProps<T extends keyof React.JSX.IntrinsicElements = "div"> = Omit<ComponentProps<T>, "className"> & { className?: string }
+
+const tones = {
+  info: { fill: "bg-accent-tint", icon: "text-accent" },
+  success: { fill: "bg-success-tint", icon: "text-success" },
+  warning: { fill: "bg-warning-tint", icon: "text-warning" },
+  danger: { fill: "bg-danger-tint", icon: "text-danger" },
+}
+
+export type BannerTone = keyof typeof tones
+
+const ToneContext = createContext<BannerTone>("info")
+
+export type BannerProps = PartProps<"div"> & {
+  tone?: BannerTone
+}
+
+export function Banner({ tone = "info", role, className, children, ...props }: BannerProps) {
+  return (
+    <ToneContext.Provider value={tone}>
+      <div
+        data-slot="banner"
+        data-tone={tone}
+        role={role ?? (tone === "danger" ? "alert" : "status")}
+        className={cn(
+          "@container w-full rounded-lg px-4 py-3 text-body text-ink transition-[opacity,translate] duration-spring ease-spring in-[.on-surface]:rounded-md",
+          "starting:translate-y-2.5 starting:opacity-0",
+          tones[tone].fill,
+          className,
+        )}
+        {...props}
+      >
+        <div className="grid grid-cols-[auto_1fr_auto] items-start @sm:flex @sm:gap-3">{children}</div>
+      </div>
+    </ToneContext.Provider>
+  )
+}
+
+export function BannerIcon({ className, ...props }: PartProps<"span">) {
+  const tone = useContext(ToneContext)
+  return (
+    <span
+      data-slot="banner-icon"
+      aria-hidden="true"
+      className={cn("col-start-1 row-start-1 mr-3 mt-0.5 grid size-5 shrink-0 place-items-center @sm:mr-0 [&_svg]:size-5", tones[tone].icon, className)}
+      {...props}
+    />
+  )
+}
+
+export function BannerContent({ className, ...props }: PartProps<"div">) {
+  return <div data-slot="banner-content" className={cn("col-start-2 row-start-1 min-w-0 flex-1 py-0.5", className)} {...props} />
+}
+
+export function BannerTitle({ className, ...props }: PartProps<"p">) {
+  return <p data-slot="banner-title" className={cn("text-body/6 font-medium text-ink", className)} {...props} />
+}
+
+export function BannerDescription({ className, ...props }: PartProps<"p">) {
+  return <p data-slot="banner-description" className={cn("text-body/6 font-normal text-ink", className)} {...props} />
+}
+
+export function BannerAction({ className, ...props }: Omit<ButtonProps, "variant" | "size">) {
+  return (
+    <Button
+      data-slot="banner-action"
+      variant="plain"
+      size="sm"
+      className={cn(
+        "col-start-2 row-start-2 -mb-1 -ml-3 mt-1 justify-self-start px-3 after:absolute after:inset-x-0 after:-inset-y-1 @sm:m-0 @sm:-my-1 @sm:-mr-3 @sm:shrink-0 @sm:self-center",
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+export function BannerClose({ className, children, ...props }: Omit<ButtonProps, "variant" | "size">) {
+  return (
+    <Button
+      data-slot="banner-close"
+      variant="plain"
+      size="icon-sm"
+      aria-label="Dismiss"
+      className={cn(
+        "col-start-3 row-start-1 ml-3 -mt-1 -mr-2.5 -mb-1.5 self-start text-ink-2 after:absolute after:-inset-1 @sm:m-0 @sm:-my-1.5 @sm:-mr-2.5 @sm:shrink-0 @sm:self-center",
+        className,
+      )}
+      {...props}
+    >
+      {children ?? (
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      )}
+    </Button>
+  )
+}
