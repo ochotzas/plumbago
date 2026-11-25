@@ -1,6 +1,6 @@
 import { ScrollArea } from "@base-ui/react/scroll-area"
 import { cn } from "@plumbago/lib/cn"
-import type { ComponentProps } from "react"
+import type { ComponentProps, Ref } from "react"
 
 type Edge = "top" | "bottom" | "left" | "right"
 
@@ -32,9 +32,10 @@ export type ScrollFadeProps = Omit<ComponentProps<typeof ScrollArea.Root>, "clas
   className?: string
   orientation?: "vertical" | "horizontal"
   viewportClassName?: string
+  viewportRef?: Ref<HTMLDivElement>
 }
 
-export function ScrollFade({ orientation = "vertical", className, viewportClassName, children, ...props }: ScrollFadeProps) {
+export function ScrollFade({ orientation = "vertical", className, viewportClassName, viewportRef, children, ...props }: ScrollFadeProps) {
   const horizontal = orientation === "horizontal"
   return (
     <ScrollArea.Root
@@ -43,6 +44,7 @@ export function ScrollFade({ orientation = "vertical", className, viewportClassN
       {...props}
     >
       <ScrollArea.Viewport
+        ref={viewportRef}
         data-slot="scroll-fade-viewport"
         className={cn(
           "size-full overscroll-contain rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
