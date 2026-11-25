@@ -32,11 +32,11 @@ export function SidebarItem({ render, active, className, ...props }: SidebarItem
         ...dataAttributes,
         "aria-current": active ? "page" : undefined,
         className: cn(
-          "relative flex h-10 w-full shrink-0 cursor-pointer items-center gap-3 rounded-md px-3 text-left text-[15px] text-ink-2 select-none",
+          "relative flex h-11 w-full shrink-0 cursor-pointer items-center gap-3 rounded-md px-3 text-left text-[15px] md:h-10 text-ink-2 select-none",
           "transition-colors duration-fast ease-out hover:bg-press hover:text-ink [-webkit-tap-highlight-color:transparent]",
           "aria-[current=page]:bg-surface aria-[current=page]:font-semibold aria-[current=page]:text-ink in-[.on-surface]:aria-[current=page]:bg-bg",
           "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent",
-          "after:absolute after:inset-x-0 after:-inset-y-0.5 after:content-['']",
+          "md:after:absolute md:after:inset-x-0 md:after:-inset-y-0.5 md:after:content-['']",
           className,
         ),
       },

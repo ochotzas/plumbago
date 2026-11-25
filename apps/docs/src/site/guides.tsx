@@ -156,7 +156,7 @@ const colorGroups = [
 ]
 
 const typeScale = [
-  { token: "title1", sample: "Tonight's menu", className: "text-title1 font-bold" },
+  { token: "title1", sample: "Tonight’s menu", className: "text-title1 font-bold" },
   { token: "title2", sample: "Starters", className: "text-title2 font-bold" },
   { token: "headline", sample: "Burrata and charred peach", className: "text-headline font-semibold" },
   { token: "body", sample: "Basil oil and toasted hazelnuts.", className: "text-body" },
@@ -241,12 +241,13 @@ export function ThemingPage() {
         </div>
       </Section>
       <Section id="radius" title="Radius">
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
           {radii.map((radius) => (
             <div key={radius.token} className="flex flex-col gap-2">
               <span className={`h-20 bg-surface ring-1 ring-line ring-inset ${radius.className}`} />
-              <code className="font-mono text-caption text-ink-2">
-                rounded-{radius.token} · {radius.value}
+              <code className="font-mono text-caption whitespace-nowrap text-ink-2">
+                rounded-{radius.token}
+                <span className="text-ink-3"> · {radius.value}</span>
               </code>
             </div>
           ))}

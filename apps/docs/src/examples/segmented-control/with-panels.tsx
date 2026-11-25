@@ -1,4 +1,4 @@
-import { SegmentedControlItem, SegmentedControlList, SegmentedControlPanel, SegmentedControlRoot } from "@plumbago/ui/segmented-control"
+import { SegmentedControlItem, SegmentedControlList, SegmentedControlPanel, SegmentedControlPanels, SegmentedControlRoot } from "@plumbago/ui/segmented-control"
 
 const ranges = [
   { value: "day", label: "Day", done: 3, total: 7, note: "Friday, 16 October" },
@@ -16,15 +16,17 @@ export default function SegmentedControlWithPanels() {
           </SegmentedControlItem>
         ))}
       </SegmentedControlList>
-      {ranges.map((range) => (
-        <SegmentedControlPanel key={range.value} value={range.value} className="flex flex-col gap-1 px-1">
-          <p className="flex items-baseline gap-2">
-            <span className="text-stat font-bold tabular-nums">{range.done}</span>
-            <span className="text-footnote font-medium text-ink-2">of {range.total} tasks done</span>
-          </p>
-          <p className="text-footnote font-medium text-ink-2">{range.note}</p>
-        </SegmentedControlPanel>
-      ))}
+      <SegmentedControlPanels>
+        {ranges.map((range) => (
+          <SegmentedControlPanel key={range.value} value={range.value} className="flex flex-col gap-1 px-1">
+            <p className="flex items-baseline gap-2">
+              <span className="text-stat font-bold tabular-nums">{range.done}</span>
+              <span className="text-footnote font-medium text-ink-2">of {range.total} tasks done</span>
+            </p>
+            <p className="text-footnote font-medium text-ink-2">{range.note}</p>
+          </SegmentedControlPanel>
+        ))}
+      </SegmentedControlPanels>
     </SegmentedControlRoot>
   )
 }

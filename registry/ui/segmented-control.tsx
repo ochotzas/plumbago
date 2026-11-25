@@ -44,19 +44,34 @@ export type SegmentedControlItemProps = Omit<ComponentProps<typeof Tabs.Tab>, "c
   className?: string
 }
 
-export function SegmentedControlItem({ className, ...props }: SegmentedControlItemProps) {
+export function SegmentedControlItem({ className, children, ...props }: SegmentedControlItemProps) {
   return (
     <Tabs.Tab
       data-slot="segmented-control-item"
       className={cn(
-        "relative flex h-9 min-w-0 cursor-pointer items-center justify-center truncate rounded-full px-3 text-[15px] font-medium whitespace-nowrap text-ink-2 select-none [-webkit-tap-highlight-color:transparent]",
-        "transition-colors duration-base ease-out hover:not-data-active:not-data-disabled:text-ink focus-visible:outline-offset-0",
-        "data-active:font-semibold data-active:text-ink data-disabled:cursor-default data-disabled:opacity-40",
+        "group/segment relative flex h-9 min-w-0 cursor-pointer items-center justify-center rounded-full px-3 text-[15px] font-medium whitespace-nowrap text-ink-2 select-none [-webkit-tap-highlight-color:transparent]",
+        "transition-colors duration-base ease-out hover:not-data-active:not-data-disabled:text-ink",
+        "data-active:text-ink data-disabled:cursor-default data-disabled:opacity-40",
         className,
       )}
       {...props}
-    />
+    >
+      <span className="grid min-w-0">
+        <span className="col-start-1 row-start-1 truncate group-data-active/segment:font-semibold">{children}</span>
+        <span aria-hidden="true" className="invisible col-start-1 row-start-1 truncate font-semibold">
+          {children}
+        </span>
+      </span>
+    </Tabs.Tab>
   )
+}
+
+export type SegmentedControlPanelsProps = Omit<ComponentProps<"div">, "className"> & {
+  className?: string
+}
+
+export function SegmentedControlPanels({ className, ...props }: SegmentedControlPanelsProps) {
+  return <div data-slot="segmented-control-panels" className={cn("grid grid-cols-[minmax(0,1fr)]", className)} {...props} />
 }
 
 export type SegmentedControlPanelProps = Omit<ComponentProps<typeof Tabs.Panel>, "className"> & {
@@ -64,7 +79,22 @@ export type SegmentedControlPanelProps = Omit<ComponentProps<typeof Tabs.Panel>,
 }
 
 export function SegmentedControlPanel({ className, ...props }: SegmentedControlPanelProps) {
-  return <Tabs.Panel data-slot="segmented-control-panel" className={cn("outline-none", className)} {...props} />
+  return (
+    <Tabs.Panel
+      data-slot="segmented-control-panel"
+      className={cn(
+        "col-start-1 row-start-1 outline-none",
+        "transition-[opacity,filter,translate] duration-spring ease-spring",
+        "data-ending-style:duration-[180ms] data-ending-style:ease-in",
+        "data-starting-style:translate-y-1.5 data-starting-style:opacity-0 data-starting-style:blur-[8px]",
+        "data-ending-style:translate-y-1.5 data-ending-style:opacity-0 data-ending-style:blur-[8px]",
+        "motion-reduce:data-starting-style:translate-y-0 motion-reduce:data-starting-style:blur-none motion-reduce:data-ending-style:translate-y-0 motion-reduce:data-ending-style:blur-none",
+        "data-ending-style:pointer-events-none",
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 
 export type SegmentedControlProps = Omit<SegmentedControlRootProps, "children"> & {

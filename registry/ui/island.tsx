@@ -34,6 +34,7 @@ export function ListRow({ render, done, className, ...props }: ListRowProps) {
           "group/row relative flex min-h-[52px] w-full items-center gap-3 px-4 py-[13px] text-left text-body text-ink",
           "transition-colors duration-fast ease-out hover:bg-press active:bg-line [-webkit-tap-highlight-color:transparent]",
           "[&:is(a,button,label)]:cursor-pointer",
+          "focus-visible:-outline-offset-2 focus-visible:rounded-md first:focus-visible:rounded-t-lg last:focus-visible:rounded-b-lg",
           "[[data-slot=list-row]+&]:before:absolute [[data-slot=list-row]+&]:before:inset-x-0 [[data-slot=list-row]+&]:before:top-0 [[data-slot=list-row]+&]:before:ml-4 [[data-slot=list-row]+&]:before:h-px",
           "[[data-slot=list-row]+&]:before:bg-line [[data-slot=list-row]+&]:before:transition-opacity [[data-slot=list-row]+&]:before:duration-fast",
           "hover:before:opacity-0 [&:hover+[data-slot=list-row]]:before:opacity-0",
