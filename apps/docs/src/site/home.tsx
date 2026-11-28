@@ -2,7 +2,7 @@ import { Button } from "@plumbago/ui/button"
 import { Skeleton } from "@plumbago/ui/skeleton"
 import { Toaster } from "@plumbago/ui/toast"
 import { Accessibility, FileCode, Palette } from "lucide-react"
-import { Suspense, useEffect } from "react"
+import { type CSSProperties, Suspense, useEffect } from "react"
 import { CodeBlock } from "./code-block.tsx"
 import { previewComponent } from "./content.ts"
 import { useScrollToHash } from "./doc-page.tsx"
@@ -38,7 +38,9 @@ export function HomePage() {
     <div className="flex flex-col gap-16 pt-6 pb-24 lg:gap-20 lg:pt-14">
       <Toaster />
       <Hero />
-      <HomeCards />
+      <div className="-mb-12 max-h-[1180px] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_calc(100%-220px),transparent)] md:max-h-[1040px] xl:-mb-16 xl:max-h-[960px]">
+        <HomeCards />
+      </div>
       <WhatYouGet />
       <ComponentGrid />
     </div>
@@ -55,8 +57,8 @@ function Hero() {
           Graphite design system.
         </p>
       </div>
-      <CodeBlock code="npx plumbago init" language="shell" className="max-w-md" />
-      <div className="flex flex-wrap gap-3">
+      <CodeBlock code="npx plumbago init" language="shell" className="sm:max-w-md" />
+      <div className="grid gap-3 sm:flex sm:flex-wrap">
         <Button size="lg" nativeButton={false} render={<Link href="/installation" />}>
           Get started
         </Button>
@@ -101,21 +103,21 @@ function ComponentGrid() {
       <h2 id="components" className="scroll-mt-20 text-title2 font-bold lg:scroll-mt-8">
         Components
       </h2>
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 min-[2200px]:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 md:gap-3 xl:grid-cols-3 min-[2200px]:grid-cols-4">
         {componentItems.map((item) => (
           <div
             key={item.path}
-            className="relative flex min-w-0 flex-col gap-4 rounded-lg bg-surface p-3 transition-[scale] duration-spring ease-spring has-active:scale-[0.98]"
+            className="relative flex min-w-0 flex-col gap-3 rounded-lg bg-surface p-2 transition-[scale] md:gap-4 md:p-3 duration-spring ease-spring has-active:scale-[0.98]"
           >
             <Preview name={item.path.split("/").at(-1) ?? ""} />
-            <span className="flex min-w-0 flex-col gap-1 px-2 pb-2">
+            <span className="flex min-w-0 flex-col gap-1 px-1.5 pb-1.5 md:px-2 md:pb-2">
               <Link
                 href={item.path}
-                className="font-semibold outline-none after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                className="truncate text-[15px] font-semibold outline-none md:text-body after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-ring"
               >
                 {item.title}
               </Link>
-              <span className="text-footnote text-ink-2">{item.description}</span>
+              <span className="hidden text-footnote text-ink-2 md:block">{item.description}</span>
             </span>
           </div>
         ))}
@@ -130,14 +132,17 @@ function Preview({ name }: { name: string }) {
   const scale = choice?.scale ?? 0.7
   return (
     <div
-      className={`on-bg pointer-events-none relative grid h-40 overflow-hidden rounded-md bg-bg ${choice?.top ? "place-items-start justify-items-center pt-4" : "place-items-center"}`}
+      className={`on-bg pointer-events-none relative grid h-28 overflow-hidden rounded-md bg-bg md:h-40 ${choice?.top ? "place-items-start justify-items-center pt-4" : "place-items-center"}`}
       inert
       aria-hidden="true"
     >
       {name === "toast" && <span className="rounded-full bg-ink px-4 py-2.5 text-footnote font-medium text-on-ink">Menu saved</span>}
       {Demo && name !== "toast" && (
         <Suspense fallback={<Skeleton className="size-full rounded-md" />}>
-          <div className={`flex w-full justify-center ${choice?.top ? "origin-top" : ""}`} style={{ scale }}>
+          <div
+            className={`flex w-full justify-center [scale:calc(var(--preview-scale)*0.6)] md:[scale:var(--preview-scale)] ${choice?.top ? "origin-top" : ""}`}
+            style={{ "--preview-scale": scale } as CSSProperties}
+          >
             <Demo />
           </div>
         </Suspense>
