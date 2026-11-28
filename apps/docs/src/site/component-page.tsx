@@ -1,4 +1,4 @@
-import { SegmentedControlItem, SegmentedControlList, SegmentedControlPanel, SegmentedControlRoot } from "@plumbago/ui/segmented-control"
+import { SegmentedControlItem, SegmentedControlList, SegmentedControlPanel, SegmentedControlPanels, SegmentedControlRoot } from "@plumbago/ui/segmented-control"
 import { Skeleton } from "@plumbago/ui/skeleton"
 import { ArrowUpRight } from "lucide-react"
 import { type ReactNode, Suspense, use } from "react"
@@ -6,6 +6,7 @@ import { CodeBlock } from "./code-block.tsx"
 import { type ComponentSummary, componentNamed, type DocsComponent, type Example, loadComponent } from "./content.ts"
 import { DocPage, Prose, Section, type TocItem, useScrollToHash } from "./doc-page.tsx"
 import { Link } from "./router.tsx"
+import { SmoothHeight } from "./smooth-height.tsx"
 
 export function ComponentPage({ component }: { component: ComponentSummary }) {
   const [, ...examples] = component.examples
@@ -99,16 +100,20 @@ function ExampleView({ example, size = "regular" }: { example: Example; size?: "
           Code
         </SegmentedControlItem>
       </SegmentedControlList>
-      <SegmentedControlPanel value="preview" keepMounted className="flex flex-1 flex-col data-hidden:hidden">
-        <div className={`on-bg flex min-w-0 flex-1 items-center justify-center rounded-lg bg-bg p-5 ring-1 ring-line ring-inset ${frame}`}>
-          <div className="flex w-full min-w-0 justify-center">
-            <example.Component />
-          </div>
-        </div>
-      </SegmentedControlPanel>
-      <SegmentedControlPanel value="code">
-        <CodeBlock code={example.code} collapsible />
-      </SegmentedControlPanel>
+      <SmoothHeight>
+        <SegmentedControlPanels>
+          <SegmentedControlPanel value="preview" keepMounted className="flex flex-1 flex-col data-hidden:hidden">
+            <div className={`on-bg flex min-w-0 flex-1 items-center justify-center rounded-lg bg-bg p-5 ring-1 ring-line ring-inset ${frame}`}>
+              <div className="flex w-full min-w-0 justify-center">
+                <example.Component />
+              </div>
+            </div>
+          </SegmentedControlPanel>
+          <SegmentedControlPanel value="code">
+            <CodeBlock code={example.code} collapsible />
+          </SegmentedControlPanel>
+        </SegmentedControlPanels>
+      </SmoothHeight>
     </SegmentedControlRoot>
   )
 }
@@ -173,12 +178,16 @@ function Installation({ component }: { component: DocsComponent }) {
           Manual
         </SegmentedControlItem>
       </SegmentedControlList>
-      <SegmentedControlPanel value="cli">
-        <CodeBlock code={`npx plumbago add ${component.name}`} language="shell" />
-      </SegmentedControlPanel>
-      <SegmentedControlPanel value="manual">
-        <Steps steps={steps} />
-      </SegmentedControlPanel>
+      <SmoothHeight>
+        <SegmentedControlPanels>
+          <SegmentedControlPanel value="cli">
+            <CodeBlock code={`npx plumbago add ${component.name}`} language="shell" />
+          </SegmentedControlPanel>
+          <SegmentedControlPanel value="manual">
+            <Steps steps={steps} />
+          </SegmentedControlPanel>
+        </SegmentedControlPanels>
+      </SmoothHeight>
     </SegmentedControlRoot>
   )
 }
