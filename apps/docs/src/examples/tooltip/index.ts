@@ -1,4 +1,5 @@
 import { MessageSquareMore } from "lucide-react"
+import type { ExampleNote } from "../../site/content.ts"
 
 export const icon = MessageSquareMore
 
@@ -16,3 +17,9 @@ export const usage = `import { Tooltip, TooltipContent, TooltipProvider, Tooltip
 </TooltipProvider>`
 
 export const examples = ["demo", "toolbar", "truncated-text"]
+
+export const notes: ExampleNote[] = [
+  { example: "demo", text: "hover for half a second. keyboard focus is instant", pointsTo: '[data-slot="tooltip-trigger"]', align: "start" },
+  { example: "toolbar", text: "icon-only buttons get a tooltip and an aria-label", pointsTo: '[data-slot="tooltip-trigger"]:last-child', align: "end" },
+  { example: "truncated-text", text: "cut off with an ellipsis, so the tooltip has the rest", pointsTo: '[data-slot="tooltip-trigger"]', align: "start" },
+]

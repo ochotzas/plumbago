@@ -1,4 +1,5 @@
 import { PanelBottom } from "lucide-react"
+import type { ExampleNote } from "../../site/content.ts"
 
 export const icon = PanelBottom
 
@@ -29,3 +30,13 @@ export const usage = `import { Sheet, SheetContent, SheetHeader, SheetPhoto, She
 </SheetPushBack>`
 
 export const examples = ["demo", "photo-fly-in", "confirm-dialog"]
+
+export const notes: ExampleNote[] = [
+  { example: "demo", text: "on a phone, the page behind shrinks as it rises", pointsTo: '[data-slot="sheet-trigger"]', align: "end" },
+  {
+    example: "photo-fly-in",
+    text: "tap a row. its photo flies up into the sheet",
+    pointsTo: '[data-slot="list-row"]:last-child [data-slot="list-row-thumb"]',
+    align: "start",
+  },
+]

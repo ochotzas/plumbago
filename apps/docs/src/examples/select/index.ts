@@ -1,4 +1,5 @@
 import { ChevronsUpDown } from "lucide-react"
+import type { ExampleNote } from "../../site/content.ts"
 
 export const icon = ChevronsUpDown
 
@@ -16,3 +17,8 @@ export const usage = `import { Select, SelectContent, SelectItem, SelectLabel, S
 </Select>`
 
 export const examples = ["demo", "groups", "pop-up-button", "disabled"]
+
+export const notes: ExampleNote[] = [
+  { example: "demo", text: "while it's open, the field wears an accent ring", pointsTo: '[data-slot="select-trigger"]', align: "start" },
+  { example: "pop-up-button", text: "as a pill, the list opens at its right edge", pointsTo: '[data-slot="select-trigger"]', align: "end" },
+]
