@@ -87,10 +87,10 @@ export function HomeBackdrop() {
               {
                 opacity: opacityFor(shape.depth),
                 filter: `blur(${blurFor(shape.depth)}px)`,
-                animationDuration: `${shape.seconds}s`,
-                animationDelay: `${shape.delay}s`,
-                "--drift-x": `${shape.drift[0]}px`,
-                "--drift-y": `${shape.drift[1]}px`,
+                animationDuration: `${Math.round(shape.seconds * 0.45)}s`,
+                animationDelay: `${Math.round(shape.delay * 0.45)}s`,
+                "--drift-x": `${shape.drift[0] * 1.6}px`,
+                "--drift-y": `${shape.drift[1] * 1.6}px`,
                 "--turn": `${shape.turn}deg`,
               } as CSSProperties
             }
