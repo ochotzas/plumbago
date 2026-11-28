@@ -34,8 +34,10 @@ export function HomePage() {
   }, [])
   return (
     <div className="flex flex-col gap-24 pt-6 pb-24 lg:pt-14">
-      <Hero />
-      <WhatYouGet />
+      <div className="grid gap-x-16 gap-y-16 xl:grid-cols-[minmax(0,1fr)_minmax(0,420px)] xl:items-center">
+        <Hero />
+        <WhatYouGet />
+      </div>
       <ComponentGrid />
     </div>
   )
@@ -72,13 +74,13 @@ const benefits = [
 
 function WhatYouGet() {
   return (
-    <section aria-labelledby="what-you-get" className="flex flex-col gap-4">
-      <h2 id="what-you-get" className="text-title2 font-bold">
+    <section aria-labelledby="what-you-get" className="flex min-w-0 flex-col gap-4 xl:gap-2">
+      <h2 id="what-you-get" className="text-title2 font-bold xl:px-1 xl:text-footnote xl:font-medium xl:text-ink-2">
         What you get
       </h2>
-      <div className="on-surface grid divide-y divide-line overflow-hidden rounded-lg bg-surface lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+      <div className="on-surface grid divide-y divide-line overflow-hidden rounded-lg bg-surface lg:grid-cols-3 lg:divide-x lg:divide-y-0 xl:grid-cols-1 xl:divide-x-0 xl:divide-y">
         {benefits.map((item) => (
-          <div key={item.title} className="flex items-start gap-4 px-6 py-5">
+          <div key={item.title} className="flex items-start gap-4 px-6 py-5 xl:py-6">
             <item.icon className="mt-0.5 size-5 shrink-0 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
             <div className="flex min-w-0 flex-col gap-1">
               <h3 className="font-semibold">{item.title}</h3>
