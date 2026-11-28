@@ -1,33 +1,20 @@
 import { Button } from "@plumbago/ui/button"
+import { Island, ListRowSubtitle, ListRowText, ListRowTitle } from "@plumbago/ui/island"
+import { Sheet, SheetClose, SheetContent, SheetFooter, SheetTrigger } from "@plumbago/ui/sheet"
 import { Skeleton } from "@plumbago/ui/skeleton"
-import { Toaster } from "@plumbago/ui/toast"
+import { Stat, StatLabel, StatValue } from "@plumbago/ui/stat"
+import { Stepper } from "@plumbago/ui/stepper"
+import { SwipeRow } from "@plumbago/ui/swipe-row"
+import { Toaster, toast } from "@plumbago/ui/toast"
 import { Accessibility, FileCode, Palette } from "lucide-react"
-import { type CSSProperties, Suspense, useEffect } from "react"
+import { type ComponentType, type ReactNode, Suspense, useEffect, useState } from "react"
 import { CodeBlock } from "./code-block.tsx"
-import { previewComponent } from "./content.ts"
+import { components, previewComponent } from "./content.ts"
 import { useScrollToHash } from "./doc-page.tsx"
-import { HomeCards } from "./home-cards.tsx"
 import { componentItems } from "./nav.ts"
 import { Link } from "./router.tsx"
 
-type PreviewChoice = { slug?: string; scale?: number; top?: boolean }
-
-const previewChoices: Record<string, PreviewChoice> = {
-  "page-header": { scale: 0.6, top: true },
-  "page-stack": { scale: 0.6, top: true },
-  sheet: { slug: "confirm-dialog" },
-  "tab-bar": { scale: 0.6, top: true },
-  "zoom-open": { scale: 0.6, top: true },
-  table: { scale: 0.6, top: true },
-  island: { scale: 0.6, top: true },
-  "reorder-list": { scale: 0.6, top: true },
-  "swipe-row": { scale: 0.6, top: true },
-  "scroll-fade": { scale: 0.6, top: true },
-  sidebar: { scale: 0.6 },
-  empty: { scale: 0.6 },
-  spinner: { scale: 1.6 },
-  tooltip: { scale: 1.3 },
-}
+const motionEffectCount = 14
 
 export function HomePage() {
   useScrollToHash()
@@ -35,30 +22,28 @@ export function HomePage() {
     document.title = "Plumbago"
   }, [])
   return (
-    <div className="flex flex-col gap-16 pt-6 pb-24 lg:gap-20 lg:pt-14">
+    <div className="flex flex-col gap-16 pt-6 pb-24 lg:gap-24 lg:pt-14">
       <Toaster />
       <Hero />
-      <div className="md:-mb-12 md:max-h-[1500px] md:overflow-hidden md:[mask-image:linear-gradient(to_bottom,#000_calc(100%-160px),transparent)] xl:-mb-16 xl:max-h-[1080px]">
-        <HomeCards />
-      </div>
+      <FeelIt />
       <WhatYouGet />
-      <ComponentGrid />
+      <AllComponents />
     </div>
   )
 }
 
 function Hero() {
   return (
-    <header className="flex min-w-0 flex-col gap-10">
-      <div className="flex flex-col gap-6">
-        <h1 className="text-title1 md:max-w-[14ch] font-bold text-balance md:text-display">Calm components you copy in and own.</h1>
-        <p className="max-w-read text-headline font-normal text-ink-2 text-pretty">
+    <header className="mx-auto flex w-full min-w-0 max-w-[760px] flex-col items-center gap-8 pt-4 text-center md:gap-10 md:pt-10 lg:pt-14">
+      <div className="flex flex-col items-center gap-5 md:gap-6">
+        <h1 className="text-title1 font-bold text-balance md:text-display">Calm components you copy in and own.</h1>
+        <p className="max-w-read text-headline font-normal text-ink-2 text-balance">
           One command puts a component's source in your project, and from then on it's yours to change. Built on Base UI and Tailwind CSS v4, styled by the
           Graphite design system.
         </p>
       </div>
-      <CodeBlock code="npx plumbago init" language="shell" className="sm:max-w-md" />
-      <div className="grid gap-3 sm:flex sm:flex-wrap">
+      <CodeBlock code="npx plumbago init" language="shell" className="w-full text-left sm:max-w-md" />
+      <div className="grid w-full gap-3 sm:flex sm:w-auto sm:justify-center">
         <Button size="lg" nativeButton={false} render={<Link href="/installation" />}>
           Get started
         </Button>
@@ -66,7 +51,160 @@ function Hero() {
           Browse components
         </Button>
       </div>
+      <p className="text-footnote text-ink-2 tabular-nums">
+        {components.length} components · {motionEffectCount} motion effects · 1 command
+      </p>
     </header>
+  )
+}
+
+function StageFallback() {
+  return <Skeleton className="h-12 w-48 rounded-full" />
+}
+
+function Preview({ name, slug = "demo" }: { name: string; slug?: string }) {
+  const Demo: ComponentType | null = previewComponent(name, slug)
+  if (!Demo) return null
+  return (
+    <Suspense fallback={<StageFallback />}>
+      <Demo />
+    </Suspense>
+  )
+}
+
+const startingTasks = ["Count the wine stock", "Call the fish supplier"]
+
+function SwipeStage() {
+  const [tasks, setTasks] = useState(startingTasks)
+  if (tasks.length === 0) {
+    return (
+      <Button variant="secondary" onClick={() => setTasks(startingTasks)}>
+        Bring them back
+      </Button>
+    )
+  }
+  return (
+    <Island variant="list" className="w-full max-w-xs">
+      {tasks.map((task) => (
+        <SwipeRow key={task} onDelete={() => setTasks((current) => current.filter((title) => title !== task))}>
+          <ListRowText>
+            <ListRowTitle>{task}</ListRowTitle>
+            <ListRowSubtitle>Today</ListRowSubtitle>
+          </ListRowText>
+        </SwipeRow>
+      ))}
+    </Island>
+  )
+}
+
+function RollingStage() {
+  const [guests, setGuests] = useState<number | null>(4)
+  return (
+    <div className="flex flex-col items-center gap-5">
+      <Stat>
+        <StatValue>{guests ?? 0}</StatValue>
+        <StatLabel>guests tonight</StatLabel>
+      </Stat>
+      <Stepper label="Guests" value={guests} onValueChange={setGuests} min={0} max={99} />
+    </div>
+  )
+}
+
+function SheetStage() {
+  return (
+    <Sheet>
+      <SheetTrigger render={<Button variant="secondary" />}>Edit dish</SheetTrigger>
+      <SheetContent title="Edit dish" description="Changes show on the menu right away.">
+        <SheetFooter>
+          <SheetClose render={<Button />}>Save</SheetClose>
+          <SheetClose render={<Button variant="secondary" />}>Cancel</SheetClose>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+function ToastStage() {
+  return (
+    <Button
+      variant="secondary"
+      onClick={() =>
+        toast({
+          title: "Menu saved",
+          action: { label: "Undo", onClick: () => toast("Change undone") },
+        })
+      }
+    >
+      Save menu
+    </Button>
+  )
+}
+
+type Effect = { name: string; line: string; link: { title: string; path: string }; stage: ReactNode }
+
+const effects: Effect[] = [
+  {
+    name: "Liquid tabs",
+    line: "Tap a segment. The pill stretches as it slides.",
+    link: { title: "Segmented control", path: "/components/segmented-control" },
+    stage: <Preview name="segmented-control" />,
+  },
+  {
+    name: "Rolling numbers",
+    line: "Change the count. Digits roll up or down.",
+    link: { title: "Stepper", path: "/components/stepper" },
+    stage: <RollingStage />,
+  },
+  {
+    name: "Swipe to delete",
+    line: "Swipe a row left. Pull far and it deletes itself.",
+    link: { title: "Swipe row", path: "/components/swipe-row" },
+    stage: <SwipeStage />,
+  },
+  {
+    name: "Sheet",
+    line: "Open it, then drag it down or press Esc.",
+    link: { title: "Sheet", path: "/components/sheet" },
+    stage: <SheetStage />,
+  },
+  {
+    name: "Morphing button",
+    line: "Press it. It shrinks to a ring, then shows the result.",
+    link: { title: "Morph button", path: "/components/morph-button" },
+    stage: <Preview name="morph-button" />,
+  },
+  {
+    name: "Toast",
+    line: "Press it. It slides in and leaves on its own.",
+    link: { title: "Toast", path: "/components/toast" },
+    stage: <ToastStage />,
+  },
+]
+
+function FeelIt() {
+  return (
+    <section aria-labelledby="feel-it" className="flex min-w-0 flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h2 id="feel-it" className="text-title2 font-bold">
+          Feel it
+        </h2>
+        <p className="text-footnote text-ink-2">Every component moves on one spring. Try these.</p>
+      </div>
+      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        {effects.map((effect) => (
+          <article key={effect.name} className="flex min-w-0 flex-col gap-4 rounded-lg bg-surface p-3">
+            <div className="on-bg flex h-[220px] items-center justify-center overflow-hidden rounded-md bg-bg p-4 md:h-60">{effect.stage}</div>
+            <div className="flex min-w-0 flex-1 flex-col gap-1 px-2 pb-2">
+              <h3 className="text-headline font-semibold">{effect.name}</h3>
+              <p className="text-footnote text-ink-2">{effect.line}</p>
+              <Link href={effect.link.path} className="mt-2 w-fit text-footnote font-semibold text-ink underline-offset-4 hover:underline">
+                {effect.link.title} →
+              </Link>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -97,56 +235,67 @@ function WhatYouGet() {
   )
 }
 
-function ComponentGrid() {
+const groups = [
+  {
+    title: "Inputs",
+    names: [
+      "input",
+      "textarea",
+      "field",
+      "checkbox",
+      "radio-group",
+      "switch",
+      "slider",
+      "stepper",
+      "select",
+      "combobox",
+      "date-picker",
+      "time-picker",
+      "segmented-control",
+    ],
+  },
+  { title: "Actions", names: ["button", "back-button", "morph-button", "link", "chip"] },
+  { title: "Navigation", names: ["page-header", "page-stack", "tab-bar", "zoom-open"] },
+  { title: "Overlays", names: ["menu", "popover", "tooltip", "sheet"] },
+  { title: "Lists & layout", names: ["island", "separator", "scroll-fade", "table", "reorder-list", "swipe-row", "sidebar"] },
+  { title: "Feedback", names: ["banner", "toast", "progress", "spinner", "skeleton", "empty", "count-badge", "tag", "stat", "avatar"] },
+]
+
+const itemNamed = (name: string) => componentItems.find((item) => item.path === `/components/${name}`)
+
+function AllComponents() {
   return (
-    <section aria-labelledby="components" className="flex flex-col gap-4">
-      <h2 id="components" className="scroll-mt-20 text-title2 font-bold lg:scroll-mt-8">
-        Components
-      </h2>
-      <div className="grid grid-cols-2 gap-2 md:gap-3 xl:grid-cols-3 min-[2200px]:grid-cols-4">
-        {componentItems.map((item) => (
-          <div
-            key={item.path}
-            className="relative flex min-w-0 flex-col gap-3 rounded-lg bg-surface p-2 transition-[scale] md:gap-4 md:p-3 duration-spring ease-spring has-active:scale-[0.98]"
-          >
-            <Preview name={item.path.split("/").at(-1) ?? ""} />
-            <span className="flex min-w-0 flex-col gap-1 px-1.5 pb-1.5 md:px-2 md:pb-2">
-              <Link
-                href={item.path}
-                className="truncate text-[15px] font-semibold outline-none md:text-body after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-ring"
-              >
-                {item.title}
-              </Link>
-              <span className="hidden text-footnote text-ink-2 md:block">{item.description}</span>
-            </span>
+    <section aria-labelledby="components" className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h2 id="components" className="scroll-mt-20 text-title2 font-bold lg:scroll-mt-8">
+          Components
+        </h2>
+        <p className="text-footnote text-ink-2">{components.length} components in six groups.</p>
+      </div>
+      <div className="columns-2 gap-x-4 md:gap-x-6 lg:columns-3">
+        {groups.map((group) => (
+          <div key={group.title} className="mb-8 flex min-w-0 break-inside-avoid flex-col gap-1">
+            <h3 className="px-3 pb-1 text-footnote font-semibold text-ink-2">{group.title}</h3>
+            <ul className="flex flex-col">
+              {group.names.map((name) => {
+                const item = itemNamed(name)
+                if (!item) return null
+                return (
+                  <li key={name}>
+                    <Link
+                      href={item.path}
+                      className="relative flex min-h-11 items-center gap-2.5 rounded-md px-2 py-1.5 text-[15px] leading-tight text-ink md:gap-3 md:px-3 outline-none transition-colors duration-fast hover:bg-press focus-visible:ring-2 focus-visible:ring-ring md:min-h-10"
+                    >
+                      <item.icon className="size-[18px] shrink-0 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
+                      <span className="min-w-0">{item.title}</span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
           </div>
         ))}
       </div>
     </section>
-  )
-}
-
-function Preview({ name }: { name: string }) {
-  const choice = previewChoices[name]
-  const Demo = previewComponent(name, choice?.slug ?? "demo")
-  const scale = choice?.scale ?? 0.7
-  return (
-    <div
-      className={`on-bg pointer-events-none relative grid h-28 overflow-hidden rounded-md bg-bg md:h-40 ${choice?.top ? "place-items-start justify-items-center pt-4" : "place-items-center"}`}
-      inert
-      aria-hidden="true"
-    >
-      {name === "toast" && <span className="rounded-full bg-ink px-4 py-2.5 text-footnote font-medium text-on-ink">Menu saved</span>}
-      {Demo && name !== "toast" && (
-        <Suspense fallback={<Skeleton className="size-full rounded-md" />}>
-          <div
-            className={`flex w-full justify-center [scale:calc(var(--preview-scale)*0.6)] md:[scale:var(--preview-scale)] ${choice?.top ? "origin-top" : ""}`}
-            style={{ "--preview-scale": scale } as CSSProperties}
-          >
-            <Demo />
-          </div>
-        </Suspense>
-      )}
-    </div>
   )
 }
