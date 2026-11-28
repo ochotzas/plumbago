@@ -1,7 +1,8 @@
 import { ScrollFade } from "@plumbago/ui/scroll-fade"
 import { Check, Copy } from "lucide-react"
-import { useMemo, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { SugarHigh, tokenize } from "sugar-high/core"
+import { SmoothHeight } from "./smooth-height.tsx"
 
 type CodeBlockProps = {
   code: string
@@ -18,57 +19,69 @@ export function CodeBlock({ code, language = "tsx", fileName, collapsible = fals
   const long = collapsible && code.split("\n").length > collapsedLines
   const [expanded, setExpanded] = useState(false)
   const collapsed = long && !expanded
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const toggle = () => {
+    if (expanded) viewportRef.current?.scrollTo({ top: 0, left: 0, behavior: "instant" })
+    setExpanded(!expanded)
+  }
 
   return (
     <div data-code-block className={`group/code on-surface relative min-w-0 overflow-hidden rounded-lg bg-surface ${className}`}>
-      {fileName && (
-        <div className="flex h-11 items-center gap-2 border-b border-line pr-1.5 pl-5 font-mono text-[13px] text-ink-2">
-          <span className="min-w-0 flex-1 truncate">{fileName}</span>
-          <CopyButton text={code} />
-        </div>
-      )}
-      <div className="group/code-scroll relative flex items-start">
-        <ScrollFade orientation="horizontal" className="min-w-0 flex-1" viewportClassName={collapsed ? "max-h-[340px] overflow-hidden!" : "max-h-[640px]"}>
-          <pre className={`m-0 py-4 pl-5 font-mono text-[13px]/[22px] text-ink ${fileName ? "pr-5" : "pr-2"}`}>
-            <code className={language === "shell" ? "before:mr-3 before:text-ink-3 before:content-['$']" : undefined}>
-              {tokens.map((token) => (
-                <span key={token.offset} className={token.className}>
-                  {token.value}
-                </span>
-              ))}
-            </code>
-          </pre>
-        </ScrollFade>
-        {long && !collapsed && (
-          <div
-            data-code-fade=""
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-3 h-20 bg-linear-to-b from-transparent to-surface opacity-0 transition-opacity duration-base ease-out group-has-[[data-slot=scroll-fade][data-overflow-y-end]]/code-scroll:opacity-100"
-          />
-        )}
-        {!fileName && (
-          <div className="shrink-0 pt-1.5 pr-1.5">
+      <SmoothHeight>
+        {fileName && (
+          <div className="flex h-11 items-center gap-2 border-b border-line pr-1.5 pl-5 font-mono text-[13px] text-ink-2">
+            <span className="min-w-0 flex-1 truncate">{fileName}</span>
             <CopyButton text={code} />
           </div>
         )}
-      </div>
-      {long && (
-        <div
-          className={
-            collapsed
-              ? "absolute inset-x-0 bottom-0 flex h-28 items-end justify-center bg-linear-to-t from-surface from-30% to-transparent pb-4"
-              : "flex justify-center pb-4"
-          }
-        >
-          <button
-            type="button"
-            onClick={() => setExpanded(!expanded)}
-            className="h-9 rounded-full bg-fill-secondary px-4 text-[15px] font-semibold text-ink transition-[scale] duration-spring ease-spring active:scale-press"
+        <div className="group/code-scroll relative flex items-start">
+          <ScrollFade
+            orientation="horizontal"
+            className="min-w-0 flex-1"
+            viewportRef={viewportRef}
+            viewportClassName={collapsed ? "max-h-[340px] overflow-hidden!" : "max-h-[640px]"}
           >
-            {collapsed ? "Show all code" : "Show less"}
-          </button>
+            <pre className={`m-0 py-4 pl-5 font-mono text-[13px]/[22px] text-ink ${fileName ? "pr-5" : "pr-2"}`}>
+              <code className={language === "shell" ? "before:mr-3 before:text-ink-3 before:content-['$']" : undefined}>
+                {tokens.map((token) => (
+                  <span key={token.offset} className={token.className}>
+                    {token.value}
+                  </span>
+                ))}
+              </code>
+            </pre>
+          </ScrollFade>
+          {long && !collapsed && (
+            <div
+              data-code-fade=""
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-3 h-20 bg-linear-to-b from-transparent to-surface opacity-0 transition-opacity duration-base ease-out group-has-[[data-slot=scroll-fade][data-overflow-y-end]]/code-scroll:opacity-100"
+            />
+          )}
+          {!fileName && (
+            <div className="shrink-0 pt-1.5 pr-1.5">
+              <CopyButton text={code} />
+            </div>
+          )}
         </div>
-      )}
+        {long && (
+          <div
+            className={
+              collapsed
+                ? "absolute inset-x-0 bottom-0 flex h-28 items-end justify-center bg-linear-to-t from-surface from-30% to-transparent pb-4"
+                : "flex justify-center pb-4"
+            }
+          >
+            <button
+              type="button"
+              onClick={toggle}
+              className="h-9 rounded-full bg-fill-secondary px-4 text-[15px] font-semibold text-ink transition-[scale] duration-spring ease-spring active:scale-press"
+            >
+              {collapsed ? "Show all code" : "Show less"}
+            </button>
+          </div>
+        )}
+      </SmoothHeight>
     </div>
   )
 }
