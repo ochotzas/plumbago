@@ -21,7 +21,7 @@ export function App() {
   const path = usePath()
   return (
     <Layout>
-      <div className="[view-transition-name:page]">
+      <div data-page="">
         <Page key={path} path={path} />
       </div>
     </Layout>

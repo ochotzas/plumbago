@@ -3,42 +3,6 @@
 @import "../../../registry/styles/plumbago.css";
 @source "../../../registry";
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-}
-
-::view-transition-old(page) {
-  animation: page-out var(--pb-dur-fast) var(--pb-ease-in) both;
-}
-
-::view-transition-new(page) {
-  animation: page-in var(--pb-dur-spring) var(--pb-spring) both;
-}
-
-::view-transition-group(page) {
-  animation: none;
-}
-
-::view-transition-image-pair(page) {
-  isolation: auto;
-}
-
-@keyframes page-out {
-  to {
-    opacity: 0;
-    filter: blur(8px);
-  }
-}
-
-@keyframes page-in {
-  from {
-    opacity: 0;
-    filter: blur(8px);
-    translate: 0 6px;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

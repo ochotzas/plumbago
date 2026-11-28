@@ -6,19 +6,57 @@ const listeners = new Set<() => void>()
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 let pageSwap: Promise<unknown> = Promise.resolve()
+let swapCount = 0
 
 export const pageSettled = () => pageSwap
 
-function swapPage(update: () => void) {
-  if (!document.startViewTransition || reducedMotion()) return update()
-  pageSwap = document.startViewTransition(() => flushSync(update)).finished.catch(() => undefined)
+const blurred = { opacity: 0, filter: "blur(8px)" }
+const sharp = { opacity: 1, filter: "blur(0px)", transform: "translateY(0)" }
+const glideEasing = "cubic-bezier(0.65, 0, 0.35, 1)"
+const springEasing = () => getComputedStyle(document.documentElement).getPropertyValue("--pb-spring").trim() || "ease-out"
+const pageElement = () => document.querySelector<HTMLElement>("[data-page]")
+
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+
+function glideScrollToTop(duration: number) {
+  const start = window.scrollY
+  if (start === 0) return Promise.resolve()
+  const began = performance.now()
+  return new Promise<void>((resolve) => {
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - began) / duration)
+      window.scrollTo({ top: start * (1 - easeInOut(progress)), behavior: "instant" })
+      if (progress < 1) requestAnimationFrame(step)
+      else resolve()
+    }
+    requestAnimationFrame(step)
+  })
+}
+
+async function swapPage(update: () => void, prepared: Promise<unknown>, glide: boolean) {
+  const page = pageElement()
+  if (!page || reducedMotion()) {
+    await prepared
+    flushSync(update)
+    return
+  }
+  const swap = ++swapCount
+  const distance = glide ? window.scrollY : 0
+  const outDuration = Math.round(Math.min(420, Math.max(160, distance * 0.22)))
+  const fadeOut = page.animate([sharp, blurred], { duration: outDuration, easing: glide ? glideEasing : "ease-in", fill: "forwards" })
+  await Promise.all([prepared, fadeOut.finished.catch(() => undefined), glide ? glideScrollToTop(outDuration) : undefined])
+  if (swap !== swapCount) return
+  flushSync(update)
+  fadeOut.cancel()
+  const fadeIn = page.animate([{ ...blurred, transform: "translateY(6px)" }, sharp], { duration: 350, easing: springEasing() })
+  pageSwap = fadeIn.finished.catch(() => undefined)
 }
 
 const notify = () => {
   for (const listener of listeners) listener()
 }
 
-const onPopState = () => void pageReady(currentPath()).then(() => swapPage(notify))
+const onPopState = () => void swapPage(notify, pageReady(currentPath()), false)
 
 function subscribe(listener: () => void) {
   if (listeners.size === 0) window.addEventListener("popstate", onPopState)
@@ -45,34 +83,17 @@ const pageReady = (path: string) => Promise.race([preparePage(path).catch(() => 
 
 const scrollToHash = (hash: string, behavior: ScrollBehavior = "smooth") => document.getElementById(hash)?.scrollIntoView({ block: "start", behavior })
 
-const nearTop = 24
-
-function glideToTop() {
-  if (window.scrollY <= nearTop || reducedMotion()) return Promise.resolve()
-  return new Promise<void>((resolve) => {
-    const done = () => {
-      window.removeEventListener("scroll", onScroll)
-      window.clearTimeout(timeout)
-      resolve()
-    }
-    const onScroll = () => {
-      if (window.scrollY <= nearTop) done()
-    }
-    const timeout = window.setTimeout(done, 600)
-    window.addEventListener("scroll", onScroll, { passive: true })
-    window.scrollTo({ top: 0, behavior: "smooth" })
-  })
-}
-
 export function navigate(to: string) {
   const [path, hash] = to.split("#")
   if (path && path !== currentPath()) {
-    void Promise.all([pageReady(path), glideToTop()]).then(() =>
-      swapPage(() => {
+    void swapPage(
+      () => {
         window.history.pushState(null, "", to)
         notify()
         window.scrollTo({ top: 0, behavior: "instant" })
-      }),
+      },
+      pageReady(path),
+      true,
     )
     return
   }
