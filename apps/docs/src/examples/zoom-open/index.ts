@@ -1,4 +1,5 @@
 import { Expand } from "lucide-react"
+import type { ExampleNote } from "../../site/content.ts"
 
 export const icon = Expand
 
@@ -20,3 +21,13 @@ export const usage = `import { ZoomOpen, ZoomOpenCard, ZoomOpenCardImage, ZoomOp
 </ZoomOpen>`
 
 export const examples = ["demo", "without-image"]
+
+export const notes: ExampleNote[] = [
+  {
+    example: "demo",
+    text: "tap a card. it grows into the screen",
+    pointsTo: '[data-slot="zoom-open-card"]:last-child [data-slot="zoom-open-card-image"]',
+    align: "end",
+  },
+  { example: "without-image", text: "swipe in from the left edge to go back", pointsTo: '[data-slot="zoom-open-card"]', align: "end" },
+]
