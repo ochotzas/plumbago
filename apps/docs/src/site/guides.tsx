@@ -4,6 +4,7 @@ import { Steps } from "./component-page.tsx"
 import { components } from "./content.ts"
 import { DocPage, Prose, Section } from "./doc-page.tsx"
 import { componentItems, guides } from "./nav.ts"
+import { HB, PencilNote } from "./pencil.tsx"
 import { Link } from "./router.tsx"
 
 const guide = (path: string) => guides.find((item) => item.path === path) ?? { title: "", description: "" }
@@ -21,6 +22,12 @@ export function IntroductionPage() {
         { id: "what-you-get", title: "What you get" },
         { id: "components", title: "Components" },
       ]}
+      aside={
+        <div className="flex items-end gap-2">
+          <PencilNote className="pb-14">hi, I'm HB. the scribbles on these pages are mine.</PencilNote>
+          <HB className="h-36 w-auto shrink-0" />
+        </div>
+      }
     >
       <Section id="how-it-works" title="How it works">
         <Prose>
@@ -118,7 +125,12 @@ export function InstallationPage() {
               title: "Run init",
               body: (
                 <>
-                  <CodeBlock code="npx plumbago init" language="shell" />
+                  <div data-note="init">
+                    <CodeBlock code="npx plumbago init" language="shell" />
+                  </div>
+                  <PencilNote pointsTo='[data-note="init"] code' className="self-start pl-24 sm:pl-72">
+                    the only setup there is. promise.
+                  </PencilNote>
                   <Prose>
                     <p>
                       It writes <code>plumbago.json</code>, copies the theme next to your CSS file and imports it, and adds the <code>cn</code> helper.
@@ -127,7 +139,19 @@ export function InstallationPage() {
                 </>
               ),
             },
-            { title: "Add components", body: <CodeBlock code="npx plumbago add button sheet" language="shell" /> },
+            {
+              title: "Add components",
+              body: (
+                <>
+                  <div data-note="add">
+                    <CodeBlock code="npx plumbago add button sheet" language="shell" />
+                  </div>
+                  <PencilNote pointsTo='[data-note="add"] code' tilt="right" className="self-start pl-28 sm:pl-96">
+                    copies the files in. they're yours now, change anything.
+                  </PencilNote>
+                </>
+              ),
+            },
             {
               title: "Use them",
               body: (
@@ -318,6 +342,11 @@ export function CliPage() {
           </Prose>
           <CodeBlock code={command.command} language="shell" />
           {command.options.length > 0 && <Options options={command.options} />}
+          {command.id === "add" && (
+            <PencilNote pointsTo='[data-flag="--overwrite"]' className="self-start pt-2 pl-36 sm:pl-48">
+              without it, files you've edited are left alone
+            </PencilNote>
+          )}
         </Section>
       ))}
       <Section id="options" title="Options for every command">
@@ -341,7 +370,9 @@ function Options({ options }: { options: { flag: string; body: string }[] }) {
     <dl className="flex flex-col rounded-lg bg-surface px-5">
       {options.map((option) => (
         <div key={option.flag} className="flex flex-col gap-1 border-b border-line py-3.5 last:border-b-0 sm:flex-row sm:gap-6">
-          <dt className="shrink-0 font-mono text-[14px] text-ink sm:w-44">{option.flag}</dt>
+          <dt className="shrink-0 font-mono text-[14px] text-ink sm:w-44">
+            <span data-flag={option.flag}>{option.flag}</span>
+          </dt>
           <dd className="text-footnote text-ink-2 sm:pt-px">{option.body}</dd>
         </div>
       ))}
@@ -351,7 +382,17 @@ function Options({ options }: { options: { flag: string; body: string }[] }) {
 
 export function NotFoundPage() {
   return (
-    <DocPage title="Page not found" description="That page doesn't exist. It may have moved when the docs were reorganized." toc={[]}>
+    <DocPage
+      title="Page not found"
+      description="That page doesn't exist. It may have moved when the docs were reorganized."
+      toc={[]}
+      aside={
+        <div className="flex items-end gap-2">
+          <PencilNote className="pb-12">someone erased it. wasn't me.</PencilNote>
+          <HB pose="shrug" className="h-36 w-auto shrink-0" />
+        </div>
+      }
+    >
       <Prose>
         <p>
           Go to the{" "}

@@ -3,6 +3,7 @@ import { Dialog } from "@base-ui/react/dialog"
 import { CornerDownLeft, Search } from "lucide-react"
 import { useEffect } from "react"
 import { type NavItem, navGroups } from "./nav.ts"
+import { HB } from "./pencil.tsx"
 import { navigate } from "./router.tsx"
 
 type SearchDialogProps = {
@@ -64,7 +65,13 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
               </Autocomplete.InputGroup>
               <div className="min-h-0 overflow-y-auto overscroll-contain p-2 [scroll-padding-block:8px]">
                 <Autocomplete.Empty>
-                  <p className="px-3 py-8 text-center text-ink-2">No pages match that.</p>
+                  <div className="flex items-center justify-center gap-4 px-3 py-6">
+                    <HB pose="shrug" className="h-24 w-auto shrink-0" />
+                    <div className="flex flex-col gap-1">
+                      <p className="text-ink-2">No pages match that.</p>
+                      <p className="-rotate-2 font-hand text-[21px] leading-[1.1] text-ink-2">I looked everywhere. even behind the eraser.</p>
+                    </div>
+                  </div>
                 </Autocomplete.Empty>
                 <Autocomplete.List className="flex flex-col gap-2">
                   {(group: SearchGroup) => (

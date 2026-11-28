@@ -10,10 +10,11 @@ type DocPageProps = {
   description: string
   toc: TocItem[]
   actions?: ReactNode
+  aside?: ReactNode
   children: ReactNode
 }
 
-export function DocPage({ title, description, toc, actions, children }: DocPageProps) {
+export function DocPage({ title, description, toc, actions, aside, children }: DocPageProps) {
   const path = usePath()
   const { previous, next } = neighbours(path)
   useScrollToHash()
@@ -29,7 +30,10 @@ export function DocPage({ title, description, toc, actions, children }: DocPageP
             <h1 className="text-title1 font-bold text-balance">{title}</h1>
             <PagerIcons previous={previous} next={next} />
           </div>
-          <p className="max-w-read text-headline font-normal text-ink-2 text-pretty">{description}</p>
+          <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-4">
+            <p className="max-w-read text-headline font-normal text-ink-2 text-pretty">{description}</p>
+            {aside}
+          </div>
           {actions && <div className="flex flex-wrap gap-2 pt-1">{actions}</div>}
         </header>
         {children}
