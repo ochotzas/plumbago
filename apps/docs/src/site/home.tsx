@@ -11,6 +11,7 @@ import { type ComponentType, type ReactNode, Suspense, useEffect, useState } fro
 import { CodeBlock } from "./code-block.tsx"
 import { components, previewComponent } from "./content.ts"
 import { useScrollToHash } from "./doc-page.tsx"
+import { HomeBackdrop } from "./home-backdrop.tsx"
 import { componentItems } from "./nav.ts"
 import { Link } from "./router.tsx"
 
@@ -22,7 +23,8 @@ export function HomePage() {
     document.title = "Plumbago"
   }, [])
   return (
-    <div className="flex flex-col gap-16 pt-6 pb-24 lg:gap-24 lg:pt-14">
+    <div className="relative isolate flex flex-col gap-16 pt-6 pb-24 lg:gap-24 lg:pt-14">
+      <HomeBackdrop />
       <Toaster />
       <Hero />
       <FeelIt />
