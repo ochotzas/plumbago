@@ -91,6 +91,7 @@ function useArrow(pointsTo: string | undefined) {
     draw()
     const observer = new ResizeObserver(draw)
     observer.observe(document.body)
+    if (scope instanceof Element) observer.observe(scope)
     void document.fonts.ready.then(draw)
     return () => observer.disconnect()
   }, [pointsTo])

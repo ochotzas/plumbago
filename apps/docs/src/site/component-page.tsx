@@ -3,8 +3,9 @@ import { Skeleton } from "@plumbago/ui/skeleton"
 import { ArrowUpRight } from "lucide-react"
 import { type ReactNode, Suspense, use } from "react"
 import { CodeBlock } from "./code-block.tsx"
-import { type ComponentSummary, componentNamed, type DocsComponent, type Example, loadComponent } from "./content.ts"
+import { type ComponentSummary, componentNamed, type DocsComponent, type Example, type ExampleNote, loadComponent } from "./content.ts"
 import { DocPage, Prose, Section, type TocItem, useScrollToHash } from "./doc-page.tsx"
+import { PencilNote } from "./pencil.tsx"
 import { Link } from "./router.tsx"
 
 export function ComponentPage({ component }: { component: ComponentSummary }) {
@@ -57,10 +58,11 @@ function PageSkeleton() {
 function ComponentBody({ component }: { component: ComponentSummary }) {
   const details = use(loadComponent(component))
   const [preview, ...examples] = details.loadedExamples
+  const notesFor = (example: Example) => details.notes.filter((note) => note.example === example.slug)
   useScrollToHash()
   return (
     <>
-      {preview && <ExampleView example={preview} size="large" />}
+      {preview && <ExampleView example={preview} notes={notesFor(preview)} size="large" />}
       <Section id="installation" title="Installation">
         <Installation component={details} />
       </Section>
@@ -74,7 +76,7 @@ function ComponentBody({ component }: { component: ComponentSummary }) {
           <div className="grid gap-x-8 gap-y-12 min-[1800px]:grid-cols-2 min-[1800px]:[&>*:last-child:nth-child(odd)]:col-span-2">
             {examples.map((example) => (
               <Section key={example.slug} id={example.slug} title={example.title} level={3}>
-                <ExampleView example={example} />
+                <ExampleView example={example} notes={notesFor(example)} />
               </Section>
             ))}
           </div>
@@ -87,7 +89,7 @@ function ComponentBody({ component }: { component: ComponentSummary }) {
   )
 }
 
-function ExampleView({ example, size = "regular" }: { example: Example; size?: "regular" | "large" }) {
+function ExampleView({ example, notes, size = "regular" }: { example: Example; notes: ExampleNote[]; size?: "regular" | "large" }) {
   const frame = size === "large" ? "min-h-[240px] sm:min-h-[360px] sm:p-12" : "min-h-[180px] sm:min-h-[240px] sm:p-10"
   return (
     <SegmentedControlRoot defaultValue="preview" className="min-w-0 flex-1 gap-3">
@@ -99,12 +101,26 @@ function ExampleView({ example, size = "regular" }: { example: Example; size?: "
           Code
         </SegmentedControlItem>
       </SegmentedControlList>
-      <SegmentedControlPanel value="preview" keepMounted className="flex flex-1 flex-col data-hidden:hidden">
+      <SegmentedControlPanel value="preview" keepMounted className="flex flex-1 flex-col gap-3 data-hidden:hidden" data-pencil-scope="">
         <div className={`on-bg flex min-w-0 flex-1 items-center justify-center rounded-lg bg-bg p-5 ring-1 ring-line ring-inset ${frame}`}>
           <div className="flex w-full min-w-0 justify-center">
             <example.Component />
           </div>
         </div>
+        {notes.length > 0 && (
+          <div className="flex flex-col gap-3 px-2 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+            {notes.map((note, index) => (
+              <PencilNote
+                key={note.text}
+                pointsTo={note.pointsTo}
+                tilt={index % 2 === 0 ? "left" : "right"}
+                className={`pt-4 ${note.align === "end" ? "sm:ml-auto sm:text-right" : note.align === "start" ? "" : "sm:mx-auto"}`}
+              >
+                {note.text}
+              </PencilNote>
+            ))}
+          </div>
+        )}
       </SegmentedControlPanel>
       <SegmentedControlPanel value="code">
         <CodeBlock code={example.code} collapsible />
