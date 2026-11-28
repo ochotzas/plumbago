@@ -1,7 +1,7 @@
 import { SegmentedControlItem, SegmentedControlList, SegmentedControlPanel, SegmentedControlPanels, SegmentedControlRoot } from "@plumbago/ui/segmented-control"
 import { Skeleton } from "@plumbago/ui/skeleton"
 import { ArrowUpRight } from "lucide-react"
-import { type ReactNode, Suspense, use } from "react"
+import { type ReactNode, Suspense, use, useState } from "react"
 import { CodeBlock } from "./code-block.tsx"
 import { type ComponentSummary, componentNamed, type DocsComponent, type Example, loadComponent } from "./content.ts"
 import { DocPage, Prose, Section, type TocItem, useScrollToHash } from "./doc-page.tsx"
@@ -90,8 +90,9 @@ function ComponentBody({ component }: { component: ComponentSummary }) {
 
 function ExampleView({ example, size = "regular" }: { example: Example; size?: "regular" | "large" }) {
   const frame = size === "large" ? "min-h-[240px] sm:min-h-[360px] sm:p-12" : "min-h-[180px] sm:min-h-[240px] sm:p-10"
+  const [view, setView] = useState("preview")
   return (
-    <SegmentedControlRoot defaultValue="preview" className="min-w-0 flex-1 gap-3">
+    <SegmentedControlRoot defaultValue="preview" onValueChange={(value) => setView(String(value))} className="min-w-0 flex-1 gap-3">
       <SegmentedControlList aria-label={`${example.title} view`} className="w-fit">
         <SegmentedControlItem value="preview" className="px-4">
           Preview
@@ -100,7 +101,7 @@ function ExampleView({ example, size = "regular" }: { example: Example; size?: "
           Code
         </SegmentedControlItem>
       </SegmentedControlList>
-      <SmoothHeight>
+      <SmoothHeight trigger={view}>
         <SegmentedControlPanels>
           <SegmentedControlPanel value="preview" keepMounted className="flex flex-1 flex-col data-hidden:hidden">
             <div className={`on-bg flex min-w-0 flex-1 items-center justify-center rounded-lg bg-bg p-5 ring-1 ring-line ring-inset ${frame}`}>
@@ -119,6 +120,7 @@ function ExampleView({ example, size = "regular" }: { example: Example; size?: "
 }
 
 function Installation({ component }: { component: DocsComponent }) {
+  const [method, setMethod] = useState("cli")
   const uiDependencies = component.registryDependencies.map(componentNamed).filter((dependency): dependency is ComponentSummary => dependency !== undefined)
   const steps: { title: string; body: ReactNode }[] = [
     {
@@ -169,7 +171,7 @@ function Installation({ component }: { component: DocsComponent }) {
   ]
 
   return (
-    <SegmentedControlRoot defaultValue="cli" className="min-w-0 gap-4">
+    <SegmentedControlRoot defaultValue="cli" onValueChange={(value) => setMethod(String(value))} className="min-w-0 gap-4">
       <SegmentedControlList aria-label="How to install" className="w-fit">
         <SegmentedControlItem value="cli" className="px-4">
           Command
@@ -178,7 +180,7 @@ function Installation({ component }: { component: DocsComponent }) {
           Manual
         </SegmentedControlItem>
       </SegmentedControlList>
-      <SmoothHeight>
+      <SmoothHeight trigger={method}>
         <SegmentedControlPanels>
           <SegmentedControlPanel value="cli">
             <CodeBlock code={`npx plumbago add ${component.name}`} language="shell" />

@@ -27,7 +27,7 @@ export function CodeBlock({ code, language = "tsx", fileName, collapsible = fals
 
   return (
     <div data-code-block className={`group/code on-surface relative min-w-0 overflow-hidden rounded-lg bg-surface ${className}`}>
-      <SmoothHeight>
+      <SmoothHeight trigger={expanded}>
         {fileName && (
           <div className="flex h-11 items-center gap-2 border-b border-line pr-1.5 pl-5 font-mono text-[13px] text-ink-2">
             <span className="min-w-0 flex-1 truncate">{fileName}</span>
