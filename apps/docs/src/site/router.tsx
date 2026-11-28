@@ -5,9 +5,13 @@ const listeners = new Set<() => void>()
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
+let pageSwap: Promise<unknown> = Promise.resolve()
+
+export const pageSettled = () => pageSwap
+
 function swapPage(update: () => void) {
   if (!document.startViewTransition || reducedMotion()) return update()
-  document.startViewTransition(() => flushSync(update))
+  pageSwap = document.startViewTransition(() => flushSync(update)).finished.catch(() => undefined)
 }
 
 const notify = () => {
@@ -48,8 +52,7 @@ export function navigate(to: string) {
       swapPage(() => {
         window.history.pushState(null, "", to)
         notify()
-        if (hash) scrollToHash(hash, "instant")
-        else window.scrollTo({ top: 0, behavior: "instant" })
+        window.scrollTo({ top: 0, behavior: "instant" })
       }),
     )
     return

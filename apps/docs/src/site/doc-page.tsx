@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight } from "lucide-react"
 import { type ReactNode, useEffect, useState } from "react"
 import { neighbours } from "./nav.ts"
-import { Link, usePath } from "./router.tsx"
+import { Link, pageSettled, usePath } from "./router.tsx"
 
 export type TocItem = { id: string; title: string; depth?: 1 | 2 }
 
@@ -153,7 +153,16 @@ function useActiveSection(items: TocItem[]) {
 export function useScrollToHash() {
   useEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1))
-    if (id) document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "instant" })
+    if (!id) return
+    let cancelled = false
+    void pageSettled().then(() =>
+      requestAnimationFrame(() => {
+        if (!cancelled) document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "smooth" })
+      }),
+    )
+    return () => {
+      cancelled = true
+    }
   }, [])
 }
 
