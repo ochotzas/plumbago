@@ -2,7 +2,7 @@ import { Button } from "@plumbago/ui/button"
 import { ScrollFade } from "@plumbago/ui/scroll-fade"
 import { Sheet, SheetContent } from "@plumbago/ui/sheet"
 import { Menu, Search } from "lucide-react"
-import { type ReactNode, useCallback, useState } from "react"
+import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react"
 import { navGroups } from "./nav.ts"
 import { Link, usePath } from "./router.tsx"
 import { SearchButton, SearchDialog, useSearchShortcut } from "./search.tsx"
@@ -72,8 +72,23 @@ function LogoMark({ className }: { className: string }) {
 
 function SidebarNav({ className = "", onNavigate }: { className?: string; onNavigate?: () => void }) {
   const path = usePath()
+  const navRef = useRef<HTMLElement>(null)
+  const settled = useRef(false)
+
+  useLayoutEffect(() => {
+    const active = navRef.current?.querySelector<HTMLElement>(`a[href="${path}"]`)
+    const viewport = active?.closest<HTMLElement>('[data-slot="scroll-fade-viewport"]')
+    if (!active || !viewport) return
+    const activeBox = active.getBoundingClientRect()
+    const viewportBox = viewport.getBoundingClientRect()
+    const top = viewport.scrollTop + activeBox.top - viewportBox.top - (viewport.clientHeight - activeBox.height) / 2
+    const instant = !settled.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    viewport.scrollTo({ top, behavior: instant ? "instant" : "smooth" })
+    settled.current = true
+  }, [path])
+
   return (
-    <nav aria-label="Docs" className={`flex flex-col gap-6 ${className}`}>
+    <nav ref={navRef} aria-label="Docs" className={`flex flex-col gap-6 ${className}`}>
       {navGroups.map((group) => (
         <div key={group.title} className="flex flex-col gap-0.5">
           <h2 className="px-3 pb-1.5 text-footnote font-medium text-ink-2">{group.title}</h2>
