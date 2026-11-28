@@ -1,4 +1,5 @@
 import { Layers } from "lucide-react"
+import type { ExampleNote } from "../../site/content.ts"
 
 export const icon = Layers
 
@@ -17,3 +18,8 @@ const [path, setPath] = useState("/menu")
 </PageSwap>`
 
 export const examples = ["demo", "tabs", "list-and-detail"]
+
+export const notes: ExampleNote[] = [
+  { example: "demo", text: "open a row, then drag back from the left edge", pointsTo: '[data-slot="page-stack"]', align: "start" },
+  { example: "tabs", text: "switching tabs swaps, it doesn't push", pointsTo: '[data-slot="page-stack"]', align: "end" },
+]

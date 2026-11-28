@@ -1,4 +1,5 @@
 import { ListFilter } from "lucide-react"
+import type { ExampleNote } from "../../site/content.ts"
 
 export const icon = ListFilter
 
@@ -19,3 +20,8 @@ const dishes = [
 </Combobox>`
 
 export const examples = ["demo", "plain-list", "multiple", "in-an-island", "with-a-label"]
+
+export const notes: ExampleNote[] = [
+  { example: "demo", text: "type a few letters, the match turns bold", pointsTo: '[data-slot="combobox-field"]', align: "start" },
+  { example: "multiple", text: "focus a chip and press backspace to drop it", pointsTo: '[data-slot="combobox-chip"]', align: "start" },
+]
