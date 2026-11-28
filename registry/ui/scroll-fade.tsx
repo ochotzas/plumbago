@@ -47,7 +47,8 @@ export function ScrollFade({ orientation = "vertical", className, viewportClassN
         ref={viewportRef}
         data-slot="scroll-fade-viewport"
         className={cn(
-          "size-full overscroll-contain rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          "size-full rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          horizontal ? "overscroll-x-contain" : "overscroll-y-contain",
           viewportClassName,
         )}
       >
