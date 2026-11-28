@@ -15,8 +15,6 @@ import { HomeBackdrop } from "./home-backdrop.tsx"
 import { componentItems } from "./nav.ts"
 import { Link } from "./router.tsx"
 
-const motionEffectCount = 14
-
 export function HomePage() {
   useScrollToHash()
   useEffect(() => {
@@ -53,9 +51,6 @@ function Hero() {
           Browse components
         </Button>
       </div>
-      <p className="text-footnote text-ink-2 tabular-nums">
-        {components.length} components · {motionEffectCount} motion effects · 1 command
-      </p>
     </header>
   )
 }

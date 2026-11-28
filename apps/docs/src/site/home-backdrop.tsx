@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react"
+import { type CSSProperties, useEffect, useRef } from "react"
 
 const hexagon = "32,11.1 41.01,16.3 41.01,26.7 32,31.9 22.99,26.7 22.99,16.3"
 const bundle = [
@@ -10,10 +10,9 @@ const bundle = [
 type Shape = {
   kind: "hexagon" | "bundle"
   left: string
-  top: string
+  top: number
   size: number
-  blur: number
-  opacity: number
+  depth: number
   drift: [number, number]
   turn: number
   seconds: number
@@ -21,51 +20,88 @@ type Shape = {
 }
 
 const shapes: Shape[] = [
-  { kind: "bundle", left: "4%", top: "6%", size: 200, blur: 6, opacity: 0.06, drift: [36, 26], turn: 14, seconds: 38, delay: 0 },
-  { kind: "hexagon", left: "76%", top: "3%", size: 170, blur: 9, opacity: 0.05, drift: [-40, 34], turn: -20, seconds: 44, delay: -12 },
-  { kind: "hexagon", left: "24%", top: "40%", size: 90, blur: 3, opacity: 0.06, drift: [28, -30], turn: 30, seconds: 32, delay: -6 },
-  { kind: "bundle", left: "64%", top: "36%", size: 240, blur: 12, opacity: 0.045, drift: [-30, -24], turn: -12, seconds: 50, delay: -20 },
-  { kind: "hexagon", left: "84%", top: "58%", size: 110, blur: 4, opacity: 0.06, drift: [-24, 28], turn: 24, seconds: 36, delay: -9 },
-  { kind: "hexagon", left: "8%", top: "62%", size: 150, blur: 8, opacity: 0.045, drift: [34, -20], turn: -18, seconds: 42, delay: -16 },
-  { kind: "hexagon", left: "46%", top: "8%", size: 70, blur: 2, opacity: 0.05, drift: [20, 24], turn: 40, seconds: 28, delay: -4 },
+  { kind: "bundle", left: "5%", top: 40, size: 230, depth: 0.55, drift: [36, 26], turn: 14, seconds: 38, delay: 0 },
+  { kind: "hexagon", left: "78%", top: 10, size: 340, depth: 0.85, drift: [-40, 34], turn: -20, seconds: 50, delay: -12 },
+  { kind: "hexagon", left: "26%", top: 420, size: 44, depth: 0.1, drift: [28, -30], turn: 40, seconds: 26, delay: -6 },
+  { kind: "bundle", left: "60%", top: 380, size: 150, depth: 0.35, drift: [-30, -24], turn: -12, seconds: 40, delay: -20 },
+  { kind: "hexagon", left: "88%", top: 640, size: 70, depth: 0.15, drift: [-24, 28], turn: 30, seconds: 30, delay: -9 },
+  { kind: "hexagon", left: "6%", top: 700, size: 260, depth: 0.7, drift: [34, -20], turn: -18, seconds: 46, delay: -16 },
+  { kind: "hexagon", left: "46%", top: 30, size: 36, depth: 0.05, drift: [20, 24], turn: 50, seconds: 24, delay: -4 },
+  { kind: "bundle", left: "36%", top: 880, size: 96, depth: 0.2, drift: [26, 18], turn: 22, seconds: 34, delay: -14 },
+  { kind: "hexagon", left: "70%", top: 860, size: 190, depth: 0.5, drift: [-22, -30], turn: -26, seconds: 42, delay: -24 },
+  { kind: "hexagon", left: "18%", top: 1080, size: 56, depth: 0.12, drift: [18, -22], turn: 36, seconds: 28, delay: -2 },
 ]
 
+const blurFor = (depth: number) => Math.round(1 + depth * 11)
+const opacityFor = (depth: number) => 0.075 - depth * 0.035
+
 export function HomeBackdrop() {
+  const layerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const layer = layerRef.current
+    if (!layer || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    let frame = 0
+    const update = () => {
+      frame = 0
+      layer.style.setProperty("--scroll", String(window.scrollY))
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      cancelAnimationFrame(frame)
+    }
+  }, [])
+
   return (
     <div
+      ref={layerRef}
       aria-hidden="true"
-      className="pointer-events-none absolute top-0 -right-gutter left-0 -z-10 h-[1100px] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_55%,transparent)]"
+      className="pointer-events-none absolute top-0 -right-gutter left-0 -z-10 h-[1500px] overflow-hidden [--scroll:0] [mask-image:linear-gradient(to_bottom,#000_60%,transparent)]"
     >
       {shapes.map((shape) => (
-        <svg
+        <div
           key={`${shape.left}-${shape.top}`}
-          aria-hidden="true"
-          viewBox="4 4 56 56"
-          strokeWidth={3}
-          strokeLinejoin="round"
-          className="absolute animate-hex-drift fill-ink stroke-ink will-change-transform"
+          className="absolute will-change-transform"
           style={
             {
               left: shape.left,
               top: shape.top,
               width: shape.size,
               height: shape.size,
-              opacity: shape.opacity,
-              filter: `blur(${shape.blur}px)`,
-              animationDuration: `${shape.seconds}s`,
-              animationDelay: `${shape.delay}s`,
-              "--drift-x": `${shape.drift[0]}px`,
-              "--drift-y": `${shape.drift[1]}px`,
-              "--turn": `${shape.turn}deg`,
+              transform: `translateY(calc(var(--scroll) * ${((shape.depth - 0.2) * 0.6).toFixed(3)}px)) rotate(calc(var(--scroll) * ${((1 - shape.depth) * 0.03).toFixed(4)}deg))`,
             } as CSSProperties
           }
         >
-          {shape.kind === "bundle" ? (
-            bundle.map((points) => <polygon key={points} points={points} />)
-          ) : (
-            <polygon points={hexagon} transform="translate(0 10.8)" />
-          )}
-        </svg>
+          <svg
+            aria-hidden="true"
+            viewBox="4 4 56 56"
+            strokeWidth={3}
+            strokeLinejoin="round"
+            className="size-full animate-hex-drift fill-ink stroke-ink"
+            style={
+              {
+                opacity: opacityFor(shape.depth),
+                filter: `blur(${blurFor(shape.depth)}px)`,
+                animationDuration: `${shape.seconds}s`,
+                animationDelay: `${shape.delay}s`,
+                "--drift-x": `${shape.drift[0]}px`,
+                "--drift-y": `${shape.drift[1]}px`,
+                "--turn": `${shape.turn}deg`,
+              } as CSSProperties
+            }
+          >
+            {shape.kind === "bundle" ? (
+              bundle.map((points) => <polygon key={points} points={points} />)
+            ) : (
+              <polygon points={hexagon} transform="translate(0 10.8)" />
+            )}
+          </svg>
+        </div>
       ))}
     </div>
   )
