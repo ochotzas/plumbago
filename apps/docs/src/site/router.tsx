@@ -1,13 +1,27 @@
 import { type ComponentProps, type MouseEvent, useSyncExternalStore } from "react"
+import { flushSync } from "react-dom"
 
 const listeners = new Set<() => void>()
 
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+function swapPage(update: () => void) {
+  if (!document.startViewTransition || reducedMotion()) return update()
+  document.startViewTransition(() => flushSync(update))
+}
+
+const notify = () => {
+  for (const listener of listeners) listener()
+}
+
+const onPopState = () => void pageReady(currentPath()).then(() => swapPage(notify))
+
 function subscribe(listener: () => void) {
+  if (listeners.size === 0) window.addEventListener("popstate", onPopState)
   listeners.add(listener)
-  window.addEventListener("popstate", listener)
   return () => {
     listeners.delete(listener)
-    window.removeEventListener("popstate", listener)
+    if (listeners.size === 0) window.removeEventListener("popstate", onPopState)
   }
 }
 
@@ -17,16 +31,33 @@ export function usePath() {
   return useSyncExternalStore(subscribe, currentPath)
 }
 
+let preparePage: (path: string) => Promise<unknown> = () => Promise.resolve()
+
+export function setPagePreparer(prepare: (path: string) => Promise<unknown>) {
+  preparePage = prepare
+}
+
+const pageReady = (path: string) => Promise.race([preparePage(path).catch(() => undefined), new Promise((resolve) => window.setTimeout(resolve, 400))])
+
+const scrollToHash = (hash: string) => document.getElementById(hash)?.scrollIntoView({ block: "start" })
+
 export function navigate(to: string) {
   const [path, hash] = to.split("#")
   if (path && path !== currentPath()) {
-    window.history.pushState(null, "", to)
-    for (const listener of listeners) listener()
-    if (!hash) window.scrollTo({ top: 0 })
-  } else if (hash) {
-    window.history.pushState(null, "", to)
+    void pageReady(path).then(() =>
+      swapPage(() => {
+        window.history.pushState(null, "", to)
+        notify()
+        if (hash) scrollToHash(hash)
+        else window.scrollTo({ top: 0 })
+      }),
+    )
+    return
   }
-  if (hash) requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView({ block: "start" }))
+  if (hash) {
+    window.history.pushState(null, "", to)
+    requestAnimationFrame(() => scrollToHash(hash))
+  }
 }
 
 const isPlainClick = (event: MouseEvent) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey

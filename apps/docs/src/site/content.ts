@@ -124,6 +124,10 @@ export function loadComponent(summary: ComponentSummary) {
   const cached = loading.get(summary.name)
   if (cached) return cached
   const promise = loadDetails(summary)
+  promise.then(
+    (value) => Object.assign(promise, { status: "fulfilled", value }),
+    (reason) => Object.assign(promise, { status: "rejected", reason }),
+  )
   loading.set(summary.name, promise)
   return promise
 }
