@@ -45,10 +45,29 @@ const pageReady = (path: string) => Promise.race([preparePage(path).catch(() => 
 
 const scrollToHash = (hash: string, behavior: ScrollBehavior = "smooth") => document.getElementById(hash)?.scrollIntoView({ block: "start", behavior })
 
+const nearTop = 24
+
+function glideToTop() {
+  if (window.scrollY <= nearTop || reducedMotion()) return Promise.resolve()
+  return new Promise<void>((resolve) => {
+    const done = () => {
+      window.removeEventListener("scroll", onScroll)
+      window.clearTimeout(timeout)
+      resolve()
+    }
+    const onScroll = () => {
+      if (window.scrollY <= nearTop) done()
+    }
+    const timeout = window.setTimeout(done, 600)
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  })
+}
+
 export function navigate(to: string) {
   const [path, hash] = to.split("#")
   if (path && path !== currentPath()) {
-    void pageReady(path).then(() =>
+    void Promise.all([pageReady(path), glideToTop()]).then(() =>
       swapPage(() => {
         window.history.pushState(null, "", to)
         notify()
