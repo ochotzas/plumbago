@@ -1,10 +1,12 @@
 import { Button } from "@plumbago/ui/button"
 import { Skeleton } from "@plumbago/ui/skeleton"
+import { Toaster } from "@plumbago/ui/toast"
 import { Accessibility, FileCode, Palette } from "lucide-react"
 import { Suspense, useEffect } from "react"
 import { CodeBlock } from "./code-block.tsx"
 import { previewComponent } from "./content.ts"
 import { useScrollToHash } from "./doc-page.tsx"
+import { HomeCards } from "./home-cards.tsx"
 import { componentItems } from "./nav.ts"
 import { Link } from "./router.tsx"
 
@@ -33,11 +35,11 @@ export function HomePage() {
     document.title = "Plumbago"
   }, [])
   return (
-    <div className="flex flex-col gap-24 pt-6 pb-24 lg:pt-14">
-      <div className="grid gap-x-16 gap-y-16 xl:grid-cols-[minmax(0,1fr)_minmax(0,420px)] xl:items-center">
-        <Hero />
-        <WhatYouGet />
-      </div>
+    <div className="flex flex-col gap-16 pt-6 pb-24 lg:gap-20 lg:pt-14">
+      <Toaster />
+      <Hero />
+      <HomeCards />
+      <WhatYouGet />
       <ComponentGrid />
     </div>
   )
@@ -74,13 +76,13 @@ const benefits = [
 
 function WhatYouGet() {
   return (
-    <section aria-labelledby="what-you-get" className="flex min-w-0 flex-col gap-4 xl:gap-2">
-      <h2 id="what-you-get" className="text-title2 font-bold xl:px-1 xl:text-footnote xl:font-medium xl:text-ink-2">
+    <section aria-labelledby="what-you-get" className="flex min-w-0 flex-col gap-4">
+      <h2 id="what-you-get" className="text-title2 font-bold">
         What you get
       </h2>
-      <div className="on-surface grid divide-y divide-line overflow-hidden rounded-lg bg-surface lg:grid-cols-3 lg:divide-x lg:divide-y-0 xl:grid-cols-1 xl:divide-x-0 xl:divide-y">
+      <div className="on-surface grid divide-y divide-line overflow-hidden rounded-lg bg-surface lg:grid-cols-3 lg:divide-x lg:divide-y-0">
         {benefits.map((item) => (
-          <div key={item.title} className="flex items-start gap-4 px-6 py-5 xl:py-6">
+          <div key={item.title} className="flex items-start gap-4 px-6 py-5">
             <item.icon className="mt-0.5 size-5 shrink-0 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
             <div className="flex min-w-0 flex-col gap-1">
               <h3 className="font-semibold">{item.title}</h3>
@@ -101,17 +103,21 @@ function ComponentGrid() {
       </h2>
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 min-[2200px]:grid-cols-4">
         {componentItems.map((item) => (
-          <Link
+          <div
             key={item.path}
-            href={item.path}
-            className="flex min-w-0 flex-col gap-4 rounded-lg bg-surface p-3 transition-[scale] duration-spring ease-spring active:scale-[0.98]"
+            className="relative flex min-w-0 flex-col gap-4 rounded-lg bg-surface p-3 transition-[scale] duration-spring ease-spring has-active:scale-[0.98]"
           >
             <Preview name={item.path.split("/").at(-1) ?? ""} />
             <span className="flex min-w-0 flex-col gap-1 px-2 pb-2">
-              <span className="font-semibold">{item.title}</span>
+              <Link
+                href={item.path}
+                className="font-semibold outline-none after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-ring"
+              >
+                {item.title}
+              </Link>
               <span className="text-footnote text-ink-2">{item.description}</span>
             </span>
-          </Link>
+          </div>
         ))}
       </div>
     </section>
