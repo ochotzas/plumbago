@@ -1,36 +1,100 @@
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react"
 
-type Pose = "wave" | "shrug" | "point"
+type Pose = "wave" | "shrug" | "point" | "lean"
 
-const arms: Record<Pose, string[]> = {
-  wave: ["M24 82 Q14 76 9 62", "M6 58 l3 4 l4 -2", "M56 82 Q63 90 64 98"],
-  shrug: ["M24 80 Q12 80 9 70", "M5 69 h8", "M56 80 Q68 80 71 70", "M67 69 h8"],
-  point: ["M24 82 Q16 90 16 98", "M56 78 Q66 74 76 70", "M72 66 l5 4 l-3 5"],
+type PoseShape = { tilt: number; brows: string; mouth: string; arms: string[]; hands: [number, number][] }
+
+const poses: Record<Pose, PoseShape> = {
+  wave: {
+    tilt: -4,
+    brows: "M38 64 q4 -3 8 -1 M54 63 q4 -2 8 1",
+    mouth: "M45 84 q5 5 10 0",
+    arms: ["M30 96 Q18 90 14 74", "M70 98 Q78 106 80 116"],
+    hands: [
+      [13, 70],
+      [81, 119],
+    ],
+  },
+  shrug: {
+    tilt: 0,
+    brows: "M38 61 l8 2 M62 61 l-8 2",
+    mouth: "M45 86 q2.5 -2 5 0 t5 0",
+    arms: ["M30 98 Q18 98 14 86", "M70 98 Q82 98 86 86"],
+    hands: [
+      [13, 82],
+      [87, 82],
+    ],
+  },
+  point: {
+    tilt: 4,
+    brows: "M38 63 q4 -2 8 0 M54 63 q4 -2 8 0",
+    mouth: "M46 84 q4 4 8 0",
+    arms: ["M30 100 Q22 108 21 118", "M70 94 Q84 90 96 84"],
+    hands: [
+      [20, 121],
+      [99, 83],
+    ],
+  },
+  lean: {
+    tilt: -10,
+    brows: "M38 64 q4 -2 8 0 M54 62 q4 -3 8 -1",
+    mouth: "M45 84 q6 4 11 -1",
+    arms: ["M30 98 Q22 104 24 112", "M70 92 Q80 84 86 72"],
+    hands: [
+      [25, 115],
+      [87, 69],
+    ],
+  },
 }
 
-export function HB({ pose = "wave", className = "" }: { pose?: Pose; className?: string }) {
+type HBProps = { pose?: Pose; look?: { x: number; y: number }; className?: string }
+
+export function HB({ pose = "wave", look, className = "" }: HBProps) {
+  const [blinking, setBlinking] = useState(false)
+  const shape = poses[pose]
   const body = "fill-surface stroke-ink"
   const line = "fill-none stroke-ink"
-  const soft = "fill-none stroke-ink-3"
+  const clamp = (value: number) => Math.max(-1, Math.min(1, value))
+  const gaze = look ? `${clamp(look.x) * 2}px ${clamp(look.y) * 1.5}px` : undefined
   return (
-    <svg viewBox="0 0 80 150" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" className={`overflow-visible ${className}`} aria-hidden="true">
-      <path className={body} d="M24 44 L40 10 L56 44 Z" />
-      <path className="fill-ink" d="M36.4 17.6 L40 10 L43.6 17.6 Q40 19.5 36.4 17.6 Z" />
-      <rect className={body} x="24" y="44" width="32" height="70" rx="2" />
-      <path className={line} d="M24 44 q4 4 8 0 t8 0 t8 0 t8 0" />
-      <path className={soft} strokeWidth={1.6} d="M34.5 48 V112 M45.5 48 V112" />
-      <circle className="fill-ink" cx="34" cy="64" r="2.6" />
-      <circle className="fill-ink" cx="46" cy="64" r="2.6" />
-      <path className={line} d={pose === "shrug" ? "M36.5 73 h7" : "M36.5 71 q3.5 3 7 0"} />
-      <text x="40" y="98" textAnchor="middle" className="fill-ink stroke-none font-sans text-[10px] font-bold tracking-[0.02em]">
-        HB
-      </text>
-      <rect className={body} x="24" y="114" width="32" height="11" rx="1.5" />
-      <path className={soft} strokeWidth={1.6} d="M24 119.5 H56" />
-      <path className={body} d="M24 125 H56 V134 a6 6 0 0 1 -6 6 H30 a6 6 0 0 1 -6 -6 Z" />
-      {arms[pose].map((d) => (
-        <path key={d} className={line} d={d} />
-      ))}
+    <svg
+      viewBox="0 0 100 170"
+      strokeWidth={2.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`overflow-visible ${className}`}
+      onPointerEnter={() => setBlinking(true)}
+      aria-hidden="true"
+    >
+      <g transform={`rotate(${shape.tilt} 50 160)`}>
+        <path className={line} d="M42 150 L40 162 M58 150 L60 162 M35 163 h7 M58 163 h7" />
+        {shape.arms.map((d) => (
+          <path key={d} className={line} d={d} />
+        ))}
+        {shape.hands.map(([x, y]) => (
+          <circle key={`${x}-${y}`} className={body} cx={x} cy={y} r={3.2} />
+        ))}
+        <path className={body} d="M30 50 L50 10 L70 50 Z" />
+        <path className="fill-ink" d="M45.4 19.2 L50 10 L54.6 19.2 Q50 21.4 45.4 19.2 Z" />
+        <rect className={body} x="30" y="50" width="40" height="86" rx="5" />
+        <path className={line} d="M30 51 q5 4.5 10 0 t10 0 t10 0 t10 0" />
+        <path className="fill-track stroke-ink" d="M30 136 H70 V142 a9 9 0 0 1 -9 9 H39 a9 9 0 0 1 -9 -9 Z" />
+        <path className={line} d={shape.brows} />
+        <g
+          className={`transition-[translate] duration-fast ease-out [transform-box:fill-box] [transform-origin:center] ${blinking ? "animate-hb-blink" : ""}`}
+          style={{ translate: gaze }}
+          onAnimationEnd={() => setBlinking(false)}
+        >
+          <ellipse className="fill-ink" cx="42" cy="73" rx="3.4" ry="4.4" />
+          <ellipse className="fill-ink" cx="58" cy="73" rx="3.4" ry="4.4" />
+          <circle className="fill-surface" cx="43.3" cy="71.4" r="1.1" />
+          <circle className="fill-surface" cx="59.3" cy="71.4" r="1.1" />
+        </g>
+        <path className={line} d={shape.mouth} />
+        <text x="50" y="124" textAnchor="middle" className="fill-ink stroke-none font-sans text-[11px] font-bold tracking-[0.04em]">
+          HB
+        </text>
+      </g>
     </svg>
   )
 }
