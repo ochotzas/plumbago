@@ -27,8 +27,8 @@ export function CodeBlock({ code, language = "tsx", fileName, collapsible = fals
           <CopyButton text={code} />
         </div>
       )}
-      <div className="flex items-start">
-        <ScrollFade orientation="horizontal" className="min-w-0 flex-1" viewportClassName={collapsed ? "max-h-[340px] overflow-y-hidden" : "max-h-[640px]"}>
+      <div className="group/code-scroll relative flex items-start">
+        <ScrollFade orientation="horizontal" className="min-w-0 flex-1" viewportClassName={collapsed ? "max-h-[340px] overflow-hidden!" : "max-h-[640px]"}>
           <pre className={`m-0 py-4 pl-5 font-mono text-[13px]/[22px] text-ink ${fileName ? "pr-5" : "pr-2"}`}>
             <code className={language === "shell" ? "before:mr-3 before:text-ink-3 before:content-['$']" : undefined}>
               {tokens.map((token) => (
@@ -39,6 +39,13 @@ export function CodeBlock({ code, language = "tsx", fileName, collapsible = fals
             </code>
           </pre>
         </ScrollFade>
+        {long && !collapsed && (
+          <div
+            data-code-fade=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-3 h-20 bg-linear-to-b from-transparent to-surface opacity-0 transition-opacity duration-base ease-out group-has-[[data-slot=scroll-fade][data-overflow-y-end]]/code-scroll:opacity-100"
+          />
+        )}
         {!fileName && (
           <div className="shrink-0 pt-1.5 pr-1.5">
             <CopyButton text={code} />
