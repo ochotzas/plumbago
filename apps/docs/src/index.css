@@ -1,15 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Caveat:wght@600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 @import "../../../registry/styles/plumbago.css";
 @source "../../../registry";
-
-@theme {
-  --animate-hb-blink: hb-blink 180ms ease-in-out 1;
-  --font-hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
-}
-
-@keyframes hb-blink {
-  50% {
-    scale: 1 0.1;
-  }
-}

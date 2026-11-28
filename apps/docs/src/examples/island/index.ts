@@ -1,5 +1,4 @@
 import { LayoutList } from "lucide-react"
-import type { ExampleNote } from "../../site/content.ts"
 
 export const icon = LayoutList
 
@@ -17,8 +16,3 @@ export const usage = `import { Island, ListRow, ListRowText, ListRowTitle, ListR
 </Island>`
 
 export const examples = ["demo", "rows-with-subtitles", "content-island", "plain-rows"]
-
-export const notes: ExampleNote[] = [
-  { example: "demo", text: "hover a row and the lines around it fade out", pointsTo: '[data-slot="list-row"]:last-child', align: "start" },
-  { example: "rows-with-subtitles", text: "press a row and the fill goes a shade darker", pointsTo: '[data-slot="list-row"]:last-child', align: "end" },
-]

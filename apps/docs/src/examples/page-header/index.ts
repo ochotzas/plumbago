@@ -1,5 +1,4 @@
 import { PanelTop } from "lucide-react"
-import type { ExampleNote } from "../../site/content.ts"
 
 export const icon = PanelTop
 
@@ -15,8 +14,3 @@ export const usage = `import { PageHeader, PageHeaderBar, PageHeaderContext, Pag
 </PageHeader>`
 
 export const examples = ["demo", "with-back", "wide"]
-
-export const notes: ExampleNote[] = [
-  { example: "demo", text: "scroll: the title fades out in 34px, the bar frosts", pointsTo: '[class*="overflow-y-auto"]', align: "start" },
-  { example: "demo", text: "pull down at the top and the title stretches", pointsTo: '[class*="overflow-y-auto"]', align: "end" },
-]

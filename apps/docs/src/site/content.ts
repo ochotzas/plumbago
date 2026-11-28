@@ -2,9 +2,7 @@ import type { LucideIcon } from "lucide-react"
 import { type ComponentType, type LazyExoticComponent, lazy } from "react"
 
 type Meta = { title: string; description: string }
-export type ExampleNote = { example: string; text: string; pointsTo: string; align?: "start" | "end" }
-
-type ExampleIndex = { icon: LucideIcon; aliases?: string[]; usage: string; examples: string[]; notes?: ExampleNote[] }
+type ExampleIndex = { icon: LucideIcon; aliases?: string[]; usage: string; examples: string[] }
 
 const metas = import.meta.glob<Meta>("../../../../registry/ui/*.json", { eager: true, import: "default" })
 const sources = import.meta.glob<string>("../../../../registry/ui/*.tsx", { query: "?raw", import: "default" })
@@ -32,7 +30,6 @@ export type ComponentSummary = {
   aliases: string[]
   usage: string
   examples: ExampleSummary[]
-  notes: ExampleNote[]
 }
 
 export type DocsComponent = ComponentSummary & {
@@ -91,7 +88,6 @@ function summaryFrom(metaPath: string, meta: Meta): ComponentSummary {
     icon: index?.icon ?? null,
     aliases: index?.aliases ?? [],
     usage: displayCode(index?.usage ?? ""),
-    notes: index?.notes ?? [],
     examples: (index?.examples ?? []).map((slug) => ({ slug, title: slug === "demo" ? "Preview" : titleOf(slug) })),
   }
 }

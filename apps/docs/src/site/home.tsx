@@ -14,7 +14,6 @@ import { CodeBlock } from "./code-block.tsx"
 import { previewComponent } from "./content.ts"
 import { useScrollToHash } from "./doc-page.tsx"
 import { componentItems } from "./nav.ts"
-import { HB, PencilNote } from "./pencil.tsx"
 import { Link } from "./router.tsx"
 
 type PreviewChoice = { slug?: string; scale?: number; top?: boolean }
@@ -52,7 +51,7 @@ export function HomePage() {
 
 function Hero() {
   return (
-    <header data-pencil-scope className="relative grid gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,496px)] xl:gap-16">
+    <header className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,496px)] xl:gap-16">
       <div className="flex min-w-0 flex-col gap-10">
         <div className="flex flex-col gap-6">
           <h1 className="text-title1 md:max-w-[14ch] font-bold text-balance md:text-display">Calm components you copy in and own.</h1>
@@ -69,19 +68,6 @@ function Hero() {
           <Button size="lg" variant="secondary" nativeButton={false} render={<Link href="#components" />}>
             Browse components
           </Button>
-        </div>
-      </div>
-      <div className="pointer-events-none absolute top-0 bottom-0 left-0 right-[calc(496px+4rem)] z-10 hidden xl:block">
-        <div className="absolute top-[420px] right-10">
-          <PencilNote pointsTo="[data-slot=segmented-control-list]" tilt="right">
-            the filter is real too.
-          </PencilNote>
-        </div>
-        <div className="absolute top-[510px] right-28">
-          <PencilNote pointsTo="[data-slot=checkbox]">tick one. the count rolls.</PencilNote>
-        </div>
-        <div className="absolute top-[596px] right-16">
-          <PencilNote pointsTo="[data-new-task]">new tasks come in a sheet.</PencilNote>
         </div>
       </div>
       <Showcase />
@@ -108,23 +94,9 @@ function Showcase() {
   const [tasks, setTasks] = useState(initialTasks)
   const [filter, setFilter] = useState<Filter>("all")
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [look, setLook] = useState<{ x: number; y: number }>()
-  const pencilRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(initialTasks.length + 1)
   const doneCount = tasks.filter((task) => task.done).length
   const visible = tasks.filter((task) => filter === "all" || (filter === "done") === task.done)
-
-  const lookAt = (target: EventTarget) => {
-    const pencil = pencilRef.current
-    if (!pencil || !(target instanceof Element)) return
-    const element = target.closest("button, label, [role=tab], input") ?? target
-    const from = pencil.getBoundingClientRect()
-    const to = element.getBoundingClientRect()
-    const dx = to.left + to.width / 2 - (from.left + from.width / 2)
-    const dy = to.top + to.height / 2 - (from.top + from.height / 3)
-    const length = Math.hypot(dx, dy) || 1
-    setLook({ x: dx / length, y: dy / length })
-  }
 
   const toggle = (id: number, done: boolean) => setTasks((current) => current.map((task) => (task.id === id ? { ...task, done } : task)))
 
@@ -138,9 +110,9 @@ function Showcase() {
   }
 
   return (
-    <div className="relative mx-auto w-full max-w-[400px] md:mx-0 md:mr-24">
+    <div className="mx-auto w-full max-w-[400px] md:mx-0 xl:ml-auto">
       <Toaster />
-      <Island onPointerDownCapture={(event) => lookAt(event.target)} className="flex flex-col gap-5 px-0 pt-6 pb-4">
+      <Island className="flex flex-col gap-5 px-0 pt-6 pb-4">
         <div className="flex flex-col gap-1 px-6">
           <p className="text-footnote text-ink-2">{todayLabel}</p>
           <h2 className="text-title1 font-bold">Today</h2>
@@ -167,7 +139,7 @@ function Showcase() {
           )}
         </div>
         <div className="px-6">
-          <Button variant="secondary" data-new-task className="w-full" onClick={() => setSheetOpen(true)}>
+          <Button variant="secondary" className="w-full" onClick={() => setSheetOpen(true)}>
             <Plus strokeWidth={1.75} aria-hidden="true" />
             New task
           </Button>
@@ -184,9 +156,6 @@ function Showcase() {
           </form>
         </SheetContent>
       </Sheet>
-      <div ref={pencilRef} className="pointer-events-none absolute bottom-6 left-[calc(100%-24px)] hidden md:block">
-        <HB pose="lean" look={look} className="pointer-events-auto h-48 w-auto" />
-      </div>
     </div>
   )
 }
