@@ -38,3 +38,9 @@
     translate: 0 6px;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

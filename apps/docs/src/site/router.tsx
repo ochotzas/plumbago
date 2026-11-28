@@ -39,7 +39,7 @@ export function setPagePreparer(prepare: (path: string) => Promise<unknown>) {
 
 const pageReady = (path: string) => Promise.race([preparePage(path).catch(() => undefined), new Promise((resolve) => window.setTimeout(resolve, 400))])
 
-const scrollToHash = (hash: string) => document.getElementById(hash)?.scrollIntoView({ block: "start" })
+const scrollToHash = (hash: string, behavior: ScrollBehavior = "smooth") => document.getElementById(hash)?.scrollIntoView({ block: "start", behavior })
 
 export function navigate(to: string) {
   const [path, hash] = to.split("#")
@@ -48,8 +48,8 @@ export function navigate(to: string) {
       swapPage(() => {
         window.history.pushState(null, "", to)
         notify()
-        if (hash) scrollToHash(hash)
-        else window.scrollTo({ top: 0 })
+        if (hash) scrollToHash(hash, "instant")
+        else window.scrollTo({ top: 0, behavior: "instant" })
       }),
     )
     return

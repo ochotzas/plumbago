@@ -153,7 +153,7 @@ function useActiveSection(items: TocItem[]) {
 export function useScrollToHash() {
   useEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1))
-    if (id) document.getElementById(id)?.scrollIntoView({ block: "start" })
+    if (id) document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "instant" })
   }, [])
 }
 
