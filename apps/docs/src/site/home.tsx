@@ -1,15 +1,7 @@
 import { Button } from "@plumbago/ui/button"
-import { Checkbox } from "@plumbago/ui/checkbox"
-import { TextField } from "@plumbago/ui/input"
-import { Island, ListRow, ListRowText, ListRowTitle } from "@plumbago/ui/island"
-import { Progress } from "@plumbago/ui/progress"
-import { SegmentedControl, SegmentedControlItem } from "@plumbago/ui/segmented-control"
-import { Sheet, SheetClose, SheetContent, SheetFooter } from "@plumbago/ui/sheet"
 import { Skeleton } from "@plumbago/ui/skeleton"
-import { Stat, StatLabel, StatValue } from "@plumbago/ui/stat"
-import { Toaster, toast } from "@plumbago/ui/toast"
-import { Accessibility, FileCode, Palette, Plus } from "lucide-react"
-import { type FormEvent, Suspense, useEffect, useRef, useState } from "react"
+import { Accessibility, FileCode, Palette } from "lucide-react"
+import { Suspense, useEffect } from "react"
 import { CodeBlock } from "./code-block.tsx"
 import { previewComponent } from "./content.ts"
 import { useScrollToHash } from "./doc-page.tsx"
@@ -51,127 +43,24 @@ export function HomePage() {
 
 function Hero() {
   return (
-    <header className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,496px)] xl:gap-16">
-      <div className="flex min-w-0 flex-col gap-10">
-        <div className="flex flex-col gap-6">
-          <h1 className="text-title1 md:max-w-[14ch] font-bold text-balance md:text-display">Calm components you copy in and own.</h1>
-          <p className="max-w-read text-headline font-normal text-ink-2 text-pretty">
-            One command puts a component's source in your project, and from then on it's yours to change. Built on Base UI and Tailwind CSS v4, styled by the
-            Graphite design system.
-          </p>
-        </div>
-        <CodeBlock code="npx plumbago init" language="shell" className="max-w-md" />
-        <div className="flex flex-wrap gap-3">
-          <Button size="lg" nativeButton={false} render={<Link href="/installation" />}>
-            Get started
-          </Button>
-          <Button size="lg" variant="secondary" nativeButton={false} render={<Link href="#components" />}>
-            Browse components
-          </Button>
-        </div>
+    <header className="flex min-w-0 flex-col gap-10">
+      <div className="flex flex-col gap-6">
+        <h1 className="text-title1 md:max-w-[14ch] font-bold text-balance md:text-display">Calm components you copy in and own.</h1>
+        <p className="max-w-read text-headline font-normal text-ink-2 text-pretty">
+          One command puts a component's source in your project, and from then on it's yours to change. Built on Base UI and Tailwind CSS v4, styled by the
+          Graphite design system.
+        </p>
       </div>
-      <Showcase />
+      <CodeBlock code="npx plumbago init" language="shell" className="max-w-md" />
+      <div className="flex flex-wrap gap-3">
+        <Button size="lg" nativeButton={false} render={<Link href="/installation" />}>
+          Get started
+        </Button>
+        <Button size="lg" variant="secondary" nativeButton={false} render={<Link href="#components" />}>
+          Browse components
+        </Button>
+      </div>
     </header>
-  )
-}
-
-type Task = { id: number; title: string; done: boolean }
-
-const initialTasks: Task[] = [
-  { id: 1, title: "Fold the agnolotti", done: false },
-  { id: 2, title: "Reduce the veal jus", done: false },
-  { id: 3, title: "Pickle the shallots", done: true },
-  { id: 4, title: "Order lemons and thyme", done: false },
-  { id: 5, title: "Label the walk-in shelves", done: true },
-]
-
-const filters = ["all", "open", "done"] as const
-type Filter = (typeof filters)[number]
-
-const todayLabel = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).format(new Date())
-
-function Showcase() {
-  const [tasks, setTasks] = useState(initialTasks)
-  const [filter, setFilter] = useState<Filter>("all")
-  const [sheetOpen, setSheetOpen] = useState(false)
-  const nextId = useRef(initialTasks.length + 1)
-  const doneCount = tasks.filter((task) => task.done).length
-  const visible = tasks.filter((task) => filter === "all" || (filter === "done") === task.done)
-
-  const toggle = (id: number, done: boolean) => setTasks((current) => current.map((task) => (task.id === id ? { ...task, done } : task)))
-
-  const addTask = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const title = String(new FormData(event.currentTarget).get("title")).trim()
-    if (!title) return
-    setTasks((current) => [{ id: nextId.current++, title, done: false }, ...current])
-    setSheetOpen(false)
-    toast("Task added")
-  }
-
-  return (
-    <div className="mx-auto w-full max-w-[400px] md:mx-0 xl:ml-auto">
-      <Toaster />
-      <Island className="flex flex-col gap-5 px-0 pt-6 pb-4">
-        <div className="flex flex-col gap-1 px-6">
-          <p className="text-footnote text-ink-2">{todayLabel}</p>
-          <h2 className="text-title1 font-bold">Today</h2>
-        </div>
-        <Stat className="px-6">
-          <StatValue>{doneCount}</StatValue>
-          <StatLabel>of {tasks.length} done</StatLabel>
-          <Progress value={doneCount} max={tasks.length} aria-label="Tasks done" className="basis-full" />
-        </Stat>
-        <div className="px-6">
-          <SegmentedControl aria-label="Filter tasks" value={filter} onValueChange={(value) => setFilter(value as Filter)} className="w-full">
-            {filters.map((name) => (
-              <SegmentedControlItem key={name} value={name}>
-                {name.charAt(0).toUpperCase() + name.slice(1)}
-              </SegmentedControlItem>
-            ))}
-          </SegmentedControl>
-        </div>
-        <div className="min-h-[260px]">
-          {visible.length === 0 ? (
-            <p className="px-6 py-4 text-body text-ink-2">{filter === "done" ? "Nothing done yet." : "All clear."}</p>
-          ) : (
-            visible.map((task) => <TaskRow key={task.id} task={task} onToggle={(done) => toggle(task.id, done)} />)
-          )}
-        </div>
-        <div className="px-6">
-          <Button variant="secondary" className="w-full" onClick={() => setSheetOpen(true)}>
-            <Plus strokeWidth={1.75} aria-hidden="true" />
-            New task
-          </Button>
-        </div>
-      </Island>
-      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        <SheetContent title="New task" description="It lands at the top of today.">
-          <form onSubmit={addTask} className="flex flex-col">
-            <TextField label="Task" name="title" placeholder="Portion the focaccia" required autoComplete="off" />
-            <SheetFooter>
-              <Button type="submit">Save</Button>
-              <SheetClose render={<Button variant="secondary" />}>Cancel</SheetClose>
-            </SheetFooter>
-          </form>
-        </SheetContent>
-      </Sheet>
-    </div>
-  )
-}
-
-function TaskRow({ task, onToggle }: { task: Task; onToggle: (done: boolean) => void }) {
-  return (
-    <ListRow done={task.done} className="px-6">
-      <Checkbox id={`task-${task.id}`} checked={task.done} onCheckedChange={onToggle} />
-      <ListRowText>
-        <ListRowTitle>
-          <label htmlFor={`task-${task.id}`} className="cursor-pointer after:absolute after:inset-0 after:content-['']">
-            {task.title}
-          </label>
-        </ListRowTitle>
-      </ListRowText>
-    </ListRow>
   )
 }
 
