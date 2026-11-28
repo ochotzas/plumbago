@@ -38,6 +38,7 @@ async function swapPage(update: () => void, prepared: Promise<unknown>, glide: b
   if (!page || reducedMotion()) {
     await prepared
     flushSync(update)
+    shownPath = currentPath()
     return
   }
   const swap = ++swapCount
@@ -47,6 +48,7 @@ async function swapPage(update: () => void, prepared: Promise<unknown>, glide: b
   await Promise.all([prepared, fadeOut.finished.catch(() => undefined), glide ? glideScrollToTop(outDuration) : undefined])
   if (swap !== swapCount) return
   flushSync(update)
+  shownPath = currentPath()
   fadeOut.cancel()
   const fadeIn = page.animate([{ ...blurred, transform: "translateY(6px)" }, sharp], { duration: 350, easing: springEasing() })
   pageSwap = fadeIn.finished.catch(() => undefined)
@@ -56,7 +58,10 @@ const notify = () => {
   for (const listener of listeners) listener()
 }
 
-const onPopState = () => void swapPage(notify, pageReady(currentPath()), false)
+const onPopState = () => {
+  if (currentPath() === shownPath) return
+  void swapPage(notify, pageReady(currentPath()), false)
+}
 
 function subscribe(listener: () => void) {
   if (listeners.size === 0) window.addEventListener("popstate", onPopState)
@@ -68,6 +73,8 @@ function subscribe(listener: () => void) {
 }
 
 const currentPath = () => window.location.pathname.replace(/\/+$/, "") || "/"
+
+let shownPath = currentPath()
 
 export function usePath() {
   return useSyncExternalStore(subscribe, currentPath)
