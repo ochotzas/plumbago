@@ -38,7 +38,7 @@ export function HomePage() {
     <div className="flex flex-col gap-16 pt-6 pb-24 lg:gap-20 lg:pt-14">
       <Toaster />
       <Hero />
-      <div className="-mb-12 max-h-[1180px] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_calc(100%-220px),transparent)] md:max-h-[1040px] xl:-mb-16 xl:max-h-[960px]">
+      <div className="md:-mb-12 md:max-h-[1500px] md:overflow-hidden md:[mask-image:linear-gradient(to_bottom,#000_calc(100%-160px),transparent)] xl:-mb-16 xl:max-h-[1080px]">
         <HomeCards />
       </div>
       <WhatYouGet />

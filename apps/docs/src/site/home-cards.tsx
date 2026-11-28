@@ -1,27 +1,17 @@
 import { Avatar } from "@plumbago/ui/avatar"
-import { Banner, BannerAction, BannerContent, BannerDescription, BannerIcon, BannerTitle } from "@plumbago/ui/banner"
-import { Button } from "@plumbago/ui/button"
 import { Checkbox } from "@plumbago/ui/checkbox"
 import { Chip, ChipGroup } from "@plumbago/ui/chip"
-import { CountBadge, CountBadgeAnchor } from "@plumbago/ui/count-badge"
-import { DatePicker } from "@plumbago/ui/date-picker"
-import { Empty, EmptyActions, EmptyDescription, EmptyIcon, EmptyTitle } from "@plumbago/ui/empty"
-import { FieldLabel, FieldRoot } from "@plumbago/ui/field"
-import { TextField } from "@plumbago/ui/input"
 import { Island, ListRow, ListRowChevron, ListRowIcon, ListRowSubtitle, ListRowText, ListRowTitle, ListRowValue } from "@plumbago/ui/island"
 import { Progress } from "@plumbago/ui/progress"
 import { SegmentedControl, SegmentedControlItem } from "@plumbago/ui/segmented-control"
 import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger } from "@plumbago/ui/select"
-import { ConfirmDialog } from "@plumbago/ui/sheet"
 import { Slider, SliderLabel, SliderValue } from "@plumbago/ui/slider"
 import { Stat, StatLabel, StatValue } from "@plumbago/ui/stat"
 import { Stepper } from "@plumbago/ui/stepper"
 import { Switch } from "@plumbago/ui/switch"
 import { Tag, type TagVariant } from "@plumbago/ui/tag"
-import { TimePicker } from "@plumbago/ui/time-picker"
 import { toast } from "@plumbago/ui/toast"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@plumbago/ui/tooltip"
-import { Bell, CakeSlice, ChefHat, CloudOff, Cookie, GlassWater, Printer, Salad, Soup, Star, UtensilsCrossed, Wine } from "lucide-react"
+import { CakeSlice, Salad, Soup, UtensilsCrossed, Wine } from "lucide-react"
 import { type ComponentProps, type ReactNode, useState } from "react"
 
 type CardProps = {
@@ -67,41 +57,6 @@ function Covers() {
           <Stepper label="Walk-ins" value={walkIns} onValueChange={setWalkIns} min={0} max={40} />
         </div>
       </div>
-    </Card>
-  )
-}
-
-function Reserve() {
-  const [time, setTime] = useState<string | null>("19:30")
-  const [guests, setGuests] = useState<number | null>(2)
-  return (
-    <Card title="Reserve a table" note="We hold it for 15 minutes">
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(event) => {
-          event.preventDefault()
-          toast("Table booked")
-        }}
-      >
-        <TextField label="Name" placeholder="Marta Rossi" autoComplete="off" />
-        <FieldRoot>
-          <FieldLabel id="home-date-label" nativeLabel={false} render={<div />}>
-            Date
-          </FieldLabel>
-          <DatePicker aria-labelledby="home-date-label" placeholder="Choose a date" />
-        </FieldRoot>
-        <FieldRoot>
-          <FieldLabel htmlFor="home-time">Time</FieldLabel>
-          <TimePicker id="home-time" value={time} onValueChange={setTime} placeholder="Select a time" />
-        </FieldRoot>
-        <div className="flex items-center justify-between gap-3">
-          <span className="font-medium">Guests</span>
-          <Stepper label="Guests" value={guests} onValueChange={setGuests} min={1} max={12} />
-        </div>
-        <Button type="submit" variant="secondary" className="w-full">
-          Book table
-        </Button>
-      </form>
     </Card>
   )
 }
@@ -326,145 +281,18 @@ function TableSettings() {
   )
 }
 
-function Sync() {
-  const [failed, setFailed] = useState(true)
-  return (
-    <Card title="Tablet sync" note={failed ? "Last synced 12 minutes ago" : "Up to date"}>
-      <Banner tone={failed ? "danger" : "success"} open={failed} onExitComplete={() => toast("Synced")}>
-        <BannerIcon>
-          <CloudOff {...iconProps} />
-        </BannerIcon>
-        <BannerContent>
-          <BannerTitle>Sync failed</BannerTitle>
-          <BannerDescription>Orders are saved on this tablet.</BannerDescription>
-        </BannerContent>
-        <BannerAction onClick={() => setFailed(false)}>Try again</BannerAction>
-      </Banner>
-      {!failed && (
-        <Button variant="secondary" className="w-full" onClick={() => setFailed(true)}>
-          Simulate an outage
-        </Button>
-      )}
-    </Card>
-  )
-}
-
-function FrontDesk() {
-  const [unread, setUnread] = useState(3)
-  return (
-    <Card title="Front desk" note="Quick actions for the host stand">
-      <TooltipProvider>
-        <div className="flex items-center gap-3">
-          <Tooltip>
-            <TooltipTrigger render={<Button size="icon" variant="secondary" aria-label="Print the menu" />}>
-              <Printer {...iconProps} />
-            </TooltipTrigger>
-            <TooltipContent>Print the menu</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger render={<Button size="icon" variant="secondary" aria-label="Call the kitchen" />}>
-              <ChefHat {...iconProps} />
-            </TooltipTrigger>
-            <TooltipContent>Call the kitchen</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger render={<Button size="icon" variant="secondary" aria-label="Pour water" onClick={() => toast("Water to table 7")} />}>
-              <GlassWater {...iconProps} />
-            </TooltipTrigger>
-            <TooltipContent>Water to table 7</TooltipContent>
-          </Tooltip>
-          <CountBadgeAnchor className="ml-auto">
-            <Button size="icon" variant="secondary" aria-label="Clear notifications" onClick={() => setUnread(0)}>
-              <Bell {...iconProps} />
-            </Button>
-            {unread > 0 && <CountBadge count={unread} label={`${unread} unread`} />}
-          </CountBadgeAnchor>
-        </div>
-      </TooltipProvider>
-    </Card>
-  )
-}
-
-function Specials() {
-  const [added, setAdded] = useState(false)
-  return (
-    <Card title="Today's specials">
-      {added ? (
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-3">
-            <ListRowIcon>
-              <Cookie {...iconProps} />
-            </ListRowIcon>
-            <div className="min-w-0 flex-1">
-              <p className="font-medium">Plum tart</p>
-              <p className="text-footnote text-ink-2">Served with crème fraîche</p>
-            </div>
-            <Tag variant="success">Live</Tag>
-          </div>
-          <Button variant="secondary" onClick={() => setAdded(false)}>
-            Remove special
-          </Button>
-        </div>
-      ) : (
-        <Empty>
-          <EmptyIcon>
-            <Star {...iconProps} />
-          </EmptyIcon>
-          <EmptyTitle>No specials yet</EmptyTitle>
-          <EmptyDescription>Guests see specials at the top of the menu.</EmptyDescription>
-          <EmptyActions>
-            <Button variant="secondary" onClick={() => setAdded(true)}>
-              Add special
-            </Button>
-          </EmptyActions>
-        </Empty>
-      )}
-    </Card>
-  )
-}
-
-function DangerZone() {
-  const [closed, setClosed] = useState(false)
-  return (
-    <Card title="Close the kitchen" note="Stops new orders for tonight">
-      {closed ? (
-        <Button variant="secondary" className="w-full" onClick={() => setClosed(false)}>
-          Reopen kitchen
-        </Button>
-      ) : (
-        <ConfirmDialog
-          trigger={
-            <Button variant="destructive" className="w-full">
-              Close kitchen
-            </Button>
-          }
-          title="Close the kitchen?"
-          description="Guests can't order until you reopen it. Orders already sent are still cooked."
-          confirmLabel="Close kitchen"
-          onConfirm={() => setClosed(true)}
-        />
-      )}
-    </Card>
-  )
-}
-
 export function HomeCards() {
   return (
-    <div className="columns-1 gap-3 md:columns-2 xl:columns-3 min-[2200px]:columns-4">
+    <div className="-mx-gutter flex snap-x snap-mandatory scroll-px-gutter items-start gap-3 overflow-x-auto px-gutter pb-1 [scrollbar-width:none] *:w-[84%] *:max-w-[360px] *:shrink-0 *:snap-start max-md:*:mb-0 md:mx-0 md:block md:columns-2 md:gap-3 md:overflow-visible md:px-0 md:pb-0 md:*:w-auto md:*:max-w-none xl:columns-3 min-[2200px]:columns-4">
       <Covers />
-      <Reserve />
-      <Order />
-      <Staff />
       <MenuSections />
-      <Spice />
+      <Order />
       <DietaryFilter />
       <Prep />
       <TableSettings />
+      <Spice />
+      <Staff />
       <Notifications />
-      <Sync />
-      <FrontDesk />
-      <Specials />
-      <DangerZone />
     </div>
   )
 }
