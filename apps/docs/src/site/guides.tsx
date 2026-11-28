@@ -1,87 +1,14 @@
-import { Accessibility, FileCode, Palette } from "lucide-react"
 import { CodeBlock } from "./code-block.tsx"
 import { Steps } from "./component-page.tsx"
 import { components } from "./content.ts"
 import { DocPage, Prose, Section } from "./doc-page.tsx"
-import { componentItems, guides } from "./nav.ts"
+import { guides } from "./nav.ts"
 import { HB, PencilNote } from "./pencil.tsx"
 import { Link } from "./router.tsx"
 
 const guide = (path: string) => guides.find((item) => item.path === path) ?? { title: "", description: "" }
 
 const inlineLink = "font-semibold text-ink underline decoration-ink-3 underline-offset-4 hover:decoration-ink"
-
-export function IntroductionPage() {
-  const { title } = guide("/")
-  return (
-    <DocPage
-      title={title}
-      description="Calm, graphite-toned React components that you copy into your project and own. Built on Base UI and Tailwind CSS v4, styled by the Graphite design system."
-      toc={[
-        { id: "how-it-works", title: "How it works" },
-        { id: "what-you-get", title: "What you get" },
-        { id: "components", title: "Components" },
-      ]}
-      aside={
-        <div className="flex items-end gap-2">
-          <PencilNote className="pb-14">hi, I'm HB. the scribbles on these pages are mine.</PencilNote>
-          <HB className="h-36 w-auto shrink-0" />
-        </div>
-      }
-    >
-      <Section id="how-it-works" title="How it works">
-        <Prose>
-          <p>
-            You don't install Plumbago as a dependency. The <code>plumbago</code> command copies a component's source into your project, next to your own code.
-            After that it's yours to change.
-          </p>
-          <p>
-            It follows the idea behind shadcn/ui, with a different look. Every component sits on Base UI for keyboard support, focus and screen readers, and
-            uses the Graphite tokens for color, type, radius and motion.
-          </p>
-        </Prose>
-      </Section>
-      <Section id="what-you-get" title="What you get">
-        <div className="on-surface divide-y divide-line overflow-hidden rounded-lg bg-surface">
-          {[
-            { icon: FileCode, title: "Source you own", body: "Plain TypeScript and Tailwind in components/ui. No wrapper package, no version lock." },
-            {
-              icon: Accessibility,
-              title: "Accessible behavior",
-              body: "Base UI handles focus, keyboard and ARIA, so you can change the look without breaking them.",
-            },
-            { icon: Palette, title: "One calm look", body: "Graphite surfaces, ink for emphasis, soft color only for meaning, one spring for motion." },
-          ].map((item) => (
-            <div key={item.title} className="flex items-start gap-4 px-5 py-4">
-              <item.icon className="mt-0.5 size-5 shrink-0 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <h3 className="font-semibold">{item.title}</h3>
-                <p className="text-footnote text-ink-2">{item.body}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Section>
-      <Section id="components" title="Components">
-        <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
-          {componentItems.map((item) => (
-            <Link
-              key={item.path}
-              href={item.path}
-              className="flex min-w-0 gap-4 rounded-lg bg-surface p-5 transition-[scale] duration-spring ease-spring active:scale-[0.98]"
-            >
-              <item.icon className="mt-0.5 size-5 shrink-0 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
-              <span className="flex min-w-0 flex-col gap-1">
-                <span className="font-semibold">{item.title}</span>
-                <span className="text-footnote text-ink-2">{item.description}</span>
-              </span>
-            </Link>
-          ))}
-        </div>
-      </Section>
-    </DocPage>
-  )
-}
 
 export function InstallationPage() {
   const { title, description } = guide("/installation")

@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react"
-import type { ComponentType } from "react"
+import { type ComponentType, type LazyExoticComponent, lazy } from "react"
 
 type Meta = { title: string; description: string }
 export type ExampleNote = { example: string; text: string; pointsTo: string; align?: "start" | "end" }
@@ -130,4 +130,16 @@ export function loadComponent(summary: ComponentSummary) {
   const promise = loadDetails(summary)
   loading.set(summary.name, promise)
   return promise
+}
+
+const previews = new Map<string, LazyExoticComponent<ComponentType> | null>()
+
+export function previewComponent(name: string, slug: string) {
+  const key = `../examples/${name}/${slug}.tsx`
+  const cached = previews.get(key)
+  if (cached !== undefined) return cached
+  const load = exampleComponents[key]
+  const preview = load ? lazy(async () => ({ default: await load() })) : null
+  previews.set(key, preview)
+  return preview
 }

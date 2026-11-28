@@ -1,11 +1,12 @@
 import { ComponentPage } from "./component-page.tsx"
 import { componentNamed } from "./content.ts"
-import { CliPage, InstallationPage, IntroductionPage, NotFoundPage, ThemingPage } from "./guides.tsx"
+import { CliPage, InstallationPage, NotFoundPage, ThemingPage } from "./guides.tsx"
+import { HomePage } from "./home.tsx"
 import { Layout } from "./layout.tsx"
 import { usePath } from "./router.tsx"
 
 const guidePages: Record<string, () => React.JSX.Element> = {
-  "/": IntroductionPage,
+  "/": HomePage,
   "/installation": InstallationPage,
   "/theming": ThemingPage,
   "/cli": CliPage,
