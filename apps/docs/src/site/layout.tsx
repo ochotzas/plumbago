@@ -54,11 +54,19 @@ export function Layout({ children }: { children: ReactNode }) {
 function Logo() {
   return (
     <Link href="/" className="flex h-11 items-center gap-2.5 px-2 text-headline font-semibold">
-      <span className="grid size-7 place-items-center rounded-full bg-ink text-[13px] font-bold text-on-ink" aria-hidden="true">
-        P
-      </span>
+      <LogoMark className="size-7 fill-ink stroke-ink" />
       Plumbago
     </Link>
+  )
+}
+
+function LogoMark({ className }: { className: string }) {
+  return (
+    <svg viewBox="4 4 56 56" strokeWidth={3} strokeLinejoin="round" className={className} aria-hidden="true">
+      <polygon points="32,11.1 41.01,16.3 41.01,26.7 32,31.9 22.99,26.7 22.99,16.3" />
+      <polygon points="20,31.9 29.01,37.1 29.01,47.5 20,52.7 10.99,47.5 10.99,37.1" />
+      <polygon points="44,31.9 53.01,37.1 53.01,47.5 44,52.7 34.99,47.5 34.99,37.1" />
+    </svg>
   )
 }
 

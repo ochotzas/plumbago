@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 4 56 56">
+  <title>Plumbago</title>
+  <style>g { fill: #2F333C; stroke: #2F333C; } @media (prefers-color-scheme: dark) { g { fill: #E2E4EB; stroke: #E2E4EB; } }</style>
+  <g stroke-width="3" stroke-linejoin="round">
+    <polygon points="32,11.1 41.01,16.3 41.01,26.7 32,31.9 22.99,26.7 22.99,16.3"/>
+    <polygon points="20,31.9 29.01,37.1 29.01,47.5 20,52.7 10.99,47.5 10.99,37.1"/>
+    <polygon points="44,31.9 53.01,37.1 53.01,47.5 44,52.7 34.99,47.5 34.99,37.1"/>
+  </g>
+</svg>
