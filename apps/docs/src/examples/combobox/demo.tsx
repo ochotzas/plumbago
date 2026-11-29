@@ -19,7 +19,7 @@ const chefs = [
 
 export default function ComboboxDemo() {
   return (
-    <div className="w-full max-w-sm">
+    <div className="w-full max-w-80">
       <Combobox items={chefs} defaultValue={chefs.find((chef) => chef.value === "marta")}>
         <ComboboxField
           placeholder="Assign a chef"

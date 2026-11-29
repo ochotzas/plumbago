@@ -15,7 +15,7 @@ const dishes = [
 
 export default function ComboboxPlainList() {
   return (
-    <div className="w-full max-w-sm">
+    <div className="w-full max-w-80">
       <Combobox items={dishes}>
         <ComboboxField placeholder="Search dishes" aria-label="Dish" />
         <ComboboxContent empty={(query) => `No dish called “${query}”.`}>{(dish) => <ComboboxItem value={dish} />}</ComboboxContent>

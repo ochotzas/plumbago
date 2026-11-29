@@ -11,7 +11,7 @@ const servers = [
 
 export default function ComboboxInAnIsland() {
   return (
-    <Island className="w-full max-w-sm">
+    <Island className="w-full max-w-80">
       <IslandLabel>Table 12</IslandLabel>
       <Combobox items={servers}>
         <ComboboxField placeholder="Assign a server" aria-label="Server" leading={(server) => <Avatar name={server.label} tone="category" size="sm" />} />

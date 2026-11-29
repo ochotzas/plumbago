@@ -1,7 +1,7 @@
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox"
 import { cn } from "@plumbago/lib/cn"
 import { ScrollFade } from "@plumbago/ui/scroll-fade"
-import { type ComponentProps, createContext, Fragment, type ReactNode, useContext, useId, useRef, useState } from "react"
+import { type ComponentProps, createContext, Fragment, type ReactNode, useContext, useEffect, useId, useRef, useState } from "react"
 
 export type ComboboxOption = {
   value: string
@@ -152,7 +152,7 @@ const inputStyles = "min-w-0 flex-1 border-0 bg-transparent p-0 text-body text-i
 export function ComboboxField<Item extends ComboboxOption>({ leading, className, ...props }: ComboboxFieldProps<Item>) {
   const { multiple } = useContext(ComboboxContext)
   return (
-    <BaseCombobox.InputGroup data-slot="combobox-field" className={cn(fieldStyles, multiple ? "min-h-[52px] py-3 pr-11 pl-3" : "h-[52px]", className)}>
+    <BaseCombobox.InputGroup data-slot="combobox-field" className={cn(fieldStyles, multiple ? "min-h-11 py-2 pr-11 pl-2" : "h-11", className)}>
       {multiple ? <ChipsInput {...props} /> : <SingleInput leading={leading} {...props} />}
       <BaseCombobox.Trigger
         data-slot="combobox-trigger"
@@ -178,21 +178,25 @@ function SingleInput<Item extends ComboboxOption>({ leading, ...props }: Omit<Co
   )
 }
 
+const chipStyles =
+  "inline-flex h-7 max-w-full cursor-default items-center gap-1 rounded-full bg-bg in-[.on-surface]:bg-surface pr-1 pl-2.5 text-[13px] leading-none font-semibold tracking-[0.01em] whitespace-nowrap text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent data-highlighted:ring-2 data-highlighted:ring-accent"
+
+const leavingDuration = 220
+
 function ChipsInput({ placeholder, ...props }: Omit<ComboboxFieldProps<ComboboxOption>, "className" | "leading">) {
+  const { query } = useContext(ComboboxContext)
   return (
     <BaseCombobox.Value>
       {(selected: ComboboxOption[]) => (
         <BaseCombobox.Chips data-slot="combobox-chips" className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-          {selected.map((item) => (
-            <ComboboxChip key={item.value} label={item.label} />
-          ))}
+          <ChipList selected={selected} />
           <BaseCombobox.Input
             data-slot="combobox-input"
             placeholder={selected.length > 0 ? undefined : placeholder}
             aria-description={
               selected.length > 0 ? `${selected.length} selected. From the start of the input, press Left Arrow to focus the selected items` : undefined
             }
-            className={cn(inputStyles, "h-7 min-w-20 px-1")}
+            className={cn(inputStyles, "h-7 w-0 flex-1", selected.length > 0 && query === "" ? "min-w-px px-0" : "min-w-20 px-1")}
             {...props}
           />
         </BaseCombobox.Chips>
@@ -201,14 +205,60 @@ function ChipsInput({ placeholder, ...props }: Omit<ComboboxFieldProps<ComboboxO
   )
 }
 
+type LeavingChip = { item: ComboboxOption; index: number }
+
+function ChipList({ selected }: { selected: ComboboxOption[] }) {
+  const [previous, setPrevious] = useState(selected)
+  const [leaving, setLeaving] = useState<LeavingChip[]>([])
+
+  const valuesOf = (items: ComboboxOption[]) => items.map((item) => item.value).join("\n")
+  if (valuesOf(previous) !== valuesOf(selected)) {
+    const removed = previous.flatMap((item, index) => (selected.some((kept) => kept.value === item.value) ? [] : [{ item, index }]))
+    setPrevious(selected)
+    if (removed.length > 0) setLeaving((current) => [...current.filter((chip) => !selected.some((kept) => kept.value === chip.item.value)), ...removed])
+  }
+
+  useEffect(() => {
+    if (leaving.length === 0) return
+    const timer = setTimeout(() => setLeaving([]), leavingDuration)
+    return () => clearTimeout(timer)
+  }, [leaving])
+
+  const rendered: ReactNode[] = selected.map((item) => <ComboboxChip key={item.value} label={item.label} />)
+  for (const chip of [...leaving].sort((first, second) => first.index - second.index)) {
+    rendered.splice(Math.min(chip.index, rendered.length), 0, <LeavingComboboxChip key={`leaving-${chip.item.value}`} label={chip.item.label} />)
+  }
+  return rendered
+}
+
+function LeavingComboboxChip({ label }: { label: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="combobox-chip-leaving"
+      className={cn(
+        chipStyles,
+        "pointer-events-none scale-90 opacity-0 transition-[opacity,scale,filter] duration-base ease-in motion-safe:blur-[4px] starting:scale-100 starting:opacity-100 starting:blur-none",
+      )}
+    >
+      <span className="truncate">{label}</span>
+      <span className="grid size-5 shrink-0 place-items-center">
+        <RemoveIcon />
+      </span>
+    </span>
+  )
+}
+
 function ComboboxChip({ label }: { label: string }) {
-  const maskId = useId()
   return (
     <BaseCombobox.Chip
       data-slot="combobox-chip"
       aria-label={label}
       aria-description="Press Backspace or Delete to remove"
-      className="inline-flex h-7 max-w-full cursor-default items-center transition-[opacity,scale,filter] duration-spring ease-spring starting:scale-90 starting:opacity-0 motion-safe:starting:blur-[4px] gap-1 rounded-full bg-bg in-[.on-surface]:bg-surface pr-1 pl-2.5 text-[13px] leading-none font-semibold tracking-[0.01em] whitespace-nowrap text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent data-highlighted:ring-2 data-highlighted:ring-accent"
+      className={cn(
+        chipStyles,
+        "transition-[opacity,scale,filter] duration-spring ease-spring starting:scale-90 starting:opacity-0 motion-safe:starting:blur-[4px]",
+      )}
     >
       <span className="truncate">{label}</span>
       <BaseCombobox.ChipRemove
@@ -216,19 +266,26 @@ function ComboboxChip({ label }: { label: string }) {
         aria-label={`Remove ${label}`}
         className="group/remove relative grid size-5 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-ink after:absolute after:-inset-3 after:content-['']"
       >
-        <svg
-          viewBox="0 0 16 16"
-          aria-hidden="true"
-          className="size-4 opacity-55 transition-opacity duration-fast ease-out group-hover/remove:opacity-85 group-active/remove:opacity-100"
-        >
-          <mask id={maskId}>
-            <rect width="16" height="16" fill="white" />
-            <path d="m5.5 5.5 5 5m0-5-5 5" stroke="black" strokeWidth="1.6" strokeLinecap="round" />
-          </mask>
-          <circle cx="8" cy="8" r="8" fill="currentColor" mask={`url(#${maskId})`} />
-        </svg>
+        <RemoveIcon />
       </BaseCombobox.ChipRemove>
     </BaseCombobox.Chip>
+  )
+}
+
+function RemoveIcon() {
+  const maskId = useId()
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      className="size-4 opacity-55 transition-opacity duration-fast ease-out group-hover/remove:opacity-85 group-active/remove:opacity-100"
+    >
+      <mask id={maskId}>
+        <rect width="16" height="16" fill="white" />
+        <path d="m5.5 5.5 5 5m0-5-5 5" stroke="black" strokeWidth="1.6" strokeLinecap="round" />
+      </mask>
+      <circle cx="8" cy="8" r="8" fill="currentColor" mask={`url(#${maskId})`} />
+    </svg>
   )
 }
 
@@ -264,7 +321,7 @@ export function ComboboxContent<Item extends ComboboxOption>({
         <BaseCombobox.Popup
           data-slot="combobox-content"
           className={cn(
-            "flex max-h-[min(var(--available-height),20rem)] w-(--anchor-width) max-w-(--available-width) flex-col overflow-hidden rounded-md bg-surface text-ink shadow-float",
+            "flex max-h-[min(var(--available-height),15rem)] w-(--anchor-width) max-w-(--available-width) flex-col overflow-hidden rounded-md bg-surface text-ink shadow-float",
             popupMotion,
             className,
           )}
@@ -298,19 +355,19 @@ export function ComboboxItem<Item extends ComboboxOption>({ value, avatar, class
       value={value}
       className={cn(
         "flex shrink-0 cursor-pointer items-center gap-2.5 rounded-sm px-2.5 text-body text-ink outline-none select-none",
-        value.subtitle ? "h-[52px]" : "h-10",
+        value.subtitle ? "h-11" : "h-9",
         "transition-colors duration-fast ease-out data-highlighted:bg-press data-disabled:cursor-default data-disabled:text-ink-3",
         className,
       )}
       {...props}
     >
       {avatar && <span className="flex shrink-0">{avatar}</span>}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate">
+      <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+        <span className="shrink-0 truncate">
           <ComboboxHighlight text={value.label} query={query} />
         </span>
         {value.subtitle && (
-          <span className="truncate text-footnote text-ink-2">
+          <span className="min-w-0 truncate text-footnote text-ink-2">
             <ComboboxHighlight text={value.subtitle} query={query} />
           </span>
         )}

@@ -13,7 +13,7 @@ const allergens = [
 
 export default function ComboboxWithALabel() {
   return (
-    <FieldRoot className="max-w-sm">
+    <FieldRoot className="max-w-80">
       <FieldLabel>Contains</FieldLabel>
       <Combobox multiple items={allergens}>
         <ComboboxField placeholder="Add allergens" />
