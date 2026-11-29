@@ -1,16 +1,11 @@
 import { Select as BaseSelect } from "@base-ui/react/select"
 import { cn } from "@plumbago/lib/cn"
-import { type ComponentProps, createContext, type ReactNode, useContext } from "react"
+import { morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
+import { type ComponentProps, type CSSProperties, createContext, type ReactNode, useContext } from "react"
 
 export type SelectVariant = "field" | "popup"
 
 const VariantContext = createContext<SelectVariant>("field")
-
-const popupMotion = cn(
-  "origin-(--transform-origin) outline-none transition-[opacity,scale,translate,filter] duration-spring ease-spring [&>*]:animate-content-in",
-  "data-starting-style:opacity-0 motion-safe:data-starting-style:scale-[0.2] motion-safe:data-starting-style:blur-[12px] motion-safe:data-[side=bottom]:data-starting-style:-translate-y-[calc(var(--anchor-height)/2+6px)] motion-safe:data-[side=top]:data-starting-style:translate-y-[calc(var(--anchor-height)/2+6px)] motion-safe:data-[side=inline-end]:data-starting-style:-translate-x-[calc(var(--anchor-width)/2+10px)] motion-safe:data-[side=inline-start]:data-starting-style:translate-x-[calc(var(--anchor-width)/2+10px)]",
-  "data-ending-style:opacity-0 motion-safe:data-ending-style:scale-[0.2] motion-safe:data-ending-style:blur-[12px] motion-safe:data-[side=bottom]:data-ending-style:-translate-y-[calc(var(--anchor-height)/2+6px)] motion-safe:data-[side=top]:data-ending-style:translate-y-[calc(var(--anchor-height)/2+6px)] motion-safe:data-[side=inline-end]:data-ending-style:-translate-x-[calc(var(--anchor-width)/2+10px)] motion-safe:data-[side=inline-start]:data-ending-style:translate-x-[calc(var(--anchor-width)/2+10px)] data-ending-style:duration-base data-ending-style:ease-in",
-)
 
 export type SelectProps<Value, Multiple extends boolean | undefined = false> = BaseSelect.Root.Props<Value, Multiple> & {
   variant?: SelectVariant
@@ -92,14 +87,15 @@ export function SelectContent({ side = "bottom", align, sideOffset = 6, classNam
         align={align ?? (variant === "field" ? "start" : "end")}
         sideOffset={sideOffset}
         collisionPadding={8}
-        className="z-50 outline-none"
+        className={cn(morphFromTrigger, "z-50 outline-none", variant === "field" && "[--morph-radius-start:14px]")}
+        style={{ "--morph-gap": `${sideOffset}px` } as CSSProperties}
       >
         <BaseSelect.Popup
           data-slot="select-content"
           className={cn(
-            "flex max-h-[min(var(--available-height),22rem)] flex-col overflow-hidden rounded-md bg-surface text-ink shadow-float",
+            "flex max-h-[min(var(--available-height),22rem)] flex-col overflow-hidden rounded-md text-ink outline-none",
             variant === "field" ? "w-(--anchor-width)" : "w-max min-w-[max(200px,var(--anchor-width))] max-w-[min(280px,var(--available-width))]",
-            popupMotion,
+            morphPanel,
             className,
           )}
           {...props}

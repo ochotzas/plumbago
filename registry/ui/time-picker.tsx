@@ -1,5 +1,6 @@
 import { Popover } from "@base-ui/react/popover"
 import { cn } from "@plumbago/lib/cn"
+import { morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
 import { Button } from "@plumbago/ui/button"
 import { type ComponentProps, type KeyboardEvent, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 
@@ -140,16 +141,18 @@ export function TimePicker({
       </Popover.Trigger>
       {name && <input type="hidden" name={name} value={value ?? ""} disabled={disabled} />}
       <Popover.Portal>
-        <Popover.Positioner data-slot="time-picker-positioner" side="bottom" align="start" sideOffset={6} collisionPadding={8} className="z-50 outline-none">
+        <Popover.Positioner
+          data-slot="time-picker-positioner"
+          side="bottom"
+          align="start"
+          sideOffset={6}
+          collisionPadding={8}
+          className={cn(morphFromTrigger, "z-50 outline-none [--morph-radius-start:14px]")}
+        >
           <Popover.Popup
             data-slot="time-picker-content"
             aria-label="Choose a time"
-            className={cn(
-              "w-[min(232px,var(--available-width))] rounded-md bg-surface p-2.5 text-ink shadow-float outline-none",
-              "origin-(--transform-origin) transition-[opacity,scale,translate,filter] duration-spring ease-spring [&>*]:animate-content-in",
-              "data-starting-style:opacity-0 motion-safe:data-starting-style:scale-[0.2] motion-safe:data-starting-style:blur-[12px] motion-safe:data-[side=bottom]:data-starting-style:-translate-y-[calc(var(--anchor-height)/2+6px)] motion-safe:data-[side=top]:data-starting-style:translate-y-[calc(var(--anchor-height)/2+6px)] motion-safe:data-[side=inline-end]:data-starting-style:-translate-x-[calc(var(--anchor-width)/2+10px)] motion-safe:data-[side=inline-start]:data-starting-style:translate-x-[calc(var(--anchor-width)/2+10px)]",
-              "data-ending-style:opacity-0 motion-safe:data-ending-style:scale-[0.2] motion-safe:data-ending-style:blur-[12px] motion-safe:data-[side=bottom]:data-ending-style:-translate-y-[calc(var(--anchor-height)/2+6px)] motion-safe:data-[side=top]:data-ending-style:translate-y-[calc(var(--anchor-height)/2+6px)] motion-safe:data-[side=inline-end]:data-ending-style:-translate-x-[calc(var(--anchor-width)/2+10px)] motion-safe:data-[side=inline-start]:data-ending-style:translate-x-[calc(var(--anchor-width)/2+10px)] data-ending-style:duration-base data-ending-style:ease-in",
-            )}
+            className={cn("w-[min(232px,var(--available-width))] rounded-md p-2.5 text-ink outline-none", morphPanel)}
           >
             <div className="relative grid items-center" style={{ gridTemplateColumns: twelveHours ? "1fr auto 1fr 1fr" : "1fr auto 1fr" }}>
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/2 -mt-5 h-10 rounded-sm bg-press" />

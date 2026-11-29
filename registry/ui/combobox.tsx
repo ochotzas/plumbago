@@ -1,5 +1,6 @@
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox"
 import { cn } from "@plumbago/lib/cn"
+import { morphPanel, morphUnfold } from "@plumbago/lib/morph"
 import { ScrollFade } from "@plumbago/ui/scroll-fade"
 import { type ComponentProps, createContext, Fragment, type ReactNode, useContext, useEffect, useId, useRef, useState } from "react"
 
@@ -15,12 +16,6 @@ type ComboboxContextValue = {
 }
 
 const ComboboxContext = createContext<ComboboxContextValue>({ multiple: false, query: "" })
-
-const popupMotion = cn(
-  "origin-(--transform-origin) outline-none transition-[opacity,scale,translate,filter] duration-spring ease-spring [&>*]:animate-content-in",
-  "data-starting-style:opacity-0 motion-safe:data-starting-style:scale-[0.2] motion-safe:data-starting-style:blur-[12px] motion-safe:data-[side=bottom]:data-starting-style:-translate-y-[calc(var(--anchor-height)/2+6px)] motion-safe:data-[side=top]:data-starting-style:translate-y-[calc(var(--anchor-height)/2+6px)] motion-safe:data-[side=inline-end]:data-starting-style:-translate-x-[calc(var(--anchor-width)/2+10px)] motion-safe:data-[side=inline-start]:data-starting-style:translate-x-[calc(var(--anchor-width)/2+10px)]",
-  "data-ending-style:opacity-0 motion-safe:data-ending-style:scale-[0.2] motion-safe:data-ending-style:blur-[12px] motion-safe:data-[side=bottom]:data-ending-style:-translate-y-[calc(var(--anchor-height)/2+6px)] motion-safe:data-[side=top]:data-ending-style:translate-y-[calc(var(--anchor-height)/2+6px)] motion-safe:data-[side=inline-end]:data-ending-style:-translate-x-[calc(var(--anchor-width)/2+10px)] motion-safe:data-[side=inline-start]:data-ending-style:translate-x-[calc(var(--anchor-width)/2+10px)] data-ending-style:duration-base data-ending-style:ease-in",
-)
 
 const foldedCharacter = (character: string) => character.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 
@@ -316,13 +311,13 @@ export function ComboboxContent<Item extends ComboboxOption>({
         align={align}
         sideOffset={sideOffset}
         collisionPadding={8}
-        className="z-50 outline-none"
+        className={cn(morphUnfold, "z-50 outline-none")}
       >
         <BaseCombobox.Popup
           data-slot="combobox-content"
           className={cn(
-            "flex max-h-[min(var(--available-height),15rem)] w-(--anchor-width) max-w-(--available-width) flex-col overflow-hidden rounded-md bg-surface text-ink shadow-float",
-            popupMotion,
+            "flex max-h-[min(var(--available-height),15rem)] w-(--anchor-width) max-w-(--available-width) flex-col overflow-hidden rounded-md text-ink",
+            morphPanel,
             className,
           )}
           {...props}

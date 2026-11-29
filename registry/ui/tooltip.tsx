@@ -31,7 +31,7 @@ export function TooltipContent({ side = "top", align = "center", sideOffset = 8,
           data-slot="tooltip"
           className={cn(
             "max-w-[min(280px,var(--available-width))] rounded-sm bg-ink px-2.5 py-1.5 text-footnote font-medium text-on-ink",
-            "transition-opacity duration-fast ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 data-instant:transition-none",
+            "transition-[opacity,filter,scale] duration-fast ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 motion-safe:data-starting-style:scale-96 motion-safe:data-starting-style:blur-[4px] motion-safe:data-ending-style:blur-[4px] data-instant:transition-none",
             className,
           )}
           {...props}

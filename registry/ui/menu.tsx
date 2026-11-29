@@ -1,6 +1,7 @@
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu"
 import { Menu as BaseMenu } from "@base-ui/react/menu"
 import { cn } from "@plumbago/lib/cn"
+import { morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
 import type { ComponentProps, ReactNode } from "react"
 
 const panelLayout =
@@ -11,26 +12,6 @@ const floatingPanel = cn(
   "bg-surface shadow-float origin-(--transform-origin) transition-[opacity,scale,filter] duration-spring ease-spring [&>*]:animate-content-in",
   "data-starting-style:opacity-0 motion-safe:data-starting-style:scale-90 motion-safe:data-starting-style:blur-[8px]",
   "data-ending-style:opacity-0 motion-safe:data-ending-style:scale-90 motion-safe:data-ending-style:blur-[8px] data-ending-style:duration-base data-ending-style:ease-in",
-)
-
-const morphPositioner = cn(
-  "z-50 outline-none [--morph-radius:40px]",
-  "data-[side=bottom]:[--morph-top:0px] data-[side=bottom]:[--morph-bottom:calc(100%_-_var(--anchor-height))]",
-  "data-[side=top]:[--morph-top:calc(100%_-_var(--anchor-height))] data-[side=top]:[--morph-bottom:0px]",
-  "data-[align=start]:[--morph-left:0px] data-[align=start]:[--morph-right:calc(100%_-_var(--anchor-width))]",
-  "data-[align=center]:[--morph-left:calc((100%_-_var(--anchor-width))/2)] data-[align=center]:[--morph-right:calc((100%_-_var(--anchor-width))/2)]",
-  "data-[align=end]:[--morph-left:calc(100%_-_var(--anchor-width))] data-[align=end]:[--morph-right:0px]",
-  "before:pointer-events-none before:absolute before:inset-0 before:rounded-md before:bg-surface before:shadow-float before:content-['']",
-  "before:transition-[inset,border-radius,opacity] before:duration-spring before:ease-spring",
-  "motion-safe:has-data-starting-style:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] motion-safe:has-data-starting-style:before:rounded-(--morph-radius) motion-reduce:has-data-starting-style:before:opacity-0",
-  "motion-safe:has-data-ending-style:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] motion-safe:has-data-ending-style:before:rounded-(--morph-radius) has-data-ending-style:before:opacity-0 has-data-ending-style:before:duration-base has-data-ending-style:before:ease-in",
-)
-
-const morphPanel = cn(
-  panelLayout,
-  "relative [clip-path:inset(0_round_var(--radius-md))] transition-[clip-path,opacity] duration-spring ease-spring [&>*]:animate-content-in",
-  "motion-safe:data-starting-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-radius))] motion-reduce:data-starting-style:opacity-0",
-  "motion-safe:data-ending-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-radius))] data-ending-style:opacity-0 data-ending-style:duration-base data-ending-style:ease-in",
 )
 
 const item = cn(
@@ -78,9 +59,9 @@ export function MenuContent({ side = "bottom", align = "start", sideOffset = ove
         sideOffset={sideOffset}
         alignOffset={alignOffset}
         collisionPadding={8}
-        className={morphPositioner}
+        className={cn(morphFromTrigger, "z-50 outline-none [--morph-gap:calc(-1_*_var(--anchor-height))]")}
       >
-        <BaseMenu.Popup data-slot="menu-content" className={cn(morphPanel, className)} {...props} />
+        <BaseMenu.Popup data-slot="menu-content" className={cn(panelLayout, morphPanel, className)} {...props} />
       </BaseMenu.Positioner>
     </BaseMenu.Portal>
   )
