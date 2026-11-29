@@ -22,7 +22,7 @@ export type BannerProps = PartProps<"div"> & {
 }
 
 const leavingTransition =
-  "data-leaving:overflow-hidden data-leaving:my-0 data-leaving:py-0 data-leaving:opacity-0 data-leaving:translate-y-2 motion-reduce:data-leaving:translate-y-0 data-leaving:[transition:opacity_var(--pb-dur-base)_var(--pb-ease-in),translate_var(--pb-dur-base)_var(--pb-ease-in),height_var(--pb-dur-spring)_var(--pb-spring),padding_var(--pb-dur-spring)_var(--pb-spring),margin_var(--pb-dur-spring)_var(--pb-spring)]"
+  "data-leaving:overflow-hidden data-leaving:my-0 data-leaving:py-0 data-leaving:opacity-0 data-leaving:blur-[8px] data-leaving:-translate-y-1 data-leaving:scale-98 motion-reduce:data-leaving:translate-y-0 motion-reduce:data-leaving:scale-100 motion-reduce:data-leaving:blur-none data-leaving:[transition:opacity_var(--pb-dur-base)_var(--pb-ease-in),translate_var(--pb-dur-base)_var(--pb-ease-in),scale_var(--pb-dur-base)_var(--pb-ease-in),filter_var(--pb-dur-base)_var(--pb-ease-in),height_var(--pb-dur-spring)_var(--pb-spring),padding_var(--pb-dur-spring)_var(--pb-spring),margin_var(--pb-dur-spring)_var(--pb-spring)]"
 
 export function Banner({ tone = "info", open = true, onExitComplete, role, ref, className, children, ...props }: BannerProps) {
   const [present, setPresent] = useState(open)
@@ -69,8 +69,8 @@ export function Banner({ tone = "info", open = true, onExitComplete, role, ref, 
           else if (ref) ref.current = node
         }}
         className={cn(
-          "@container w-full rounded-lg px-4 py-3 text-body text-ink transition-[opacity,translate] duration-spring ease-spring in-[.on-surface]:rounded-md",
-          "starting:translate-y-2.5 starting:opacity-0 motion-reduce:starting:translate-y-0",
+          "@container w-full rounded-lg px-4 py-3 text-body text-ink transition-[opacity,translate,scale,filter] duration-spring ease-spring in-[.on-surface]:rounded-md",
+          "starting:translate-y-1.5 starting:scale-98 starting:opacity-0 starting:blur-[8px] motion-reduce:starting:translate-y-0 motion-reduce:starting:scale-100 motion-reduce:starting:blur-none",
           leavingTransition,
           tones[tone].fill,
           className,
