@@ -20,6 +20,8 @@ export type MorphButtonProps = Omit<ButtonProps, "variant" | "size" | "loading" 
 
 const ringCircumference = 75.4
 
+const clearDelay = { working: 140, done: 120, idle: 120, error: 120 }
+
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches
 }
@@ -49,6 +51,7 @@ export function MorphButton({
   const buttonRef = useRef<HTMLButtonElement | null>(null)
   const doneContentRef = useRef<HTMLSpanElement | null>(null)
   const widthSpring = useRef<Settle | null>(null)
+  const widthDelay = useRef<number>(undefined)
   const previousStatus = useRef(status)
   const onDoneCompleteRef = useRef(onDoneComplete)
   const errorId = useId()
@@ -63,28 +66,38 @@ export function MorphButton({
     const button = buttonRef.current
     if (!button) return
     widthSpring.current?.stop()
+    window.clearTimeout(widthDelay.current)
     if (prefersReducedMotion()) {
       button.style.width = ""
       return
     }
     const returnsToRest = status === "idle" || status === "error"
-    const target = returnsToRest ? naturalWidth(button) : status === "working" ? button.offsetHeight : (doneContentRef.current?.offsetWidth ?? 0)
     const from = button.offsetWidth
     button.style.width = `${from}px`
-    widthSpring.current = settleSpring(
-      from,
-      target,
-      0,
-      (value) => {
-        button.style.width = `${value}px`
-      },
-      () => {
-        if (returnsToRest) button.style.width = ""
-      },
-    )
+    widthDelay.current = window.setTimeout(() => {
+      const start = button.offsetWidth
+      const target = returnsToRest ? naturalWidth(button) : status === "working" ? button.offsetHeight : (doneContentRef.current?.offsetWidth ?? 0)
+      widthSpring.current = settleSpring(
+        start,
+        target,
+        0,
+        (value) => {
+          button.style.width = `${value}px`
+        },
+        () => {
+          if (returnsToRest) button.style.width = ""
+        },
+      )
+    }, clearDelay[status])
   }, [status])
 
-  useEffect(() => () => widthSpring.current?.stop(), [])
+  useEffect(
+    () => () => {
+      widthSpring.current?.stop()
+      window.clearTimeout(widthDelay.current)
+    },
+    [],
+  )
 
   useEffect(() => {
     if (status !== "done") return
@@ -119,8 +132,8 @@ export function MorphButton({
             data-slot="morph-button-label"
             aria-hidden={showsLabel ? undefined : true}
             className={cn(
-              "col-start-1 row-start-1 inline-flex items-center justify-center px-5 transition-[opacity,filter] duration-[160ms] ease-in",
-              !showsLabel && "opacity-0 blur-[6px]",
+              "col-start-1 row-start-1 inline-flex items-center justify-center px-5 transition-[opacity,filter,scale]",
+              showsLabel ? "delay-[120ms] duration-spring ease-spring" : "scale-98 opacity-0 delay-0 duration-[140ms] ease-in motion-safe:blur-[8px]",
             )}
           >
             {children}
@@ -139,8 +152,10 @@ export function MorphButton({
             data-slot="morph-button-ring"
             aria-hidden="true"
             className={cn(
-              "absolute inset-0 grid place-items-center transition-[scale,opacity] duration-spring ease-spring motion-reduce:hidden",
-              busy ? "scale-100 opacity-100 delay-[160ms]" : "scale-50 opacity-0",
+              "absolute inset-0 grid place-items-center transition-[scale,opacity,filter] motion-reduce:hidden",
+              busy
+                ? "scale-100 opacity-100 delay-[160ms] duration-spring ease-spring"
+                : "scale-50 opacity-0 delay-0 duration-[120ms] ease-in motion-safe:blur-[4px]",
             )}
           >
             <svg aria-hidden="true" viewBox="0 0 32 32" className={cn("size-[30px]! fill-none stroke-on-ink", !known && busy && "animate-spin-turn")}>
@@ -163,8 +178,10 @@ export function MorphButton({
             data-slot="morph-button-done"
             aria-hidden="true"
             className={cn(
-              "absolute inset-0 flex items-center justify-center transition-[scale,opacity] duration-spring ease-spring motion-reduce:static motion-reduce:col-start-1 motion-reduce:row-start-1 motion-reduce:duration-fast motion-reduce:ease-out",
-              status === "done" ? "scale-100 opacity-100" : "scale-50 opacity-0 motion-reduce:scale-100",
+              "absolute inset-0 flex items-center justify-center transition-[scale,opacity,filter] motion-reduce:static motion-reduce:col-start-1 motion-reduce:row-start-1 motion-reduce:duration-fast motion-reduce:ease-out",
+              status === "done"
+                ? "scale-100 opacity-100 delay-[130ms] duration-spring ease-spring"
+                : "scale-50 opacity-0 delay-0 duration-[120ms] ease-in motion-safe:blur-[4px] motion-reduce:scale-100",
             )}
           >
             <span ref={doneContentRef} className="inline-flex items-center gap-2 px-5">
