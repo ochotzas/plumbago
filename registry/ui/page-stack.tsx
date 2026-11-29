@@ -296,8 +296,8 @@ export function PageStack({ path, navigationType, onBack, below, className, chil
       (value) => paintLayers(layers.current, control, value, width),
       () => {
         control.settle = null
+        flushSync(finish)
         resetLayers(layers.current)
-        finish()
       },
       { restSpeed: 0.01, restDistance: 0.001 },
     )
