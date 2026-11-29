@@ -3,7 +3,7 @@ import { Island, ListRow, ListRowChevron, ListRowSubtitle, ListRowText, ListRowT
 import { PageHeader, PageHeaderBar, PageHeaderTitle } from "@plumbago/ui/page-header"
 import { PageStack } from "@plumbago/ui/page-stack"
 import { TabBarItem, TabBarList, TabBarRoot } from "@plumbago/ui/tab-bar"
-import { Receipt, UtensilsCrossed } from "lucide-react"
+import { ReceiptText, UtensilsCrossed } from "lucide-react"
 import { useState } from "react"
 
 const dishes = [
@@ -89,7 +89,7 @@ export default function PageStackTabs() {
         <TabBarItem value="menu" icon={<UtensilsCrossed strokeWidth={1.75} />} activeIcon={<UtensilsCrossed strokeWidth={2.5} />}>
           Menu
         </TabBarItem>
-        <TabBarItem value="orders" icon={<Receipt strokeWidth={1.75} />} activeIcon={<Receipt strokeWidth={2.5} />}>
+        <TabBarItem value="orders" icon={<ReceiptText strokeWidth={1.75} />} activeIcon={<ReceiptText strokeWidth={2.5} />}>
           Orders
         </TabBarItem>
       </TabBarList>
