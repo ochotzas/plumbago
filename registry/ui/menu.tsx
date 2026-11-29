@@ -271,9 +271,9 @@ export function MenuSubContent({ side = "inline-end", align = "start", sideOffse
         sideOffset={sideOffset}
         alignOffset={alignOffset}
         collisionPadding={8}
-        className="z-50 outline-none"
+        className={cn(morphFromTrigger, "z-50 outline-none [--morph-gap:10px] [--morph-shift:6px] [--morph-radius-start:8px]")}
       >
-        <BaseMenu.Popup data-slot="menu-content" className={cn(floatingPanel, className)} {...props} />
+        <BaseMenu.Popup data-slot="menu-content" className={cn(panelLayout, morphPanel, className)} {...props} />
       </BaseMenu.Positioner>
     </BaseMenu.Portal>
   )
