@@ -253,7 +253,7 @@ function CalendarBase({
           data-slot="calendar-grid"
           data-direction={view.direction}
           className={cn(
-            "flex flex-col gap-1 transition-[opacity,translate] duration-spring ease-spring starting:data-direction:opacity-0",
+            "flex flex-col gap-1 transition-[opacity,translate,filter] duration-spring ease-spring starting:data-direction:opacity-0 motion-safe:starting:data-direction:blur-[8px]",
             "starting:data-[direction=next]:translate-x-[18px] starting:data-[direction=prev]:-translate-x-[18px]",
             "motion-reduce:starting:data-[direction=next]:translate-x-0 motion-reduce:starting:data-[direction=prev]:translate-x-0",
           )}
@@ -506,7 +506,7 @@ export function DatePicker(props: DatePickerProps) {
   )
 
   const triggerClassName = cn(
-    "flex h-[52px] w-full cursor-pointer items-center justify-between gap-2 rounded-md bg-fill-field pr-3 pl-4 text-left text-body text-ink select-none [-webkit-tap-highlight-color:transparent]",
+    "flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-md bg-fill-field pr-3 pl-4 text-left text-body text-ink select-none [-webkit-tap-highlight-color:transparent]",
     "transition-shadow duration-fast ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent data-popup-open:ring-2 data-popup-open:ring-accent",
     "data-disabled:cursor-default data-disabled:opacity-40",
     className,
@@ -567,9 +567,9 @@ export function DatePicker(props: DatePickerProps) {
               initialFocus={focusDay}
               className={cn(
                 "on-surface w-[min(344px,var(--available-width))] overflow-y-auto overscroll-contain rounded-lg bg-surface p-4 text-ink shadow-float outline-none",
-                "origin-(--transform-origin) transition-[opacity,scale,translate] duration-spring ease-spring",
-                "data-starting-style:opacity-0 motion-safe:data-starting-style:scale-96 motion-safe:data-[side=bottom]:data-starting-style:-translate-y-1.5 motion-safe:data-[side=top]:data-starting-style:translate-y-1.5",
-                "data-ending-style:opacity-0 data-ending-style:duration-fast data-ending-style:ease-in",
+                "origin-(--transform-origin) transition-[opacity,scale,translate,filter] duration-spring ease-spring",
+                "data-starting-style:opacity-0 motion-safe:data-starting-style:blur-[8px] motion-safe:data-starting-style:scale-96 motion-safe:data-[side=bottom]:data-starting-style:-translate-y-1.5 motion-safe:data-[side=top]:data-starting-style:translate-y-1.5",
+                "data-ending-style:opacity-0 motion-safe:data-ending-style:blur-[8px] data-ending-style:duration-fast data-ending-style:ease-in",
               )}
             >
               {panel}

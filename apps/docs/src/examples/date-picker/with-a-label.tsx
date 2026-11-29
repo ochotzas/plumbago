@@ -3,7 +3,7 @@ import { FieldDescription, FieldLabel, FieldRoot } from "@plumbago/ui/field"
 
 export default function DatePickerWithALabel() {
   return (
-    <FieldRoot className="max-w-sm">
+    <FieldRoot className="max-w-80">
       <FieldLabel id="tasting-date-label" nativeLabel={false} render={<div />}>
         Tasting menu date
       </FieldLabel>
