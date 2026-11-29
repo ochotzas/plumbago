@@ -37,7 +37,7 @@ export function ListRow({ render, done, className, ...props }: ListRowProps) {
           "focus-visible:-outline-offset-2 focus-visible:rounded-md first:focus-visible:rounded-t-lg last:focus-visible:rounded-b-lg",
           "[:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:absolute [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:inset-x-0 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:top-0 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:ml-4 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:h-px",
           "[:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:bg-line [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:transition-opacity [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:duration-fast",
-          "hover:before:opacity-0 [&:hover+:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])]:before:opacity-0",
+          "[:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:hover:before:opacity-0 [&:hover+:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])]:before:opacity-0",
           className,
         ),
       },
