@@ -3,11 +3,34 @@ import { Menu as BaseMenu } from "@base-ui/react/menu"
 import { cn } from "@plumbago/lib/cn"
 import type { ComponentProps, ReactNode } from "react"
 
-const panel = cn(
-  "flex max-h-(--available-height) w-max max-w-[min(280px,var(--available-width))] min-w-[200px] flex-col overflow-y-auto overscroll-contain rounded-md bg-surface p-1.5 text-ink shadow-float outline-none",
-  "origin-(--transform-origin) transition-[opacity,scale,translate,filter] duration-spring ease-spring [&>*]:animate-content-in",
-  "data-starting-style:opacity-0 motion-safe:data-starting-style:scale-[0.2] motion-safe:data-starting-style:blur-[12px] motion-safe:data-[side=bottom]:data-starting-style:-translate-y-[calc(var(--anchor-height)/2+6px)] motion-safe:data-[side=top]:data-starting-style:translate-y-[calc(var(--anchor-height)/2+6px)] motion-safe:data-[side=inline-end]:data-starting-style:-translate-x-[calc(var(--anchor-width)/2+10px)] motion-safe:data-[side=inline-start]:data-starting-style:translate-x-[calc(var(--anchor-width)/2+10px)]",
-  "data-ending-style:opacity-0 motion-safe:data-ending-style:scale-[0.2] motion-safe:data-ending-style:blur-[12px] motion-safe:data-[side=bottom]:data-ending-style:-translate-y-[calc(var(--anchor-height)/2+6px)] motion-safe:data-[side=top]:data-ending-style:translate-y-[calc(var(--anchor-height)/2+6px)] motion-safe:data-[side=inline-end]:data-ending-style:-translate-x-[calc(var(--anchor-width)/2+10px)] motion-safe:data-[side=inline-start]:data-ending-style:translate-x-[calc(var(--anchor-width)/2+10px)] data-ending-style:duration-base data-ending-style:ease-in",
+const panelLayout =
+  "flex max-h-(--available-height) w-max max-w-[min(280px,var(--available-width))] min-w-[200px] flex-col overflow-y-auto overscroll-contain rounded-md p-1.5 text-ink outline-none"
+
+const floatingPanel = cn(
+  panelLayout,
+  "bg-surface shadow-float origin-(--transform-origin) transition-[opacity,scale,filter] duration-spring ease-spring [&>*]:animate-content-in",
+  "data-starting-style:opacity-0 motion-safe:data-starting-style:scale-90 motion-safe:data-starting-style:blur-[8px]",
+  "data-ending-style:opacity-0 motion-safe:data-ending-style:scale-90 motion-safe:data-ending-style:blur-[8px] data-ending-style:duration-base data-ending-style:ease-in",
+)
+
+const morphPositioner = cn(
+  "z-50 outline-none [--morph-radius:calc(var(--anchor-height)/2)]",
+  "data-[side=bottom]:[--morph-top:0px] data-[side=bottom]:[--morph-bottom:calc(100%_-_var(--anchor-height))]",
+  "data-[side=top]:[--morph-top:calc(100%_-_var(--anchor-height))] data-[side=top]:[--morph-bottom:0px]",
+  "data-[align=start]:[--morph-left:0px] data-[align=start]:[--morph-right:calc(100%_-_var(--anchor-width))]",
+  "data-[align=center]:[--morph-left:calc((100%_-_var(--anchor-width))/2)] data-[align=center]:[--morph-right:calc((100%_-_var(--anchor-width))/2)]",
+  "data-[align=end]:[--morph-left:calc(100%_-_var(--anchor-width))] data-[align=end]:[--morph-right:0px]",
+  "before:pointer-events-none before:absolute before:inset-0 before:rounded-md before:bg-surface before:shadow-float before:content-['']",
+  "before:transition-[inset,border-radius,opacity] before:duration-spring before:ease-spring",
+  "motion-safe:has-data-starting-style:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] motion-safe:has-data-starting-style:before:rounded-(--morph-radius) motion-reduce:has-data-starting-style:before:opacity-0",
+  "motion-safe:has-data-ending-style:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] motion-safe:has-data-ending-style:before:rounded-(--morph-radius) has-data-ending-style:before:opacity-0 has-data-ending-style:before:duration-base has-data-ending-style:before:ease-in",
+)
+
+const morphPanel = cn(
+  panelLayout,
+  "relative [clip-path:inset(0_round_var(--radius-md))] transition-[clip-path,opacity] duration-spring ease-spring [&>*]:animate-content-in",
+  "motion-safe:data-starting-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-radius))] motion-reduce:data-starting-style:opacity-0",
+  "motion-safe:data-ending-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-radius))] data-ending-style:opacity-0 data-ending-style:duration-base data-ending-style:ease-in",
 )
 
 const item = cn(
@@ -24,10 +47,17 @@ export function MenuTrigger(props: MenuTriggerProps) {
   return <BaseMenu.Trigger data-slot="menu-trigger" {...props} />
 }
 
+type OffsetData = {
+  side: string
+  align: string
+  anchor: { width: number; height: number }
+  positioner: { width: number; height: number }
+}
+
 type Placement = {
   side?: BaseMenu.Positioner.Props["side"]
   align?: BaseMenu.Positioner.Props["align"]
-  sideOffset?: number
+  sideOffset?: number | ((data: OffsetData) => number)
   alignOffset?: number
 }
 
@@ -36,7 +66,9 @@ export type MenuContentProps = Omit<ComponentProps<typeof BaseMenu.Popup>, "clas
     className?: string
   }
 
-export function MenuContent({ side = "bottom", align = "start", sideOffset = 6, alignOffset = 0, className, ...props }: MenuContentProps) {
+const overTrigger = (data: OffsetData) => (data.side === "top" || data.side === "bottom" ? -data.anchor.height : 6)
+
+export function MenuContent({ side = "bottom", align = "start", sideOffset = overTrigger, alignOffset = 0, className, ...props }: MenuContentProps) {
   return (
     <BaseMenu.Portal>
       <BaseMenu.Positioner
@@ -46,9 +78,9 @@ export function MenuContent({ side = "bottom", align = "start", sideOffset = 6, 
         sideOffset={sideOffset}
         alignOffset={alignOffset}
         collisionPadding={8}
-        className="z-50 outline-none"
+        className={morphPositioner}
       >
-        <BaseMenu.Popup data-slot="menu-content" className={cn(panel, className)} {...props} />
+        <BaseMenu.Popup data-slot="menu-content" className={cn(morphPanel, className)} {...props} />
       </BaseMenu.Positioner>
     </BaseMenu.Portal>
   )
@@ -248,8 +280,22 @@ export function MenuSubTrigger({ icon, value, className, children, ...props }: M
 
 export type MenuSubContentProps = MenuContentProps
 
-export function MenuSubContent({ side = "inline-end", align = "start", sideOffset = 10, alignOffset = -6, ...props }: MenuSubContentProps) {
-  return <MenuContent side={side} align={align} sideOffset={sideOffset} alignOffset={alignOffset} {...props} />
+export function MenuSubContent({ side = "inline-end", align = "start", sideOffset = 10, alignOffset = -6, className, ...props }: MenuSubContentProps) {
+  return (
+    <BaseMenu.Portal>
+      <BaseMenu.Positioner
+        data-slot="menu-positioner"
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+        alignOffset={alignOffset}
+        collisionPadding={8}
+        className="z-50 outline-none"
+      >
+        <BaseMenu.Popup data-slot="menu-content" className={cn(floatingPanel, className)} {...props} />
+      </BaseMenu.Positioner>
+    </BaseMenu.Portal>
+  )
 }
 
 export const ContextMenu = BaseContextMenu.Root
@@ -270,7 +316,7 @@ export function ContextMenuContent({ className, ...props }: ContextMenuContentPr
   return (
     <BaseContextMenu.Portal>
       <BaseContextMenu.Positioner data-slot="context-menu-positioner" collisionPadding={8} className="z-50 outline-none">
-        <BaseContextMenu.Popup data-slot="context-menu-content" className={cn(panel, className)} {...props} />
+        <BaseContextMenu.Popup data-slot="context-menu-content" className={cn(floatingPanel, className)} {...props} />
       </BaseContextMenu.Positioner>
     </BaseContextMenu.Portal>
   )
