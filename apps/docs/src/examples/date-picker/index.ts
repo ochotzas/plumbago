@@ -8,4 +8,4 @@ export const usage = `import { DatePicker } from "@plumbago/ui/date-picker"
 
 <DatePicker placeholder="Pick a date" onValueChange={(date) => console.log(date)} />`
 
-export const examples = ["demo", "calendar", "range", "unavailable-days", "with-a-label"]
+export const examples = ["demo", "calendar", "range", "presets", "unavailable-days", "date-and-time", "with-a-label"]

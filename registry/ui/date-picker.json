@@ -1,4 +1,4 @@
 {
   "title": "Date picker",
-  "description": "A field that opens a month calendar to pick one date or a range, in a popover on wide screens and a sheet on phones."
+  "description": "A field that opens a month calendar to pick one date or a range, with presets, a month and year jump and a footer, in a popover on wide screens and a sheet on phones."
 }
