@@ -1,6 +1,6 @@
 import { Avatar } from "@plumbago/ui/avatar"
 
-const staff = ["Ana Lima", "Jonas Weber", "Priya Nair", "Tom Okafor", "Lea Martin", "Sam Cohen"]
+const staff = ["Ana Lima", "Jonas Weber", "Priya Nair", "Tom Okafor", "Lea Martin"]
 
 export default function AvatarCategoryColors() {
   return (

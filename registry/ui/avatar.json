@@ -1,4 +1,4 @@
 {
   "title": "Avatar",
-  "description": "Round photo with an initials fallback in ink, or in a category tint picked from the name so each person keeps their color."
+  "description": "Round photo that falls back to initials in ink or in a category tint picked from the name, with an optional status dot and a group that overlaps and counts the rest."
 }
