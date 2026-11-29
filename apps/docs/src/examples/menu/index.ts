@@ -10,7 +10,7 @@ export const usage = `import { Menu, MenuContent, MenuItem, MenuTrigger } from "
   <MenuTrigger render={<Button variant="secondary" />}>Actions</MenuTrigger>
   <MenuContent>
     <MenuItem>Edit</MenuItem>
-    <MenuItem destructive>Delete</MenuItem>
+    <MenuItem destructive>Delete dish</MenuItem>
   </MenuContent>
 </Menu>`
 

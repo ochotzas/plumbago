@@ -5,9 +5,9 @@ import type { ComponentProps, ReactNode } from "react"
 
 const panel = cn(
   "flex max-h-(--available-height) w-max max-w-[min(280px,var(--available-width))] min-w-[200px] flex-col overflow-y-auto overscroll-contain rounded-md bg-surface p-1.5 text-ink shadow-float outline-none",
-  "origin-(--transform-origin) transition-[opacity,scale,translate] duration-spring ease-spring",
-  "data-starting-style:opacity-0 motion-safe:data-starting-style:scale-96 motion-safe:data-[side=bottom]:data-starting-style:-translate-y-1.5 motion-safe:data-[side=top]:data-starting-style:translate-y-1.5",
-  "data-ending-style:opacity-0 data-ending-style:duration-fast data-ending-style:ease-in",
+  "origin-(--transform-origin) transition-[opacity,scale,translate,filter] duration-spring ease-spring",
+  "data-starting-style:opacity-0 motion-safe:data-starting-style:blur-[8px] motion-safe:data-starting-style:scale-96 motion-safe:data-[side=bottom]:data-starting-style:-translate-y-1.5 motion-safe:data-[side=top]:data-starting-style:translate-y-1.5",
+  "data-ending-style:opacity-0 motion-safe:data-ending-style:blur-[8px] data-ending-style:duration-fast data-ending-style:ease-in",
 )
 
 const item = cn(
@@ -70,11 +70,20 @@ function ItemContent({ icon, subtitle, trailing, children }: ItemContentProps) {
         </span>
       )}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate">{children}</span>
-        {subtitle && <span className="truncate text-footnote font-medium text-ink-2">{subtitle}</span>}
+        <span className={cn("truncate", subtitle && "text-body/5")}>{children}</span>
+        {subtitle && <span className="truncate text-footnote/4 font-medium text-ink-2">{subtitle}</span>}
       </span>
       {trailing}
     </>
+  )
+}
+
+function Shortcut({ children }: { children?: string }) {
+  if (!children) return null
+  return (
+    <kbd data-slot="menu-item-shortcut" className="ml-3 shrink-0 font-sans text-footnote tracking-[0.08em] text-ink-3 tabular-nums">
+      {children}
+    </kbd>
   )
 }
 
@@ -91,19 +100,29 @@ export type MenuItemProps = Omit<ComponentProps<typeof BaseMenu.Item>, "classNam
   icon?: ReactNode
   subtitle?: ReactNode
   value?: ReactNode
+  shortcut?: string
   destructive?: boolean
   children?: ReactNode
   className?: string
 }
 
-export function MenuItem({ icon, subtitle, value, destructive = false, className, children, ...props }: MenuItemProps) {
+export function MenuItem({ icon, subtitle, value, shortcut, destructive = false, className, children, ...props }: MenuItemProps) {
   return (
     <BaseMenu.Item
       data-slot="menu-item"
-      className={cn(item, subtitle && "min-h-[52px] py-[5px]", destructive && "text-danger [&_[data-slot=menu-item-icon]]:text-danger", className)}
+      className={cn(item, subtitle && "min-h-11 py-1", destructive && "text-danger [&_[data-slot=menu-item-icon]]:text-danger", className)}
       {...props}
     >
-      <ItemContent icon={icon} subtitle={subtitle} trailing={<TrailingValue>{value}</TrailingValue>}>
+      <ItemContent
+        icon={icon}
+        subtitle={subtitle}
+        trailing={
+          <>
+            <TrailingValue>{value}</TrailingValue>
+            <Shortcut>{shortcut}</Shortcut>
+          </>
+        }
+      >
         {children}
       </ItemContent>
     </BaseMenu.Item>
@@ -119,7 +138,7 @@ export type MenuCheckboxItemProps = Omit<ComponentProps<typeof BaseMenu.Checkbox
 
 export function MenuCheckboxItem({ icon, subtitle, className, children, ...props }: MenuCheckboxItemProps) {
   return (
-    <BaseMenu.CheckboxItem data-slot="menu-checkbox-item" className={cn(item, subtitle && "min-h-[52px] py-[5px]", className)} {...props}>
+    <BaseMenu.CheckboxItem data-slot="menu-checkbox-item" className={cn(item, subtitle && "min-h-11 py-1", className)} {...props}>
       <ItemContent
         icon={icon}
         subtitle={subtitle}
@@ -152,7 +171,7 @@ export type MenuRadioItemProps = Omit<ComponentProps<typeof BaseMenu.RadioItem>,
 
 export function MenuRadioItem({ icon, subtitle, className, children, ...props }: MenuRadioItemProps) {
   return (
-    <BaseMenu.RadioItem data-slot="menu-radio-item" className={cn(item, subtitle && "min-h-[52px] py-[5px]", className)} {...props}>
+    <BaseMenu.RadioItem data-slot="menu-radio-item" className={cn(item, subtitle && "min-h-11 py-1", className)} {...props}>
       <ItemContent
         icon={icon}
         subtitle={subtitle}

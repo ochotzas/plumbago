@@ -5,17 +5,17 @@ export default function MenuContextMenu() {
   const [pinned, setPinned] = useState(false)
   return (
     <ContextMenu>
-      <ContextMenuTrigger className="flex w-full max-w-sm flex-col gap-0.5 rounded-md bg-surface px-4 py-3">
-        <span className="font-medium">Restock olive oil</span>
-        <span className="text-footnote text-ink-2">{pinned ? "Pinned · " : ""}Right-click or long-press this task</span>
+      <ContextMenuTrigger className="flex w-full max-w-80 flex-col gap-0.5 rounded-md bg-surface px-4 py-3">
+        <span className="font-medium">Fig tart</span>
+        <span className="text-footnote text-ink-2">{pinned ? "Featured · " : ""}Right-click or long-press this dish</span>
       </ContextMenuTrigger>
       <ContextMenuContent>
         <MenuCheckboxItem checked={pinned} onCheckedChange={setPinned}>
-          Pin to top
+          Feature on menu
         </MenuCheckboxItem>
         <MenuItem>Duplicate</MenuItem>
         <MenuSeparator />
-        <MenuItem destructive>Delete task</MenuItem>
+        <MenuItem destructive>Delete dish</MenuItem>
       </ContextMenuContent>
     </ContextMenu>
   )
