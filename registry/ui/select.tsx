@@ -40,7 +40,7 @@ export type SelectTriggerProps = Omit<ComponentProps<typeof BaseSelect.Trigger>,
 
 const triggerStyles: Record<SelectVariant, string> = {
   field: cn(
-    "flex h-[52px] w-full items-center justify-between gap-2 rounded-md bg-fill-field pr-3 pl-4 text-left text-body text-ink",
+    "flex h-11 w-full items-center justify-between gap-2 rounded-md bg-fill-field pr-3 pl-4 text-left text-body text-ink",
     "transition-shadow duration-fast ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent data-popup-open:ring-2 data-popup-open:ring-accent",
     "data-disabled:cursor-default data-disabled:opacity-40",
   ),

@@ -126,7 +126,7 @@ export function TimePicker({
         data-slot="time-picker"
         disabled={disabled}
         className={cn(
-          "flex h-[52px] w-full cursor-pointer items-center justify-between gap-2 rounded-md bg-fill-field pr-3 pl-4 text-left text-body text-ink tabular-nums select-none [-webkit-tap-highlight-color:transparent]",
+          "flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-md bg-fill-field pr-3 pl-4 text-left text-body text-ink tabular-nums select-none [-webkit-tap-highlight-color:transparent]",
           "transition-shadow duration-fast ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent data-popup-open:ring-2 data-popup-open:ring-accent",
           "data-disabled:cursor-default data-disabled:opacity-40",
           className,

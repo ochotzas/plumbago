@@ -13,4 +13,4 @@ import { Input } from "@plumbago/ui/input"
   <FieldDescription>Guests see this when they scan the QR code.</FieldDescription>
 </FieldRoot>`
 
-export const examples = ["demo", "validation", "with-a-textarea"]
+export const examples = ["demo", "validation", "form", "with-a-textarea"]

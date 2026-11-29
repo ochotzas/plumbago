@@ -3,7 +3,7 @@ import { Input } from "@plumbago/ui/input"
 
 export default function FieldDemo() {
   return (
-    <FieldRoot className="max-w-sm">
+    <FieldRoot className="max-w-80">
       <FieldLabel>Table name</FieldLabel>
       <Input placeholder="Window 4" />
       <FieldDescription>Guests see this when they scan the QR code.</FieldDescription>

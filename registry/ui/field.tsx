@@ -34,7 +34,7 @@ export function FieldRoot({ className, shakeKey, ref, ...props }: FieldRootProps
         if (typeof ref === "function") ref(node)
         else if (ref) ref.current = node
       }}
-      className={cn("flex w-full flex-col items-stretch gap-2", className)}
+      className={cn("group/field flex w-full flex-col items-stretch gap-2", className)}
       {...props}
     />
   )
@@ -49,13 +49,24 @@ export function FieldLabel({ className, ...props }: FieldLabelProps) {
 export type FieldDescriptionProps = WithClassName<ComponentProps<typeof Field.Description>>
 
 export function FieldDescription({ className, ...props }: FieldDescriptionProps) {
-  return <Field.Description data-slot="field-description" className={cn("ml-1 text-footnote text-ink-2", className)} {...props} />
+  return (
+    <Field.Description data-slot="field-description" className={cn("ml-1 text-footnote text-ink-2 group-data-invalid/field:hidden", className)} {...props} />
+  )
 }
 
 export type FieldErrorProps = WithClassName<ComponentProps<typeof Field.Error>>
 
 export function FieldError({ className, ...props }: FieldErrorProps) {
-  return <Field.Error data-slot="field-error" className={cn("ml-1 text-footnote text-danger", className)} {...props} />
+  return (
+    <Field.Error
+      data-slot="field-error"
+      className={cn(
+        "ml-1 text-footnote text-danger transition-[opacity,translate,filter] duration-spring ease-spring starting:-translate-y-1 starting:opacity-0 motion-safe:starting:blur-[4px] motion-reduce:starting:translate-y-0",
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 
 export const fieldControlStyle = [

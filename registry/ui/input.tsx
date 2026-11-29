@@ -8,7 +8,7 @@ export { FieldDescription, FieldError, FieldLabel, FieldRoot }
 type WithClassName<T> = Omit<T, "className"> & { className?: string }
 
 export function Input({ className, ...props }: WithClassName<ComponentProps<typeof BaseInput>>) {
-  return <BaseInput data-slot="input" className={cn(fieldControlStyle, "h-[52px] px-4", className)} {...props} />
+  return <BaseInput data-slot="input" className={cn(fieldControlStyle, "h-11 px-4", className)} {...props} />
 }
 
 export type TextFieldProps = WithClassName<ComponentProps<typeof BaseInput>> & {
