@@ -12,7 +12,7 @@ export const morphFromTrigger = [
   "before:pointer-events-none before:absolute before:inset-0 before:rounded-(--morph-radius-end) before:bg-surface before:shadow-float before:content-['']",
   "before:transition-[inset,border-radius,opacity] before:duration-spring before:ease-spring",
   "motion-safe:has-data-starting-style:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] motion-safe:has-data-starting-style:before:rounded-(--morph-radius-start) motion-reduce:has-data-starting-style:before:opacity-0",
-  "motion-safe:has-data-ending-style:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] motion-safe:has-data-ending-style:before:rounded-(--morph-radius-start) has-data-ending-style:before:opacity-0 has-data-ending-style:before:[transition:inset_var(--pb-dur-spring)_var(--pb-ease-in),border-radius_var(--pb-dur-spring)_var(--pb-ease-in),opacity_80ms_linear_calc(var(--pb-dur-spring)_-_80ms)]",
+  "motion-safe:has-data-ending-style:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] motion-safe:has-data-ending-style:before:rounded-(--morph-radius-start) has-data-ending-style:before:opacity-0 has-data-ending-style:before:[transition:inset_220ms_var(--pb-ease-out),border-radius_220ms_var(--pb-ease-out),opacity_70ms_linear_150ms] has-data-starting-style:before:transition-none",
 ].join(" ")
 
 export const morphUnfold = [
@@ -21,11 +21,11 @@ export const morphUnfold = [
   "before:pointer-events-none before:absolute before:inset-0 before:rounded-(--morph-radius-end) before:bg-surface before:shadow-float before:content-['']",
   "before:transition-[inset,border-radius,opacity] before:duration-spring before:ease-spring",
   "motion-safe:has-data-starting-style:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] motion-reduce:has-data-starting-style:before:opacity-0",
-  "motion-safe:has-data-ending-style:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] has-data-ending-style:before:opacity-0 has-data-ending-style:before:[transition:inset_var(--pb-dur-spring)_var(--pb-ease-in),border-radius_var(--pb-dur-spring)_var(--pb-ease-in),opacity_80ms_linear_calc(var(--pb-dur-spring)_-_80ms)]",
+  "motion-safe:has-data-ending-style:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] has-data-ending-style:before:opacity-0 has-data-ending-style:before:[transition:inset_220ms_var(--pb-ease-out),border-radius_220ms_var(--pb-ease-out),opacity_70ms_linear_150ms] has-data-starting-style:before:transition-none",
 ].join(" ")
 
 export const morphPanel = [
   "relative [clip-path:inset(0_round_var(--morph-radius-end))] transition-[clip-path,opacity,filter] duration-spring ease-spring [&>*]:animate-content-in",
   "motion-safe:data-starting-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-radius-start))] motion-reduce:data-starting-style:opacity-0",
-  "motion-safe:data-ending-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-radius-start))] data-ending-style:opacity-0 motion-safe:data-ending-style:blur-[4px] data-ending-style:[transition:clip-path_var(--pb-dur-spring)_var(--pb-ease-in),opacity_var(--pb-dur-base)_var(--pb-ease-out),filter_var(--pb-dur-base)_var(--pb-ease-out)]",
+  "motion-safe:data-ending-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-radius-start))] data-ending-style:opacity-0 motion-safe:data-ending-style:blur-[4px] data-ending-style:[transition:clip-path_220ms_var(--pb-ease-out),opacity_220ms_var(--pb-ease-in),filter_220ms_var(--pb-ease-out)] data-starting-style:transition-none",
 ].join(" ")
