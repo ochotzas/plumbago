@@ -245,7 +245,7 @@ export function ConfirmDialog({ trigger, title, description, confirmLabel, cance
             </AlertDialog.Description>
           )}
           <div className="mt-4 flex flex-col gap-2">
-            <AlertDialog.Close render={<Button className="w-full bg-danger text-on-ink" />} onClick={onConfirm}>
+            <AlertDialog.Close render={<Button variant="destructive-solid" className="w-full" />} onClick={onConfirm}>
               {confirmLabel}
             </AlertDialog.Close>
             <AlertDialog.Close ref={cancelRef} render={<Button variant="plain" className="w-full" />}>

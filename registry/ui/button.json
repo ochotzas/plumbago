@@ -1,1 +1,4 @@
-{ "title": "Button", "description": "Capsule button in primary, secondary, plain and destructive, with press spring and loading state." }
+{
+  "title": "Button",
+  "description": "Capsule button in primary, secondary and plain, with destructive styles for delete and a solid one for confirm dialogs, a press spring and a loading state."
+}

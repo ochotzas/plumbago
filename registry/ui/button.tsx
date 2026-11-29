@@ -7,6 +7,8 @@ const variants = {
   secondary: "bg-fill-secondary text-ink",
   plain: "bg-transparent text-ink",
   destructive: "bg-fill-secondary text-danger",
+  "destructive-plain": "bg-transparent text-danger",
+  "destructive-solid": "bg-danger text-on-ink",
 }
 
 const sizes = {
