@@ -52,7 +52,9 @@ export function PageHeader({ scrollRef, className, children, ...props }: PageHea
       const offset = scroller ? scroller.scrollTop : window.scrollY
       const title = titleRef.current
       if (title) {
-        title.style.opacity = String(Math.max(0, 1 - offset / collapseDistance))
+        const collapsed = Math.min(1, Math.max(0, offset / collapseDistance))
+        title.style.opacity = String(1 - collapsed)
+        title.style.filter = collapsed > 0 && !reducedMotion.matches ? `blur(${collapsed * 6}px)` : ""
         const stretch = offset < 0 && !reducedMotion.matches ? 1 + Math.min(-offset, overscrollRange) / overscrollDivisor : 1
         title.style.transform = stretch === 1 ? "" : `scale(${stretch})`
       }
@@ -113,8 +115,8 @@ export function PageHeaderBar({ leading, trailing, className, ...props }: PageHe
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute inset-x-0 mx-auto w-1/2 translate-y-1.5 truncate text-center text-[17px] font-semibold text-ink opacity-0",
-            "transition-[opacity,translate] duration-spring ease-spring",
-            "group-data-scrolled/bar:translate-y-0 group-data-scrolled/bar:opacity-100 motion-reduce:translate-y-0",
+            "transition-[opacity,translate,filter] duration-spring ease-spring motion-safe:blur-[4px]",
+            "group-data-scrolled/bar:translate-y-0 group-data-scrolled/bar:opacity-100 group-data-scrolled/bar:blur-none motion-reduce:translate-y-0",
           )}
         >
           {label}

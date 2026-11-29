@@ -19,7 +19,7 @@ export default function PageHeaderWide() {
   return (
     <div className="h-[480px] w-full overflow-y-auto overscroll-contain rounded-xl border border-line bg-bg">
       <PageHeader>
-        <PageHeaderBar trailing={<Avatar name="Olger C" />} />
+        <PageHeaderBar trailing={<Avatar name="Marta Rossi" src="/people/marta-rossi.webp" />} />
         <PageHeaderContext>Friday 28 November</PageHeaderContext>
         <PageHeaderTitle>Bookings</PageHeaderTitle>
         <div className="mx-auto max-w-app px-gutter pb-6">
