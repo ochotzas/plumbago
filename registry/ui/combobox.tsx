@@ -17,9 +17,9 @@ type ComboboxContextValue = {
 const ComboboxContext = createContext<ComboboxContextValue>({ multiple: false, query: "" })
 
 const popupMotion = cn(
-  "origin-(--transform-origin) outline-none transition-[opacity,scale,translate] duration-spring ease-spring",
-  "data-starting-style:opacity-0 motion-safe:data-starting-style:scale-96 motion-safe:data-[side=bottom]:data-starting-style:-translate-y-1.5 motion-safe:data-[side=top]:data-starting-style:translate-y-1.5",
-  "data-ending-style:opacity-0 data-ending-style:duration-fast data-ending-style:ease-in",
+  "origin-(--transform-origin) outline-none transition-[opacity,scale,translate,filter] duration-spring ease-spring",
+  "data-starting-style:opacity-0 motion-safe:data-starting-style:scale-96 motion-safe:data-starting-style:blur-[8px] motion-safe:data-[side=bottom]:data-starting-style:-translate-y-1.5 motion-safe:data-[side=top]:data-starting-style:translate-y-1.5",
+  "data-ending-style:opacity-0 motion-safe:data-ending-style:blur-[8px] data-ending-style:duration-fast data-ending-style:ease-in",
 )
 
 const foldedCharacter = (character: string) => character.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
@@ -208,7 +208,7 @@ function ComboboxChip({ label }: { label: string }) {
       data-slot="combobox-chip"
       aria-label={label}
       aria-description="Press Backspace or Delete to remove"
-      className="inline-flex h-7 max-w-full cursor-default items-center gap-1 rounded-full bg-bg in-[.on-surface]:bg-surface pr-1 pl-2.5 text-[13px] leading-none font-semibold tracking-[0.01em] whitespace-nowrap text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent data-highlighted:ring-2 data-highlighted:ring-accent"
+      className="inline-flex h-7 max-w-full cursor-default items-center transition-[opacity,scale,filter] duration-spring ease-spring starting:scale-90 starting:opacity-0 motion-safe:starting:blur-[4px] gap-1 rounded-full bg-bg in-[.on-surface]:bg-surface pr-1 pl-2.5 text-[13px] leading-none font-semibold tracking-[0.01em] whitespace-nowrap text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent data-highlighted:ring-2 data-highlighted:ring-accent"
     >
       <span className="truncate">{label}</span>
       <BaseCombobox.ChipRemove

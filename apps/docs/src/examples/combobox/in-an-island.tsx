@@ -14,9 +14,9 @@ export default function ComboboxInAnIsland() {
     <Island className="w-full max-w-sm">
       <IslandLabel>Table 12</IslandLabel>
       <Combobox items={servers}>
-        <ComboboxField placeholder="Assign a server" aria-label="Server" leading={(server) => <Avatar name={server.label} size="sm" />} />
+        <ComboboxField placeholder="Assign a server" aria-label="Server" leading={(server) => <Avatar name={server.label} tone="category" size="sm" />} />
         <ComboboxContent empty={(query) => `No one called “${query}”.`}>
-          {(server) => <ComboboxItem value={server} avatar={<Avatar name={server.label} size="sm" />} />}
+          {(server) => <ComboboxItem value={server} avatar={<Avatar name={server.label} tone="category" size="sm" />} />}
         </ComboboxContent>
       </Combobox>
     </Island>
