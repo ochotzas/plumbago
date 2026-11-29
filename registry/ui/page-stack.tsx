@@ -11,7 +11,6 @@ const underFade = 0.3
 const lockDistance = 8
 const lockRatio = 1.2
 const velocityWindowMs = 90
-const riseDistance = 8
 const leaveMs = 160
 const backWaitMs = 150
 const titleSelector = "[data-page-title], h1"
@@ -156,19 +155,6 @@ function focusTitle(layer: HTMLElement, leavingLayer: HTMLElement | undefined) {
   target.focus({ preventScroll: true })
 }
 
-function rise(element: HTMLElement) {
-  const reduced = prefersReducedMotion()
-  return element.animate(
-    [
-      { opacity: 0, transform: reduced ? "none" : `translateY(${riseDistance}px)` },
-      { opacity: 1, transform: "none" },
-    ],
-    reduced
-      ? { duration: duration(element, "--pb-dur-base", 220), easing: token(element, "--pb-ease-out", "ease-out") }
-      : { duration: duration(element, "--pb-dur-spring", 350), easing: springEasing(element) },
-  )
-}
-
 export type PageStackProps = Omit<ComponentProps<"div">, "className" | "ref"> & {
   path: string
   navigationType?: NavigationType
@@ -272,7 +258,7 @@ export function PageStack({ path, navigationType, onBack, below, className, chil
       return
     }
 
-    if (kind === "tab") {
+    if (kind === "tab" || kind === "swap") {
       play(
         control,
         enter,
@@ -293,12 +279,6 @@ export function PageStack({ path, navigationType, onBack, below, className, chil
           { duration: leaveMs, easing: token(leave, "--pb-ease-in", "ease-in"), fill: "forwards" },
         ).onfinish = finish
       } else finish()
-      return
-    }
-
-    if (kind === "swap") {
-      control.animations.push(rise(enter))
-      finish()
       return
     }
 
@@ -471,17 +451,54 @@ export type PageSwapProps = Omit<ComponentProps<"div">, "className"> & {
   className?: string
 }
 
+type SwapPane = { key: string | number; node: ReactNode }
+
+const swapLeaveMs = 140
+
 export function PageSwap({ pageKey, className, children, ...props }: PageSwapProps) {
-  const ref = useRef<HTMLDivElement>(null)
-  const previous = useRef(pageKey)
+  const [current, setCurrent] = useState<string | number>(pageKey)
+  const [leaving, setLeaving] = useState<SwapPane[]>([])
+  const lastNode = useRef<ReactNode>(children)
+
+  if (current !== pageKey) {
+    setLeaving((panes) => [...panes.filter((pane) => pane.key !== pageKey), { key: current, node: lastNode.current }])
+    setCurrent(pageKey)
+  }
+
   useLayoutEffect(() => {
-    if (previous.current === pageKey) return
-    previous.current = pageKey
-    if (ref.current) rise(ref.current)
-  }, [pageKey])
+    lastNode.current = children
+  })
+
+  useEffect(() => {
+    if (leaving.length === 0) return
+    const timer = window.setTimeout(() => setLeaving([]), swapLeaveMs)
+    return () => window.clearTimeout(timer)
+  }, [leaving])
+
   return (
-    <div key={pageKey} ref={ref} data-slot="page-swap" className={cn(className)} {...props}>
-      {children}
+    <div data-slot="page-swap" className="grid" {...props}>
+      {leaving.map((pane) => (
+        <div
+          key={`leaving-${pane.key}`}
+          inert
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none col-start-1 row-start-1 -translate-y-1 scale-98 opacity-0 transition-[opacity,translate,scale,filter] duration-[140ms] ease-in starting:translate-y-0 starting:scale-100 starting:opacity-100 motion-safe:blur-[8px] motion-safe:starting:blur-none motion-reduce:translate-y-0 motion-reduce:scale-100",
+            className,
+          )}
+        >
+          {pane.node}
+        </div>
+      ))}
+      <div
+        key={current}
+        className={cn(
+          "col-start-1 row-start-1 min-w-0 transition-[opacity,translate,scale,filter] delay-[90ms] duration-spring ease-spring starting:translate-y-1.5 starting:scale-98 starting:opacity-0 motion-safe:starting:blur-[8px] motion-reduce:starting:translate-y-0 motion-reduce:starting:scale-100",
+          className,
+        )}
+      >
+        {children}
+      </div>
     </div>
   )
 }
