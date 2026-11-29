@@ -14,6 +14,7 @@ export function Checkbox({ className, ...props }: CheckboxProps) {
       className={cn(
         "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-full ring-[1.5px] ring-ring ring-inset transition-[background-color,box-shadow] duration-base ease-out [-webkit-tap-highlight-color:transparent]",
         "data-checked:bg-ink data-checked:ring-ink data-indeterminate:bg-ink data-indeterminate:ring-ink",
+        "hover:not-data-checked:not-data-indeterminate:not-data-disabled:ring-ink-3 group-hover/row:not-data-checked:not-data-indeterminate:not-data-disabled:ring-ink-3",
         "data-disabled:cursor-default data-disabled:opacity-40",
         "after:absolute after:-inset-2.5 after:content-['']",
         className,
@@ -22,7 +23,7 @@ export function Checkbox({ className, ...props }: CheckboxProps) {
     >
       <BaseCheckbox.Indicator
         data-slot="checkbox-indicator"
-        className="group/indicator grid place-items-center text-on-ink transition-[scale,opacity] duration-spring ease-spring data-starting-style:scale-80 data-starting-style:opacity-0"
+        className="group/indicator grid place-items-center text-on-ink transition-[scale,opacity,filter] duration-spring ease-spring data-starting-style:scale-80 data-starting-style:opacity-0 data-starting-style:blur-[2px] data-ending-style:scale-80 data-ending-style:opacity-0 data-ending-style:blur-[2px] data-ending-style:duration-base data-ending-style:ease-in motion-reduce:blur-none"
       >
         <svg
           aria-hidden="true"
