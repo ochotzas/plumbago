@@ -17,6 +17,10 @@ export function IslandLabel({ className, ...props }: PartProps<"div">) {
   return <div data-slot="island-label" className={cn("mb-2 ml-1 text-caption font-semibold text-ink-2", className)} {...props} />
 }
 
+export function IslandFooter({ className, ...props }: PartProps<"p">) {
+  return <p data-slot="island-footer" className={cn("mt-2 px-4 text-footnote text-ink-2", className)} {...props} />
+}
+
 export type ListRowProps = Omit<useRender.ComponentProps<"div">, "className"> & {
   done?: boolean
   className?: string
@@ -32,12 +36,12 @@ export function ListRow({ render, done, className, ...props }: ListRowProps) {
         ...dataAttributes,
         className: cn(
           "group/row relative flex min-h-[52px] w-full items-center gap-3 px-4 py-[13px] text-left text-body text-ink",
-          "transition-colors duration-fast ease-out hover:bg-press active:bg-line [-webkit-tap-highlight-color:transparent]",
+          "transition-colors duration-fast ease-out [&:is(a,button,label,[data-interactive])]:hover:bg-press [&:is(a,button,label,[data-interactive])]:active:bg-line [-webkit-tap-highlight-color:transparent]",
           "[&:is(a,button,label)]:cursor-pointer",
           "focus-visible:-outline-offset-2 focus-visible:rounded-md first:focus-visible:rounded-t-lg last:focus-visible:rounded-b-lg",
           "[:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:absolute [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:inset-x-0 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:top-0 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:ml-4 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:h-px",
           "[:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:bg-line [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:transition-opacity [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:duration-fast",
-          "[:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:hover:before:opacity-0 [&:hover+:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])]:before:opacity-0",
+          "[:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&:is(a,button,label,[data-interactive])]:hover:before:opacity-0 [&:is(a,button,label,[data-interactive]):hover+:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])]:before:opacity-0",
           className,
         ),
       },

@@ -1,1 +1,4 @@
-{ "title": "Island", "description": "The signature surface container, with grouped list rows that fill edge to edge on hover." }
+{
+  "title": "Island",
+  "description": "The signature surface container, with a label above, a note below and list rows that light up on hover only when they do something."
+}

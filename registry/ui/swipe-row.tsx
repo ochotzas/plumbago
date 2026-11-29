@@ -150,6 +150,7 @@ export function SwipeRow({ onDelete, deleteLabel = "Delete", action, done, appea
           mode !== "none" && "cursor-grab touch-pan-y select-none in-data-dragging:cursor-grabbing [&:is(a,button,label)]:cursor-pointer",
         )}
         data-slot="swipe-row-front"
+        data-interactive=""
       >
         {children}
       </ListRow>

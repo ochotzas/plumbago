@@ -94,6 +94,7 @@ export function ReorderRow({ className, ...props }: ReorderRowProps) {
   return (
     <ListRow
       data-slot="reorder-row"
+      data-interactive=""
       className={cn(
         "touch-pan-y pr-1.5 select-none [-webkit-touch-callout:none]",
         "transition-[background-color,box-shadow,border-radius] duration-fast ease-out",

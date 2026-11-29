@@ -15,4 +15,4 @@ export const usage = `import { Island, ListRow, ListRowText, ListRowTitle, ListR
   </ListRow>
 </Island>`
 
-export const examples = ["demo", "rows-with-subtitles", "content-island", "plain-rows"]
+export const examples = ["demo", "rows-with-subtitles", "settings", "plain-rows", "content-island"]
