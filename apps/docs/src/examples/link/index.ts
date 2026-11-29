@@ -10,4 +10,4 @@ export const usage = `import { Link } from "@plumbago/ui/link"
   Read the <Link href="/allergens">allergen guide</Link> before you publish.
 </p>`
 
-export const examples = ["demo", "inside-an-island", "link-vs-plain-button"]
+export const examples = ["demo", "external", "in-a-footnote", "inside-an-island", "link-vs-plain-button"]
