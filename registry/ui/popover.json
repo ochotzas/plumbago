@@ -1,1 +1,4 @@
-{ "title": "Popover", "description": "Floating island for a few fields or a short explanation tied to a control, opening on the spring from its trigger." }
+{
+  "title": "Popover",
+  "description": "Floating island for a few fields or a short explanation tied to a control, growing out of the button that opened it and folding back into it."
+}

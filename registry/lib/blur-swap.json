@@ -1,0 +1,4 @@
+{
+  "title": "Blur swap",
+  "description": "Swaps a short label or value in place: the old text blurs out upward while the new one blurs in, and it can announce the change to screen readers."
+}

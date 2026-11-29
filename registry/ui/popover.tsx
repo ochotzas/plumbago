@@ -19,7 +19,15 @@ export type PopoverContentProps = Omit<ComponentProps<typeof BasePopover.Popup>,
   className?: string
 }
 
-export function PopoverContent({ side = "bottom", align = "center", sideOffset = 8, alignOffset = 0, className, ...props }: PopoverContentProps) {
+export function PopoverContent({
+  side = "bottom",
+  align = "center",
+  sideOffset = 8,
+  alignOffset = 0,
+  initialFocus = (openType: string) => openType === "keyboard",
+  className,
+  ...props
+}: PopoverContentProps) {
   return (
     <BasePopover.Portal>
       <BasePopover.Positioner
@@ -34,6 +42,7 @@ export function PopoverContent({ side = "bottom", align = "center", sideOffset =
       >
         <BasePopover.Popup
           data-slot="popover"
+          initialFocus={initialFocus}
           className={cn(
             "on-surface flex max-h-(--available-height) w-[min(320px,var(--available-width))] flex-col gap-3 overflow-y-auto overscroll-contain rounded-lg p-4 text-ink outline-none",
             morphPanel,
