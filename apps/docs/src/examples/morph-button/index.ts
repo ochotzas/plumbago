@@ -16,4 +16,4 @@ export const usage = `import { MorphButton } from "@plumbago/ui/morph-button"
   Publish
 </MorphButton>`
 
-export const examples = ["demo", "unknown-progress", "error", "full-width", "inside-an-island"]
+export const examples = ["demo", "states", "stays-sent", "unknown-progress", "error", "full-width", "inside-an-island"]

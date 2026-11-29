@@ -61,6 +61,14 @@ export function MorphButton({
   })
 
   useLayoutEffect(() => {
+    const button = buttonRef.current
+    if (!button || prefersReducedMotion()) return
+    const initial = previousStatus.current
+    if (initial === "working") button.style.width = `${button.offsetHeight}px`
+    else if (initial === "done") button.style.width = `${doneContentRef.current?.offsetWidth ?? 0}px`
+  }, [])
+
+  useLayoutEffect(() => {
     if (previousStatus.current === status) return
     previousStatus.current = status
     const button = buttonRef.current
@@ -122,7 +130,7 @@ export function MorphButton({
         aria-busy={busy || undefined}
         aria-describedby={status === "error" && error ? errorId : props["aria-describedby"]}
         className={cn(
-          "max-w-full overflow-hidden px-0 data-disabled:data-[status=working]:opacity-100",
+          "max-w-full overflow-hidden px-0 data-disabled:data-[status=working]:opacity-100 data-disabled:data-[status=done]:opacity-100",
           "data-[status=error]:animate-shake motion-reduce:data-[status=error]:animate-none",
           fullWidth && "w-full",
         )}
