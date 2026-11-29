@@ -73,5 +73,5 @@ export const fieldControlStyle = [
   "w-full rounded-md border-0 bg-fill-field text-body text-ink outline-none placeholder:text-ink-3",
   "transition-shadow duration-fast ease-out focus:ring-2 focus:ring-accent",
   "data-invalid:animate-shake motion-reduce:data-invalid:animate-none data-invalid:ring-2 data-invalid:ring-danger data-invalid:focus:ring-danger",
-  "disabled:cursor-not-allowed disabled:opacity-40",
+  "disabled:cursor-default disabled:opacity-40",
 ]

@@ -17,10 +17,10 @@ const groupStyle = cn(
   "relative flex h-11 w-full items-center gap-2 rounded-md bg-fill-field px-4 text-body text-ink",
   "transition-shadow duration-fast ease-out focus-within:ring-2 focus-within:ring-accent",
   "has-data-invalid:animate-shake has-data-invalid:ring-2 has-data-invalid:ring-danger motion-reduce:has-data-invalid:animate-none",
-  "has-disabled:cursor-not-allowed has-disabled:opacity-40",
+  "has-disabled:cursor-default has-disabled:opacity-40",
 )
 
-const groupedInputStyle = "h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-body text-ink outline-none placeholder:text-ink-3 disabled:cursor-not-allowed"
+const groupedInputStyle = "h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-body text-ink outline-none placeholder:text-ink-3 disabled:cursor-default"
 
 const adornmentStyle = "flex shrink-0 items-center text-ink-2 select-none [&_svg]:size-[18px]"
 
@@ -83,7 +83,7 @@ export function PasswordInput({ disabled, ...props }: PasswordInputProps) {
           aria-pressed={shown}
           disabled={disabled}
           onClick={() => setShown((value) => !value)}
-          className="relative -mr-1.5 grid size-8 cursor-pointer place-items-center rounded-full text-ink-2 outline-none after:absolute after:-inset-1.5 hover:text-ink focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed [-webkit-tap-highlight-color:transparent]"
+          className="relative -mr-1.5 grid size-8 cursor-pointer place-items-center rounded-full text-ink-2 outline-none after:absolute after:-inset-1.5 hover:text-ink focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-default [-webkit-tap-highlight-color:transparent]"
         >
           <EyeIcon className={cn("col-start-1 row-start-1", swapIn, shown && swapOut)} />
           <EyeOffIcon className={cn("col-start-1 row-start-1", swapIn, !shown && swapOut)} />
