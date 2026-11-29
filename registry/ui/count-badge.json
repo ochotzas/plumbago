@@ -1,4 +1,4 @@
 {
   "title": "Count badge",
-  "description": "A small ink capsule with a number, or a dot, that sits on the corner of a tab or toolbar icon to say something is waiting."
+  "description": "A small ink capsule with a number, or a dot, that sits on the corner of a tab or toolbar icon to say something is waiting, and blurs away when it's cleared."
 }
