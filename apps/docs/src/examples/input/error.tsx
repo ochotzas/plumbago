@@ -10,7 +10,7 @@ export default function InputError() {
   return (
     <form
       noValidate
-      className="flex w-full max-w-sm flex-col gap-4"
+      className="flex w-full max-w-80 flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault()
         if (/^\d+(\.\d{1,2})?$/.test(price)) {
@@ -23,7 +23,8 @@ export default function InputError() {
     >
       <TextField
         label="Price"
-        placeholder="0.00"
+        placeholder="14.50"
+        prefix="€"
         inputMode="decimal"
         value={price}
         error={error}

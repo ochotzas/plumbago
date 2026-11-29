@@ -1,1 +1,4 @@
-{ "title": "Input", "description": "Labeled text field with helper and error text, plus a compact search field." }
+{
+  "title": "Input",
+  "description": "Labeled text field with helper and error text, an optional prefix or suffix, a password field that can show what you typed, and a search field you can clear."
+}

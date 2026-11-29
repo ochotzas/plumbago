@@ -8,4 +8,4 @@ export const usage = `import { TextField } from "@plumbago/ui/input"
 
 <TextField label="Dish name" placeholder="Slow-roasted lamb shoulder" />`
 
-export const examples = ["demo", "with-description", "error", "disabled", "search", "inside-an-island"]
+export const examples = ["demo", "with-description", "prefix-and-suffix", "error", "with-a-button", "password", "search", "disabled", "inside-an-island"]

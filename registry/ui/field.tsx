@@ -9,7 +9,7 @@ export type FieldRootProps = WithClassName<ComponentProps<typeof Field.Root>> & 
 }
 
 function replayShake(element: HTMLElement) {
-  for (const control of element.querySelectorAll<HTMLElement>("[data-invalid]")) {
+  for (const control of element.querySelectorAll<HTMLElement>("[data-invalid], [data-slot=input-group]:has([data-invalid])")) {
     control.style.animation = "none"
     void control.offsetWidth
     control.style.removeProperty("animation")
