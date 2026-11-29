@@ -404,6 +404,7 @@
   --container-app: var(--pb-width-app);
   --animate-pop-in: pb-pop-in var(--pb-dur-spring) var(--pb-spring);
   --animate-menu-in: pb-menu-in var(--pb-dur-spring) var(--pb-spring);
+  --animate-content-in: pb-content-in var(--pb-dur-spring) var(--pb-ease-out) 60ms both;
   --animate-fade-out: pb-fade-out var(--pb-dur-fast) var(--pb-ease-in) forwards;
   --animate-sheet-in: pb-sheet-in var(--pb-dur-spring) var(--pb-spring);
   --animate-dialog-in: pb-dialog-in var(--pb-dur-spring) var(--pb-spring);
@@ -456,6 +457,12 @@
   from {
     opacity: 0;
     transform: translateY(-6px) scale(0.96);
+  }
+}
+@keyframes pb-content-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
   }
 }
 @keyframes pb-fade-out {
@@ -574,6 +581,11 @@
     }
   }
   @keyframes pb-menu-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pb-content-in {
     from {
       opacity: 0;
     }
