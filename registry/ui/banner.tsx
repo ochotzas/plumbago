@@ -22,7 +22,7 @@ export type BannerProps = PartProps<"div"> & {
 }
 
 const leavingTransition =
-  "data-leaving:overflow-hidden data-leaving:my-0 data-leaving:py-0 data-leaving:opacity-0 data-leaving:blur-[8px] data-leaving:-translate-y-1 data-leaving:scale-98 motion-reduce:data-leaving:translate-y-0 motion-reduce:data-leaving:scale-100 motion-reduce:data-leaving:blur-none data-leaving:[transition:opacity_var(--pb-dur-base)_var(--pb-ease-in),translate_var(--pb-dur-base)_var(--pb-ease-in),scale_var(--pb-dur-base)_var(--pb-ease-in),filter_var(--pb-dur-base)_var(--pb-ease-in),height_var(--pb-dur-spring)_var(--pb-spring),padding_var(--pb-dur-spring)_var(--pb-spring),margin_var(--pb-dur-spring)_var(--pb-spring)]"
+  "data-leaving:overflow-hidden data-leaving:my-0 data-leaving:py-0 data-leaving:opacity-0 data-leaving:blur-[8px] data-leaving:-translate-y-1 data-leaving:scale-98 motion-reduce:data-leaving:translate-y-0 motion-reduce:data-leaving:scale-100 motion-reduce:data-leaving:blur-none data-leaving:[transition:opacity_var(--pb-dur-base)_var(--pb-ease-in),translate_var(--pb-dur-base)_var(--pb-ease-in),scale_var(--pb-dur-base)_var(--pb-ease-in),filter_var(--pb-dur-base)_var(--pb-ease-in),height_var(--pb-dur-spring)_var(--pb-spring)_var(--pb-dur-base),padding_var(--pb-dur-spring)_var(--pb-spring)_var(--pb-dur-base),margin_var(--pb-dur-spring)_var(--pb-spring)_var(--pb-dur-base)]"
 
 export function Banner({ tone = "info", open = true, onExitComplete, role, ref, className, children, ...props }: BannerProps) {
   const [present, setPresent] = useState(open)
