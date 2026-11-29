@@ -340,7 +340,7 @@ function CalendarBase({
           inert={picker.open ? true : undefined}
           className={cn(
             "flex gap-6 transition-[opacity,translate,scale,filter] duration-spring ease-spring",
-            "data-hidden:pointer-events-none data-hidden:scale-98 data-hidden:opacity-0 data-hidden:duration-base data-hidden:ease-in motion-safe:data-hidden:blur-[8px] motion-safe:data-hidden:-translate-y-1",
+            "delay-100 data-hidden:pointer-events-none data-hidden:scale-98 data-hidden:opacity-0 data-hidden:delay-0 data-hidden:duration-fast data-hidden:ease-in motion-safe:data-hidden:blur-[8px] motion-safe:data-hidden:-translate-y-1",
           )}
         >
           {slotNumbers.slice(0, numberOfMonths).map((slot) => {
@@ -480,7 +480,7 @@ function CalendarBase({
           onKeyDown={onPickerKeyDown}
           className={cn(
             "absolute inset-0 flex justify-center transition-[opacity,translate,scale,filter] duration-spring ease-spring",
-            "data-hidden:pointer-events-none data-hidden:translate-y-1.5 data-hidden:scale-98 data-hidden:opacity-0 data-hidden:duration-base data-hidden:ease-in motion-safe:data-hidden:blur-[8px]",
+            "delay-100 data-hidden:pointer-events-none data-hidden:translate-y-1.5 data-hidden:scale-98 data-hidden:opacity-0 data-hidden:delay-0 data-hidden:duration-fast data-hidden:ease-in motion-safe:data-hidden:blur-[8px]",
           )}
         >
           <div className="flex h-full w-full max-w-88 flex-col gap-3">
