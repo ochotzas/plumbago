@@ -14,7 +14,7 @@ const floatingPanel = cn(
 )
 
 const morphPositioner = cn(
-  "z-50 outline-none [--morph-radius:calc(var(--anchor-height)/2)]",
+  "z-50 outline-none [--morph-radius:40px]",
   "data-[side=bottom]:[--morph-top:0px] data-[side=bottom]:[--morph-bottom:calc(100%_-_var(--anchor-height))]",
   "data-[side=top]:[--morph-top:calc(100%_-_var(--anchor-height))] data-[side=top]:[--morph-bottom:0px]",
   "data-[align=start]:[--morph-left:0px] data-[align=start]:[--morph-right:calc(100%_-_var(--anchor-width))]",
