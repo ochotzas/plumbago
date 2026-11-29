@@ -1,6 +1,6 @@
-import { RectangleHorizontal } from "lucide-react"
+import { MousePointerClick } from "lucide-react"
 
-export const icon = RectangleHorizontal
+export const icon = MousePointerClick
 
 export const usage = `import { Button } from "@plumbago/ui/button"
 

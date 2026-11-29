@@ -1,6 +1,6 @@
-import { PanelBottom } from "lucide-react"
+import { PanelBottomOpen } from "lucide-react"
 
-export const icon = PanelBottom
+export const icon = PanelBottomOpen
 
 export const aliases = ["dialog", "drawer", "modal", "alert dialog"]
 

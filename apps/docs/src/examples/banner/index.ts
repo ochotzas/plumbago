@@ -1,6 +1,6 @@
-import { BellRing } from "lucide-react"
+import { Info } from "lucide-react"
 
-export const icon = BellRing
+export const icon = Info
 
 export const aliases = ["alert", "notice", "callout", "message"]
 

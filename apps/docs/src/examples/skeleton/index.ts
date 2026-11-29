@@ -1,6 +1,6 @@
-import { LoaderCircle } from "lucide-react"
+import { SquareDashedText } from "lucide-react"
 
-export const icon = LoaderCircle
+export const icon = SquareDashedText
 
 export const aliases = ["loading", "placeholder", "shimmer"]
 

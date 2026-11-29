@@ -1,6 +1,6 @@
-import { ListFilter } from "lucide-react"
+import { TextSearch } from "lucide-react"
 
-export const icon = ListFilter
+export const icon = TextSearch
 
 export const aliases = ["searchable select", "autocomplete", "multi-select", "multiselect", "tags input"]
 

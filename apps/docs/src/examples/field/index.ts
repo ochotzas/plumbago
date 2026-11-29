@@ -1,6 +1,6 @@
-import { FormInput } from "lucide-react"
+import { Form } from "lucide-react"
 
-export const icon = FormInput
+export const icon = Form
 
 export const aliases = ["label", "form", "form field"]
 

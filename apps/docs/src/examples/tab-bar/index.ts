@@ -1,6 +1,6 @@
-import { PanelBottom } from "lucide-react"
+import { RectangleEllipsis } from "lucide-react"
 
-export const icon = PanelBottom
+export const icon = RectangleEllipsis
 
 export const aliases = ["tabs", "bottom navigation", "tab navigation"]
 

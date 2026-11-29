@@ -1,6 +1,6 @@
-import { Minus } from "lucide-react"
+import { Diff } from "lucide-react"
 
-export const icon = Minus
+export const icon = Diff
 
 export const aliases = ["number field", "quantity", "counter", "plus minus"]
 

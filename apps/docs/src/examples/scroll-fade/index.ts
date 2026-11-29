@@ -1,6 +1,6 @@
-import { SquareDashed } from "lucide-react"
+import { GalleryHorizontal } from "lucide-react"
 
-export const icon = SquareDashed
+export const icon = GalleryHorizontal
 
 export const aliases = ["scroll area", "scroll shadow", "scroll edge", "overflow", "fade"]
 

@@ -1,6 +1,6 @@
-import { Rocket } from "lucide-react"
+import { Blend } from "lucide-react"
 
-export const icon = Rocket
+export const icon = Blend
 
 export const usage = `import { MorphButton } from "@plumbago/ui/morph-button"
 

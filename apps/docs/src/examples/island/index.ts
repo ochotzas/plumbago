@@ -1,6 +1,6 @@
-import { LayoutList } from "lucide-react"
+import { Squircle } from "lucide-react"
 
-export const icon = LayoutList
+export const icon = Squircle
 
 export const aliases = ["card", "list"]
 

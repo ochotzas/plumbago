@@ -1,6 +1,6 @@
-import { ArrowDownUp } from "lucide-react"
+import { GripVertical } from "lucide-react"
 
-export const icon = ArrowDownUp
+export const icon = GripVertical
 
 export const aliases = ["reorder", "sort", "drag and drop", "sortable", "move"]
 

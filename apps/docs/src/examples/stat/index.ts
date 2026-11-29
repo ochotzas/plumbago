@@ -1,6 +1,6 @@
-import { ChartNoAxesColumn } from "lucide-react"
+import { TrendingUp } from "lucide-react"
 
-export const icon = ChartNoAxesColumn
+export const icon = TrendingUp
 
 export const aliases = ["metric", "kpi", "statistic", "number", "counter"]
 
