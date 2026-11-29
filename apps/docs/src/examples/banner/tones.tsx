@@ -9,7 +9,7 @@ export default function BannerTones() {
           <WifiOff strokeWidth={1.75} />
         </BannerIcon>
         <BannerContent>
-          <BannerTitle>You're offline.</BannerTitle>
+          <BannerTitle>You're offline</BannerTitle>
           <BannerDescription>Changes will sync when you're back.</BannerDescription>
         </BannerContent>
       </Banner>
@@ -18,8 +18,8 @@ export default function BannerTones() {
           <CircleCheck strokeWidth={1.75} />
         </BannerIcon>
         <BannerContent>
-          <BannerTitle>Menu published</BannerTitle>
-          <BannerDescription>Guests can see the autumn menu.</BannerDescription>
+          <BannerTitle>Kitchen printer connected</BannerTitle>
+          <BannerDescription>New orders print as they come in.</BannerDescription>
         </BannerContent>
       </Banner>
       <Banner tone="warning">
@@ -27,7 +27,8 @@ export default function BannerTones() {
           <Clock strokeWidth={1.75} />
         </BannerIcon>
         <BannerContent>
-          <BannerTitle>Trial ends in 3 days</BannerTitle>
+          <BannerTitle>Kitchen closes in 30 minutes</BannerTitle>
+          <BannerDescription>Last orders at 22:30.</BannerDescription>
         </BannerContent>
       </Banner>
     </div>

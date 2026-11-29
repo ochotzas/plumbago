@@ -9,7 +9,7 @@ export default function BannerDemo() {
       </BannerIcon>
       <BannerContent>
         <BannerTitle>Sync failed</BannerTitle>
-        <BannerDescription>Your tasks are saved on this phone.</BannerDescription>
+        <BannerDescription>Orders are saved on this tablet.</BannerDescription>
       </BannerContent>
       <BannerAction>Try again</BannerAction>
     </Banner>

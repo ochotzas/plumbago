@@ -10,7 +10,7 @@ export default function BannerInIsland() {
           <WifiOff strokeWidth={1.75} />
         </BannerIcon>
         <BannerContent>
-          <BannerTitle>You're offline.</BannerTitle>
+          <BannerTitle>You're offline</BannerTitle>
           <BannerDescription>Changes will sync when you're back.</BannerDescription>
         </BannerContent>
       </Banner>
