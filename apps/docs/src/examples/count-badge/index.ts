@@ -9,7 +9,7 @@ import { CountBadge, CountBadgeAnchor } from "@plumbago/ui/count-badge"
 
 <CountBadgeAnchor>
   <Button size="icon" variant="secondary" aria-label="Orders">
-    <Receipt />
+    <ReceiptText />
   </Button>
   <CountBadge count={3} label="3 new orders" />
 </CountBadgeAnchor>`

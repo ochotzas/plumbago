@@ -1,6 +1,6 @@
 import { Button } from "@plumbago/ui/button"
 import { CountBadge, CountBadgeAnchor } from "@plumbago/ui/count-badge"
-import { Receipt } from "lucide-react"
+import { ReceiptText } from "lucide-react"
 import { useState } from "react"
 
 export default function CountBadgeChanging() {
@@ -10,7 +10,7 @@ export default function CountBadgeChanging() {
     <div className="flex items-center justify-center gap-6">
       <CountBadgeAnchor>
         <Button size="icon" variant="secondary" aria-label="Orders">
-          <Receipt strokeWidth={1.75} aria-hidden="true" />
+          <ReceiptText strokeWidth={1.75} aria-hidden="true" />
         </Button>
         <CountBadge count={orders} label={orders === 1 ? "1 new order" : `${orders} new orders`} />
       </CountBadgeAnchor>

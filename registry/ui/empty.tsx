@@ -4,7 +4,16 @@ import type { ComponentProps } from "react"
 type PartProps<T extends keyof React.JSX.IntrinsicElements = "div"> = Omit<ComponentProps<T>, "className"> & { className?: string }
 
 export function Empty({ className, ...props }: PartProps<"div">) {
-  return <div data-slot="empty" className={cn("mx-auto flex w-full max-w-read flex-col items-center px-4 py-8 text-center", className)} {...props} />
+  return (
+    <div
+      data-slot="empty"
+      className={cn(
+        "mx-auto flex w-full max-w-read flex-col items-center px-4 py-8 text-center transition-[opacity,translate,scale,filter] duration-spring ease-spring starting:translate-y-1.5 starting:scale-98 starting:opacity-0 motion-safe:starting:blur-[8px] motion-reduce:starting:translate-y-0 motion-reduce:starting:scale-100",
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 
 export function EmptyIcon({ className, ...props }: PartProps<"div">) {

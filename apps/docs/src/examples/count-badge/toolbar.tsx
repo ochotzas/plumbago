@@ -1,13 +1,13 @@
 import { Button } from "@plumbago/ui/button"
 import { CountBadge, CountBadgeAnchor } from "@plumbago/ui/count-badge"
-import { Bell, CalendarDays, Receipt, Utensils } from "lucide-react"
+import { Bell, CalendarDays, ReceiptText, Utensils } from "lucide-react"
 
 export default function CountBadgeToolbar() {
   return (
     <div className="flex items-center justify-center gap-1">
       <CountBadgeAnchor>
         <Button size="icon" variant="plain" aria-label="Orders">
-          <Receipt strokeWidth={1.75} aria-hidden="true" />
+          <ReceiptText strokeWidth={1.75} aria-hidden="true" />
         </Button>
         <CountBadge count={12} label="12 open orders" />
       </CountBadgeAnchor>
