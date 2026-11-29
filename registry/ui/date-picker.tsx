@@ -981,9 +981,9 @@ export function DatePicker(props: DatePickerProps) {
               initialFocus={focusDay}
               className={cn(
                 "on-surface w-fit max-w-(--available-width) overflow-auto overscroll-contain rounded-lg bg-surface p-4 text-ink shadow-float outline-none",
-                "origin-(--transform-origin) transition-[opacity,scale,translate,filter] duration-spring ease-spring",
-                "data-starting-style:opacity-0 motion-safe:data-starting-style:blur-[8px] motion-safe:data-starting-style:scale-96 motion-safe:data-[side=bottom]:data-starting-style:-translate-y-1.5 motion-safe:data-[side=top]:data-starting-style:translate-y-1.5",
-                "data-ending-style:opacity-0 motion-safe:data-ending-style:blur-[8px] data-ending-style:duration-fast data-ending-style:ease-in",
+                "origin-(--transform-origin) transition-[opacity,scale,translate,filter] duration-spring ease-spring [&>*]:animate-content-in",
+                "data-starting-style:opacity-0 motion-safe:data-starting-style:scale-[0.4] motion-safe:data-starting-style:blur-[12px] motion-safe:data-[side=bottom]:data-starting-style:-translate-y-2 motion-safe:data-[side=top]:data-starting-style:translate-y-2",
+                "data-ending-style:opacity-0 motion-safe:data-ending-style:scale-[0.6] motion-safe:data-ending-style:blur-[8px] data-ending-style:duration-base data-ending-style:ease-in",
               )}
             >
               {panel}

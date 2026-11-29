@@ -146,9 +146,9 @@ export function TimePicker({
             aria-label="Choose a time"
             className={cn(
               "w-[min(232px,var(--available-width))] rounded-md bg-surface p-2.5 text-ink shadow-float outline-none",
-              "origin-(--transform-origin) transition-[opacity,scale,translate] duration-spring ease-spring",
-              "data-starting-style:opacity-0 motion-safe:data-starting-style:scale-96 motion-safe:data-[side=bottom]:data-starting-style:-translate-y-1.5 motion-safe:data-[side=top]:data-starting-style:translate-y-1.5",
-              "data-ending-style:opacity-0 data-ending-style:duration-fast data-ending-style:ease-in",
+              "origin-(--transform-origin) transition-[opacity,scale,translate,filter] duration-spring ease-spring [&>*]:animate-content-in",
+              "data-starting-style:opacity-0 motion-safe:data-starting-style:scale-[0.4] motion-safe:data-starting-style:blur-[12px] motion-safe:data-[side=bottom]:data-starting-style:-translate-y-2 motion-safe:data-[side=top]:data-starting-style:translate-y-2",
+              "data-ending-style:opacity-0 motion-safe:data-ending-style:scale-[0.6] motion-safe:data-ending-style:blur-[8px] data-ending-style:duration-base data-ending-style:ease-in",
             )}
           >
             <div className="relative grid items-center" style={{ gridTemplateColumns: twelveHours ? "1fr auto 1fr 1fr" : "1fr auto 1fr" }}>
