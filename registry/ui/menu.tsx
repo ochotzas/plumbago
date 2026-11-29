@@ -2,7 +2,7 @@ import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu"
 import { Menu as BaseMenu } from "@base-ui/react/menu"
 import { cn } from "@plumbago/lib/cn"
 import { morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
-import type { ComponentProps, ReactNode } from "react"
+import { type ComponentProps, createContext, type ReactNode, useContext, useState } from "react"
 
 const panelLayout =
   "flex max-h-(--available-height) w-max max-w-[min(280px,var(--available-width))] min-w-[200px] flex-col overflow-y-auto overscroll-contain rounded-md p-1.5 text-ink outline-none"
@@ -61,7 +61,11 @@ export function MenuContent({ side = "bottom", align = "start", sideOffset = ove
         collisionPadding={8}
         className={cn(morphFromTrigger, "z-50 outline-none [--morph-gap:calc(-1_*_var(--anchor-height))]")}
       >
-        <BaseMenu.Popup data-slot="menu-content" className={cn(panelLayout, morphPanel, className)} {...props} />
+        <BaseMenu.Popup
+          data-slot="menu-content"
+          className={cn(panelLayout, morphPanel, "has-data-popup-open:opacity-50 motion-safe:has-data-popup-open:blur-[3px]", className)}
+          {...props}
+        />
       </BaseMenu.Positioner>
     </BaseMenu.Portal>
   )
@@ -230,7 +234,26 @@ export function MenuSeparator({ className, ...props }: MenuSeparatorProps) {
   return <BaseMenu.Separator data-slot="menu-separator" className={cn("mx-1 my-1.5 h-px shrink-0 bg-line", className)} {...props} />
 }
 
-export const MenuSub = BaseMenu.SubmenuRoot
+const SubmenuContext = createContext<{ close: () => void }>({ close: () => undefined })
+
+export type MenuSubProps = ComponentProps<typeof BaseMenu.SubmenuRoot>
+
+export function MenuSub({ open, defaultOpen = false, onOpenChange, ...props }: MenuSubProps) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen)
+  const isOpen = open ?? uncontrolledOpen
+  return (
+    <SubmenuContext.Provider value={{ close: () => setUncontrolledOpen(false) }}>
+      <BaseMenu.SubmenuRoot
+        open={isOpen}
+        onOpenChange={(next, details) => {
+          setUncontrolledOpen(next)
+          onOpenChange?.(next, details)
+        }}
+        {...props}
+      />
+    </SubmenuContext.Provider>
+  )
+}
 
 export type MenuSubTriggerProps = Omit<ComponentProps<typeof BaseMenu.SubmenuTrigger>, "className" | "children"> & {
   icon?: ReactNode
@@ -241,7 +264,7 @@ export type MenuSubTriggerProps = Omit<ComponentProps<typeof BaseMenu.SubmenuTri
 
 export function MenuSubTrigger({ icon, value, className, children, ...props }: MenuSubTriggerProps) {
   return (
-    <BaseMenu.SubmenuTrigger data-slot="menu-sub-trigger" className={cn(item, className)} {...props}>
+    <BaseMenu.SubmenuTrigger data-slot="menu-sub-trigger" openOnHover={false} className={cn(item, className)} {...props}>
       <ItemContent
         icon={icon}
         trailing={
@@ -259,21 +282,43 @@ export function MenuSubTrigger({ icon, value, className, children, ...props }: M
   )
 }
 
-export type MenuSubContentProps = MenuContentProps
+export type MenuSubContentProps = Omit<ComponentProps<typeof BaseMenu.Popup>, "className"> & {
+  backLabel?: ReactNode
+  className?: string
+}
 
-export function MenuSubContent({ side = "inline-end", align = "start", sideOffset = 10, alignOffset = -6, className, ...props }: MenuSubContentProps) {
+const overSubTrigger = (data: OffsetData) => -(data.anchor.height + 6)
+
+export function MenuSubContent({ backLabel = "Back", className, children, ...props }: MenuSubContentProps) {
+  const { close } = useContext(SubmenuContext)
   return (
     <BaseMenu.Portal>
       <BaseMenu.Positioner
-        data-slot="menu-positioner"
-        side={side}
-        align={align}
-        sideOffset={sideOffset}
-        alignOffset={alignOffset}
+        data-slot="menu-sub-positioner"
+        side="bottom"
+        align="start"
+        sideOffset={overSubTrigger}
+        alignOffset={-6}
         collisionPadding={8}
-        className={cn(morphFromTrigger, "z-50 outline-none [--morph-gap:10px] [--morph-shift:6px] [--morph-radius-start:8px]")}
+        className={cn(
+          morphFromTrigger,
+          "z-50 outline-none [--morph-gap:calc(-1_*_(var(--anchor-height)_+_6px))] [--morph-align-shift:6px] [--morph-radius-start:8px]",
+        )}
       >
-        <BaseMenu.Popup data-slot="menu-content" className={cn(panelLayout, morphPanel, className)} {...props} />
+        <BaseMenu.Popup
+          data-slot="menu-sub-content"
+          className={cn(panelLayout, morphPanel, "w-[calc(var(--anchor-width)+12px)] max-w-(--available-width) min-w-0", className)}
+          {...props}
+        >
+          <BaseMenu.Item data-slot="menu-sub-back" closeOnClick={false} onClick={close} className={cn(item, "gap-1.5 font-semibold text-ink-2")}>
+            <span className="-ml-1 flex shrink-0">
+              <ChevronLeft />
+            </span>
+            {backLabel}
+          </BaseMenu.Item>
+          <MenuSeparator />
+          {children}
+        </BaseMenu.Popup>
       </BaseMenu.Positioner>
     </BaseMenu.Portal>
   )
@@ -300,6 +345,14 @@ export function ContextMenuContent({ className, ...props }: ContextMenuContentPr
         <BaseContextMenu.Popup data-slot="context-menu-content" className={cn(floatingPanel, className)} {...props} />
       </BaseContextMenu.Positioner>
     </BaseContextMenu.Portal>
+  )
+}
+
+function ChevronLeft() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14.5 6l-6 6 6 6" />
+    </svg>
   )
 }
 

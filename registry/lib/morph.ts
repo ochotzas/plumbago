@@ -2,7 +2,7 @@ export const morphFromTrigger = [
   "[--morph-radius-start:40px] [--morph-radius-end:14px] [--morph-gap:6px]",
   "data-[side=bottom]:[--morph-top:calc(-1_*_(var(--anchor-height)_+_var(--morph-gap)))] data-[side=bottom]:[--morph-bottom:calc(100%_+_var(--morph-gap))]",
   "data-[side=top]:[--morph-top:calc(100%_+_var(--morph-gap))] data-[side=top]:[--morph-bottom:calc(-1_*_(var(--anchor-height)_+_var(--morph-gap)))]",
-  "data-[align=start]:[--morph-left:0px] data-[align=start]:[--morph-right:calc(100%_-_var(--anchor-width))]",
+  "[--morph-align-shift:0px] data-[align=start]:[--morph-left:var(--morph-align-shift)] data-[align=start]:[--morph-right:calc(100%_-_var(--anchor-width)_-_var(--morph-align-shift))]",
   "data-[align=center]:[--morph-left:calc((100%_-_var(--anchor-width))/2)] data-[align=center]:[--morph-right:calc((100%_-_var(--anchor-width))/2)]",
   "data-[align=end]:[--morph-left:calc(100%_-_var(--anchor-width))] data-[align=end]:[--morph-right:0px]",
   "[--morph-shift:0px] data-[side=inline-end]:data-[align=start]:[--morph-top:var(--morph-shift)] data-[side=inline-start]:data-[align=start]:[--morph-top:var(--morph-shift)] data-[side=right]:data-[align=start]:[--morph-top:var(--morph-shift)] data-[side=left]:data-[align=start]:[--morph-top:var(--morph-shift)]",
@@ -25,7 +25,7 @@ export const morphUnfold = [
 ].join(" ")
 
 export const morphPanel = [
-  "relative [clip-path:inset(0_round_var(--morph-radius-end))] transition-[clip-path,opacity] duration-spring ease-spring [&>*]:animate-content-in",
+  "relative [clip-path:inset(0_round_var(--morph-radius-end))] transition-[clip-path,opacity,filter] duration-spring ease-spring [&>*]:animate-content-in",
   "motion-safe:data-starting-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-radius-start))] motion-reduce:data-starting-style:opacity-0",
   "motion-safe:data-ending-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-radius-start))] data-ending-style:opacity-0 motion-safe:data-ending-style:blur-[4px] data-ending-style:[transition:clip-path_var(--pb-dur-spring)_var(--pb-ease-in),opacity_var(--pb-dur-base)_var(--pb-ease-out),filter_var(--pb-dur-base)_var(--pb-ease-out)]",
 ].join(" ")

@@ -17,7 +17,7 @@ export default function MenuSubmenu() {
           <MenuSubTrigger icon={<Layers strokeWidth={1.75} aria-hidden="true" />} value={groupings[grouping]}>
             Group by
           </MenuSubTrigger>
-          <MenuSubContent className="w-48">
+          <MenuSubContent backLabel="Group by">
             <MenuRadioGroup value={grouping} onValueChange={setGrouping}>
               {Object.entries(groupings).map(([value, label]) => (
                 <MenuRadioItem key={value} value={value}>
