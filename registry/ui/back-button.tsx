@@ -10,7 +10,7 @@ export function BackButton({ render, nativeButton, className, children = "Back",
       variant="plain"
       render={render}
       nativeButton={nativeButton ?? (render ? false : undefined)}
-      className={cn("-ml-4 gap-0.5 px-2.5 text-[17px]", className)}
+      className={cn("-ml-4 gap-0.5 px-2.5", className)}
       {...props}
     >
       <svg viewBox="0 0 20 20" aria-hidden="true" className="fill-none stroke-current" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
