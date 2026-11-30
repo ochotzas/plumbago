@@ -34,9 +34,11 @@ function FadeScrollbar({ orientation }: { orientation: "vertical" | "horizontal"
       data-slot="scroll-fade-scrollbar"
       orientation={orientation}
       className={cn(
-        "pointer-events-none z-3 flex p-0.5 opacity-0 transition-opacity duration-base ease-out",
-        "data-hovering:pointer-events-auto data-hovering:opacity-100 data-scrolling:pointer-events-auto data-scrolling:opacity-100 data-scrolling:duration-fast",
-        orientation === "vertical" ? "w-2 justify-center" : "h-2 flex-col justify-center",
+        "pointer-events-none z-3 flex p-0.5 opacity-0 transition-[opacity,filter] duration-base ease-out motion-safe:blur-[2px]",
+        "data-hovering:pointer-events-auto data-hovering:opacity-100 data-hovering:blur-none data-scrolling:pointer-events-auto data-scrolling:opacity-100 data-scrolling:blur-none data-scrolling:duration-fast",
+        orientation === "vertical"
+          ? "my-3 w-2 justify-center [mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-y-start),#000_calc(100%_-_var(--fade-y-end)),transparent)]"
+          : "mx-3 h-2 flex-col justify-center [mask-image:linear-gradient(to_right,transparent,#000_var(--fade-x-start),#000_calc(100%_-_var(--fade-x-end)),transparent)]",
       )}
     >
       <ScrollArea.Thumb data-slot="scroll-fade-thumb" className={cn("rounded-full bg-ink-3", orientation === "vertical" ? "w-[3px]" : "h-[3px]")} />
@@ -91,6 +93,7 @@ export function ScrollFade({ orientation = "vertical", scrollbar = true, classNa
       data-slot="scroll-fade"
       className={cn(
         "group/fade relative min-h-0 [--fade-bg:var(--pb-bg)] in-[.on-surface]:[--fade-bg:var(--pb-surface)]",
+        "[--fade-x-end:0px] [--fade-x-start:0px] [--fade-y-end:0px] [--fade-y-start:0px] data-overflow-x-end:[--fade-x-end:calc(var(--pb-fade-size)_-_12px)] data-overflow-x-start:[--fade-x-start:calc(var(--pb-fade-size)_-_12px)] data-overflow-y-end:[--fade-y-end:calc(var(--pb-fade-size)_-_12px)] data-overflow-y-start:[--fade-y-start:calc(var(--pb-fade-size)_-_12px)]",
         "after:pointer-events-none after:absolute after:inset-0 after:z-4 after:rounded-[inherit] after:content-[''] has-[[data-slot=scroll-fade-viewport]:focus-visible]:after:inset-ring-2 has-[[data-slot=scroll-fade-viewport]:focus-visible]:after:inset-ring-accent",
         className,
       )}
