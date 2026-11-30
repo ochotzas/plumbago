@@ -1,7 +1,7 @@
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu"
 import { Menu as BaseMenu } from "@base-ui/react/menu"
 import { cn } from "@plumbago/lib/cn"
-import { morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
+import { morphColor, morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
 import { type ComponentProps, createContext, type ReactNode, useContext, useState } from "react"
 
 const panelLayout =
@@ -53,6 +53,7 @@ export function MenuContent({ side = "bottom", align = "start", sideOffset = ove
   return (
     <BaseMenu.Portal>
       <BaseMenu.Positioner
+        ref={morphColor}
         data-slot="menu-positioner"
         side={side}
         align={align}
@@ -294,6 +295,7 @@ export function MenuSubContent({ backLabel = "Back", className, children, ...pro
   return (
     <BaseMenu.Portal>
       <BaseMenu.Positioner
+        ref={morphColor}
         data-slot="menu-sub-positioner"
         side="bottom"
         align="start"

@@ -1,6 +1,6 @@
 import { Popover } from "@base-ui/react/popover"
 import { cn } from "@plumbago/lib/cn"
-import { morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
+import { morphColor, morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
 import { Button } from "@plumbago/ui/button"
 import { type ComponentProps, type KeyboardEvent, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 
@@ -142,6 +142,7 @@ export function TimePicker({
       {name && <input type="hidden" name={name} value={value ?? ""} disabled={disabled} />}
       <Popover.Portal>
         <Popover.Positioner
+          ref={morphColor}
           data-slot="time-picker-positioner"
           side="bottom"
           align="start"

@@ -1,7 +1,7 @@
 import { Popover } from "@base-ui/react/popover"
 import { BlurSwap } from "@plumbago/lib/blur-swap"
 import { cn } from "@plumbago/lib/cn"
-import { morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
+import { morphColor, morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
 import { Button } from "@plumbago/ui/button"
 import { Island } from "@plumbago/ui/island"
 import { Sheet, SheetContent, SheetTrigger } from "@plumbago/ui/sheet"
@@ -933,6 +933,7 @@ export function DatePicker(props: DatePickerProps) {
         <Popover.Trigger {...triggerProps}>{triggerChildren}</Popover.Trigger>
         <Popover.Portal>
           <Popover.Positioner
+            ref={morphColor}
             data-slot="date-picker-positioner"
             side="bottom"
             align="start"

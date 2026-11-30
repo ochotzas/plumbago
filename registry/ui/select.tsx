@@ -1,6 +1,6 @@
 import { Select as BaseSelect } from "@base-ui/react/select"
 import { cn } from "@plumbago/lib/cn"
-import { morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
+import { morphColor, morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
 import { ListRow } from "@plumbago/ui/island"
 import {
   type ComponentProps,
@@ -189,6 +189,7 @@ export function SelectContent({ side = "bottom", align, sideOffset = 6, classNam
   return (
     <BaseSelect.Portal>
       <BaseSelect.Positioner
+        ref={morphColor}
         data-slot="select-positioner"
         alignItemWithTrigger={false}
         anchor={variant === "row" ? anchor : undefined}

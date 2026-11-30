@@ -1,6 +1,6 @@
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox"
 import { cn } from "@plumbago/lib/cn"
-import { morphPanel, morphUnfold } from "@plumbago/lib/morph"
+import { morphColor, morphPanel, morphUnfold } from "@plumbago/lib/morph"
 import { ScrollFade } from "@plumbago/ui/scroll-fade"
 import { type ComponentProps, createContext, Fragment, type ReactNode, useContext, useEffect, useId, useRef, useState } from "react"
 
@@ -306,6 +306,7 @@ export function ComboboxContent<Item extends ComboboxOption>({
   return (
     <BaseCombobox.Portal>
       <BaseCombobox.Positioner
+        ref={morphColor}
         data-slot="combobox-positioner"
         side={side}
         align={align}

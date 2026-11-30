@@ -1,6 +1,6 @@
 import { Popover as BasePopover } from "@base-ui/react/popover"
 import { cn } from "@plumbago/lib/cn"
-import { morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
+import { morphColor, morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
 import type { ComponentProps, CSSProperties } from "react"
 
 export const Popover = BasePopover.Root
@@ -31,6 +31,7 @@ export function PopoverContent({
   return (
     <BasePopover.Portal>
       <BasePopover.Positioner
+        ref={morphColor}
         data-slot="popover-positioner"
         side={side}
         align={align}

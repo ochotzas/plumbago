@@ -1,6 +1,7 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog"
 import { Dialog } from "@base-ui/react/dialog"
 import { cn } from "@plumbago/lib/cn"
+import { isVisibleColor } from "@plumbago/lib/morph"
 import { createVelocityTracker, type Settle, settleSpring } from "@plumbago/lib/spring"
 import { Button } from "@plumbago/ui/button"
 import { type ComponentProps, createContext, type ReactElement, type ReactNode, type RefObject, useCallback, useContext, useRef } from "react"
@@ -603,14 +604,6 @@ function growTarget(trigger: HTMLElement | null | undefined) {
   const rect = trigger.getBoundingClientRect()
   const visible = rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 && rect.top < window.innerHeight && rect.left < window.innerWidth
   return visible ? rect : null
-}
-
-function isVisibleColor(color: string) {
-  if (color === "transparent") return false
-  const parts = color.match(/[\d.]+%?/g) ?? []
-  const alpha = parts[3]
-  if (alpha === undefined) return true
-  return alpha.endsWith("%") ? Number.parseFloat(alpha) > 50 : Number(alpha) > 0.5
 }
 
 function applyMorph(shell: HTMLElement, trigger: HTMLElement | null | undefined) {
