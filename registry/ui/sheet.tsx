@@ -27,30 +27,32 @@ const scrimClasses = cn(
 )
 
 const mobilePanelClasses = cn(
-  "max-sm:fixed max-sm:z-50 max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[calc(100dvh-40px)] max-sm:rounded-t-xl max-sm:px-gutter max-sm:pt-3 max-sm:pb-[calc(32px+env(safe-area-inset-bottom))]",
+  "max-sm:max-h-[calc(100dvh-40px)] max-sm:rounded-t-xl max-sm:px-gutter max-sm:pt-3 max-sm:pb-[calc(32px+env(safe-area-inset-bottom))]",
   "max-sm:cursor-grab max-sm:touch-none max-sm:data-scrollable:touch-pan-y max-sm:data-dragging:cursor-grabbing max-sm:data-dragging:select-none",
-  "max-sm:transition-[translate,opacity] max-sm:duration-spring max-sm:ease-spring",
-  "max-sm:data-starting-style:translate-y-[105%] max-sm:data-ending-style:translate-y-[105%] max-sm:data-ending-style:duration-[250ms] max-sm:data-ending-style:ease-in",
-  "max-sm:motion-reduce:data-starting-style:translate-y-0 max-sm:motion-reduce:data-starting-style:opacity-0 max-sm:motion-reduce:data-ending-style:translate-y-0 max-sm:motion-reduce:data-ending-style:opacity-0",
+  "max-sm:group-data-[morph=fade]/morph:fixed max-sm:group-data-[morph=fade]/morph:z-50 max-sm:group-data-[morph=fade]/morph:inset-x-0 max-sm:group-data-[morph=fade]/morph:bottom-0",
+  "max-sm:group-data-[morph=grow]/morph:relative",
+  "max-sm:group-data-[morph=fade]/morph:data-starting-style:translate-y-[105%] max-sm:group-data-[morph=fade]/morph:data-ending-style:translate-y-[105%] max-sm:group-data-[morph=fade]/morph:data-ending-style:duration-[250ms] max-sm:group-data-[morph=fade]/morph:data-ending-style:ease-in",
+  "max-sm:group-data-[morph=fade]/morph:motion-reduce:data-starting-style:translate-y-0 max-sm:group-data-[morph=fade]/morph:motion-reduce:data-starting-style:opacity-0 max-sm:group-data-[morph=fade]/morph:motion-reduce:data-ending-style:translate-y-0 max-sm:group-data-[morph=fade]/morph:motion-reduce:data-ending-style:opacity-0",
 )
 
 const dialogShellClasses = cn(
-  "group/morph max-sm:contents sm:fixed sm:top-1/2 sm:left-1/2 sm:z-50 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:[--morph-radius-end:34px] sm:[--morph-radius-start:34px]",
-  "sm:before:pointer-events-none sm:before:absolute sm:before:inset-0 sm:before:rounded-(--morph-radius-end) sm:before:bg-(--morph-color-end) sm:before:shadow-float sm:before:content-['']",
-  "sm:before:transition-[inset,border-radius,opacity,background-color] sm:before:duration-spring sm:before:ease-spring sm:data-[morph=fade]:before:hidden",
-  "sm:has-[>[data-starting-style]]:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] sm:has-[>[data-starting-style]]:before:rounded-(--morph-radius-start) sm:has-[>[data-starting-style]]:before:bg-[var(--morph-color-start,var(--morph-color-end))] sm:has-[>[data-starting-style]]:before:transition-none",
-  "sm:has-[>[data-ending-style]]:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] sm:has-[>[data-ending-style]]:before:rounded-(--morph-radius-start) sm:has-[>[data-ending-style]]:before:bg-[var(--morph-color-start,var(--morph-color-end))] sm:has-[>[data-ending-style]]:before:opacity-0",
-  "sm:has-[>[data-ending-style]]:before:[transition:inset_350ms_var(--pb-ease-out),border-radius_350ms_var(--pb-ease-out),background-color_350ms_var(--pb-ease-out),opacity_80ms_linear_270ms]",
+  "group/morph sm:fixed sm:top-1/2 sm:left-1/2 sm:z-50 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:[--morph-radius-end:34px] sm:[--morph-radius-start:34px]",
+  "max-sm:data-[morph=fade]:contents max-sm:data-[morph=grow]:fixed max-sm:data-[morph=grow]:inset-x-0 max-sm:data-[morph=grow]:bottom-0 max-sm:data-[morph=grow]:z-50 max-sm:[--morph-radius-end:34px_34px_0_0]",
+  "before:pointer-events-none before:absolute before:inset-0 before:rounded-(--morph-radius-end) before:bg-(--morph-color-end) before:shadow-float before:content-['']",
+  "before:transition-[inset,border-radius,opacity,background-color] before:duration-spring before:ease-spring data-[morph=fade]:before:hidden",
+  "has-[>[data-starting-style]]:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] has-[>[data-starting-style]]:before:rounded-(--morph-radius-start) has-[>[data-starting-style]]:before:bg-[var(--morph-color-start,var(--morph-color-end))] has-[>[data-starting-style]]:before:transition-none",
+  "has-[>[data-ending-style]]:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] has-[>[data-ending-style]]:before:rounded-(--morph-radius-start) has-[>[data-ending-style]]:before:bg-[var(--morph-color-start,var(--morph-color-end))] has-[>[data-ending-style]]:before:opacity-0",
+  "has-[>[data-ending-style]]:before:[transition:inset_350ms_var(--pb-ease-out),border-radius_350ms_var(--pb-ease-out),background-color_350ms_var(--pb-ease-out),opacity_80ms_linear_270ms]",
 )
 
 const dialogPanelClasses = cn(
   "sm:relative sm:max-h-[calc(100dvh-48px)] sm:w-full sm:rounded-xl sm:p-6",
-  "sm:transition-[clip-path,opacity,filter,translate,scale] sm:duration-spring sm:ease-spring sm:[clip-path:inset(0_round_var(--morph-radius-end))]",
-  "sm:group-data-[morph=grow]/morph:bg-transparent sm:group-data-[morph=grow]/morph:shadow-none sm:group-data-[morph=grow]/morph:[&>*]:animate-content-in",
-  "sm:group-data-[morph=grow]/morph:data-starting-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-radius-start))] sm:group-data-[morph=grow]/morph:data-starting-style:transition-none",
-  "sm:group-data-[morph=grow]/morph:data-ending-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-radius-start))] sm:group-data-[morph=grow]/morph:data-ending-style:opacity-0 sm:group-data-[morph=grow]/morph:data-ending-style:blur-[4px]",
-  "sm:group-data-[morph=grow]/morph:data-ending-style:[transition:clip-path_350ms_var(--pb-ease-out),opacity_140ms_var(--pb-ease-out),filter_140ms_var(--pb-ease-out)]",
-  "sm:group-data-[morph=fade]/morph:[clip-path:none]",
+  "transition-[clip-path,opacity,filter,translate,scale] duration-spring ease-spring [clip-path:inset(0_round_var(--morph-radius-end))]",
+  "group-data-[morph=grow]/morph:bg-transparent group-data-[morph=grow]/morph:shadow-none group-data-[morph=grow]/morph:[&>*]:animate-content-in",
+  "group-data-[morph=grow]/morph:data-starting-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-radius-start))] group-data-[morph=grow]/morph:data-starting-style:transition-none",
+  "group-data-[morph=grow]/morph:data-ending-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-radius-start))] group-data-[morph=grow]/morph:data-ending-style:opacity-0 group-data-[morph=grow]/morph:data-ending-style:blur-[4px]",
+  "group-data-[morph=grow]/morph:data-ending-style:[transition:clip-path_350ms_var(--pb-ease-out),opacity_140ms_var(--pb-ease-out),filter_140ms_var(--pb-ease-out)]",
+  "group-data-[morph=fade]/morph:[clip-path:none]",
   "sm:group-data-[morph=fade]/morph:data-starting-style:translate-y-[4%] sm:group-data-[morph=fade]/morph:data-starting-style:scale-96 sm:group-data-[morph=fade]/morph:data-starting-style:opacity-0 sm:group-data-[morph=fade]/morph:motion-safe:data-starting-style:blur-[8px]",
   "sm:group-data-[morph=fade]/morph:data-ending-style:-translate-y-1 sm:group-data-[morph=fade]/morph:data-ending-style:scale-96 sm:group-data-[morph=fade]/morph:data-ending-style:opacity-0 sm:group-data-[morph=fade]/morph:motion-safe:data-ending-style:blur-[8px]",
   "sm:group-data-[morph=fade]/morph:data-ending-style:duration-[220ms] sm:group-data-[morph=fade]/morph:data-ending-style:ease-in",
@@ -144,7 +146,7 @@ export function SheetContent({ title, description, showClose = true, className, 
   return (
     <Dialog.Portal>
       <Dialog.Backdrop ref={scrimRef} data-slot="sheet-scrim" className={scrimClasses} />
-      <DialogShell triggerRef={context?.trigger} className="sm:w-[min(440px,calc(100%-48px))] sm:[--morph-color-end:var(--pb-bg)]">
+      <DialogShell findOrigin={(compact) => sheetOrigin(context, compact)} className="sm:w-[min(440px,calc(100%-48px))] [--morph-color-end:var(--pb-bg)]">
         <Dialog.Popup
           {...props}
           ref={panelRef}
@@ -174,14 +176,24 @@ export function SheetContent({ title, description, showClose = true, className, 
   )
 }
 
+type MorphOrigin = { element: HTMLElement | null | undefined; inheritColor: boolean }
+
 type DialogShellProps = {
-  triggerRef?: RefObject<HTMLElement | null>
+  findOrigin: (compact: boolean) => MorphOrigin | null
   className: string
   children: ReactNode
 }
 
-function DialogShell({ triggerRef, className, children }: DialogShellProps) {
-  const shellRef = useDialogMorph(triggerRef)
+function sheetOrigin(context: SheetContextValue | null, compact: boolean): MorphOrigin | null {
+  const row = context?.photoSource?.current
+  const trigger = context?.trigger?.current
+  if (compact) return row ? { element: row, inheritColor: true } : null
+  if (trigger) return { element: trigger, inheritColor: false }
+  return row ? { element: row, inheritColor: true } : null
+}
+
+function DialogShell({ findOrigin, className, children }: DialogShellProps) {
+  const shellRef = useDialogMorph(findOrigin)
   return (
     <div ref={shellRef} data-slot="dialog-shell" className={cn(dialogShellClasses, className)}>
       {children}
@@ -320,7 +332,10 @@ function ConfirmPanel({ actions, onClosed, cancelRef, triggerRef, className, chi
   return (
     <>
       <AlertDialog.Backdrop ref={scrimRef} data-slot="confirm-dialog-scrim" className={scrimClasses} />
-      <DialogShell triggerRef={triggerRef} className="sm:w-[min(400px,calc(100%-48px))] sm:[--morph-color-end:var(--pb-surface)]">
+      <DialogShell
+        findOrigin={(compact) => (compact ? null : { element: triggerRef.current, inheritColor: false })}
+        className="sm:w-[min(400px,calc(100%-48px))] [--morph-color-end:var(--pb-surface)]"
+      >
         <AlertDialog.Popup
           ref={panelRef}
           data-slot="confirm-dialog"
@@ -601,53 +616,105 @@ const resistPullUp = (offset: number) => (offset >= 0 ? offset : -Math.sqrt(-off
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)"
 const compactQuery = "(max-width: 639.98px)"
 
-function growTarget(trigger: HTMLElement | null | undefined) {
-  if (!trigger?.isConnected || trigger.closest("[inert]")) return null
+function growTarget(origin: HTMLElement | null | undefined) {
+  if (!origin?.isConnected || origin.closest("[inert]")) return null
   if (window.matchMedia(reducedMotionQuery).matches) return null
-  const rect = trigger.getBoundingClientRect()
+  const rect = unscaledRect(origin)
   const visible = rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 && rect.top < window.innerHeight && rect.left < window.innerWidth
   return visible ? rect : null
 }
 
-function applyMorph(shell: HTMLElement, trigger: HTMLElement | null | undefined) {
-  const target = growTarget(trigger)
-  if (!target || !trigger) {
+function unscaledRect(element: HTMLElement) {
+  const rect = element.getBoundingClientRect()
+  const screen = element.closest<HTMLElement>("[data-slot=sheet-push-back-screen]")
+  if (!screen) return rect
+  const matrix = new DOMMatrix(getComputedStyle(screen).transform)
+  const scale = matrix.a || 1
+  if (Math.abs(scale - 1) < 0.001 && Math.abs(matrix.f) < 0.01) return rect
+  const frame = screen.getBoundingClientRect()
+  const centerX = frame.left + frame.width / 2
+  const screenTop = frame.top
+  const left = centerX + (rect.left - centerX) / scale
+  const right = centerX + (rect.right - centerX) / scale
+  const top = screenTop - matrix.f + (rect.top - screenTop) / scale
+  const bottom = screenTop - matrix.f + (rect.bottom - screenTop) / scale
+  return new DOMRect(left, top, right - left, bottom - top)
+}
+
+function triggerRadius(origin: HTMLElement, rect: DOMRect) {
+  const capsuleRadius = Math.min(rect.width, rect.height) / 2
+  return `${Math.min(Number.parseFloat(getComputedStyle(origin).borderTopLeftRadius) || 0, capsuleRadius)}px`
+}
+
+function rowRadius(row: HTMLElement, rect: DOMRect) {
+  const own = Number.parseFloat(getComputedStyle(row).borderTopLeftRadius) || 0
+  let clip = row.parentElement
+  while (clip && clip !== document.body) {
+    const style = getComputedStyle(clip)
+    const radius = Number.parseFloat(style.borderTopLeftRadius) || 0
+    if (radius > 0 && style.overflow !== "visible") {
+      const frame = unscaledRect(clip)
+      const top = rect.top - frame.top < 1 ? radius : own
+      const bottom = frame.bottom - rect.bottom < 1 ? radius : own
+      return `${top}px ${top}px ${bottom}px ${bottom}px`
+    }
+    clip = clip.parentElement
+  }
+  return `${own}px`
+}
+
+function surfaceColor(origin: HTMLElement, inherit: boolean) {
+  let element: HTMLElement | null = origin
+  while (element) {
+    const color = getComputedStyle(element).backgroundColor
+    if (isVisibleColor(color)) return color
+    if (!inherit) return null
+    element = element.parentElement
+  }
+  return null
+}
+
+function applyMorph(shell: HTMLElement, origin: MorphOrigin | null | undefined) {
+  const element = origin?.element
+  const target = growTarget(element)
+  if (!target || !element) {
     shell.dataset.morph = "fade"
     return
   }
   const box = shell.getBoundingClientRect()
-  const capsuleRadius = Math.min(target.width, target.height) / 2
-  const radius = Math.min(Number.parseFloat(getComputedStyle(trigger).borderTopLeftRadius) || 0, capsuleRadius)
   shell.style.setProperty("--morph-top", `${target.top - box.top}px`)
   shell.style.setProperty("--morph-right", `${box.right - target.right}px`)
   shell.style.setProperty("--morph-bottom", `${box.bottom - target.bottom}px`)
   shell.style.setProperty("--morph-left", `${target.left - box.left}px`)
-  shell.style.setProperty("--morph-radius-start", `${radius}px`)
-  const color = getComputedStyle(trigger).backgroundColor
-  if (isVisibleColor(color)) shell.style.setProperty("--morph-color-start", color)
+  shell.style.setProperty("--morph-radius-start", origin.inheritColor ? rowRadius(element, target) : triggerRadius(element, target))
+  const color = surfaceColor(element, origin.inheritColor)
+  if (color) shell.style.setProperty("--morph-color-start", color)
   else shell.style.removeProperty("--morph-color-start")
   shell.dataset.morph = "grow"
 }
 
-function useDialogMorph(triggerRef: RefObject<HTMLElement | null> | undefined) {
-  return useCallback(
-    (shell: HTMLDivElement | null) => {
-      if (!shell) return
-      if (window.matchMedia(compactQuery).matches) {
-        shell.dataset.morph = "fade"
-        return
-      }
-      applyMorph(shell, triggerRef?.current)
-      const popup = shell.querySelector('[role="dialog"], [role="alertdialog"]')
-      if (!popup) return
-      const observer = new MutationObserver(() => {
-        if (popup.hasAttribute("data-ending-style")) applyMorph(shell, triggerRef?.current)
-      })
-      observer.observe(popup, { attributes: true, attributeFilter: ["data-ending-style"] })
-      return () => observer.disconnect()
-    },
-    [triggerRef],
-  )
+function holdMorphInPlace(shell: HTMLElement) {
+  for (const side of ["top", "right", "bottom", "left"]) shell.style.setProperty(`--morph-${side}`, "0px")
+  shell.style.setProperty("--morph-radius-start", "var(--morph-radius-end)")
+  shell.style.removeProperty("--morph-color-start")
+  shell.dataset.held = ""
+}
+
+function useDialogMorph(findOrigin: (compact: boolean) => MorphOrigin | null) {
+  const finder = useRef(findOrigin)
+  finder.current = findOrigin
+  return useCallback((shell: HTMLDivElement | null) => {
+    if (!shell) return
+    const compact = window.matchMedia(compactQuery)
+    applyMorph(shell, finder.current(compact.matches))
+    const popup = shell.querySelector('[role="dialog"], [role="alertdialog"]')
+    if (!popup) return
+    const observer = new MutationObserver(() => {
+      if (popup.hasAttribute("data-ending-style") && !shell.hasAttribute("data-held")) applyMorph(shell, finder.current(compact.matches))
+    })
+    observer.observe(popup, { attributes: true, attributeFilter: ["data-ending-style"] })
+    return () => observer.disconnect()
+  }, [])
 }
 
 function useDragToDismiss(context: SheetContextValue | null) {
@@ -673,9 +740,14 @@ function useDragToDismiss(context: SheetContextValue | null) {
     let tracker = createVelocityTracker()
     let settling: Settle | null = null
 
+    const mover = () => {
+      const shell = panel.closest<HTMLElement>("[data-slot=dialog-shell]")
+      return compact.matches && shell?.dataset.morph === "grow" ? shell : panel
+    }
+
     const paint = (y: number) => {
       const progress = Math.min(1, Math.max(0, y / height))
-      panel.style.translate = `0 ${y}px`
+      mover().style.translate = `0 ${y}px`
       if (scrim.current) scrim.current.style.opacity = String(1 - progress)
       writePushBack(pushBack, 1 - progress)
     }
@@ -698,17 +770,19 @@ function useDragToDismiss(context: SheetContextValue | null) {
     }
 
     const freezeStyles = () => {
-      holdLayer(panel)
-      panel.style.transition = "none"
+      const moving = mover()
+      holdLayer(moving)
+      moving.style.transition = "none"
       if (scrim.current) scrim.current.style.transition = "none"
       freezePushBack(pushBack)
     }
 
     const reset = () => {
       cancelScheduledPaint()
-      panel.style.transition = ""
-      panel.style.translate = ""
-      releaseLayer(panel)
+      const moving = mover()
+      moving.style.transition = ""
+      moving.style.translate = ""
+      releaseLayer(moving)
       if (scrim.current) {
         scrim.current.style.transition = ""
         scrim.current.style.opacity = ""
@@ -717,6 +791,8 @@ function useDragToDismiss(context: SheetContextValue | null) {
     }
 
     const close = () => {
+      const shell = panel.closest<HTMLElement>("[data-slot=dialog-shell]")
+      if (shell && mover() === shell) holdMorphInPlace(shell)
       const actions = contextRef.current?.actions.current
       if (actions) actions.close()
       else reset()
@@ -744,10 +820,19 @@ function useDragToDismiss(context: SheetContextValue | null) {
     const releaseWaitingPhoto = () => {
       if (waitingPhoto && !flight) waitingPhoto.style.visibility = ""
     }
-    const flightFrame = requestAnimationFrame(() => {
+    const beginFlight = () => {
       flightStarted = true
       if (!panel.hasAttribute("data-ending-style")) flight = startFlight()
       releaseWaitingPhoto()
+    }
+    const startingWatcher = new MutationObserver(() => {
+      if (panel.hasAttribute("data-starting-style")) return
+      startingWatcher.disconnect()
+      beginFlight()
+    })
+    const flightFrame = requestAnimationFrame(() => {
+      if (panel.hasAttribute("data-starting-style")) startingWatcher.observe(panel, { attributes: true, attributeFilter: ["data-starting-style"] })
+      else beginFlight()
     })
 
     const pushBackWhileOpen = new MutationObserver(() => {
@@ -784,7 +869,8 @@ function useDragToDismiss(context: SheetContextValue | null) {
       settling?.stop()
       settling = null
       height = panel.offsetHeight
-      const visibleOffset = Math.max(0, panel.getBoundingClientRect().top - panel.offsetTop)
+      const moving = mover()
+      const visibleOffset = Math.max(0, moving.getBoundingClientRect().top - moving.offsetTop)
       offset = visibleOffset
       startY = event.clientY - visibleOffset
       tracker = createVelocityTracker()
@@ -851,6 +937,7 @@ function useDragToDismiss(context: SheetContextValue | null) {
     return () => {
       settling?.stop()
       if (!flightStarted) cancelAnimationFrame(flightFrame)
+      startingWatcher.disconnect()
       releaseWaitingPhoto()
       flight?.abort()
       pushBackWhileOpen.disconnect()
