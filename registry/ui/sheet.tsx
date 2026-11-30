@@ -383,10 +383,12 @@ function startPhotoFlight(panel: HTMLElement, source: HTMLElement, photo: HTMLEl
   let settling: Settle | null = null
   let closing = false
 
-  const setRealVisible = (visible: boolean) => {
-    const value = visible ? "" : "hidden"
-    photo.style.visibility = value
-    source.style.visibility = value
+  const setPhotoVisible = (visible: boolean) => {
+    photo.style.visibility = visible ? "" : "hidden"
+  }
+
+  const setSourceVisible = (visible: boolean) => {
+    source.style.visibility = visible ? "" : "hidden"
   }
 
   const readRects = () => {
@@ -482,17 +484,18 @@ function startPhotoFlight(panel: HTMLElement, source: HTMLElement, photo: HTMLEl
     settling = { stop: () => cancelAnimationFrame(handle) }
   }
 
-  setRealVisible(false)
+  setPhotoVisible(false)
+  setSourceVisible(false)
   addGhost()
   place()
-  flyTo(1, () => setRealVisible(true))
+  flyTo(1, () => setPhotoVisible(true))
 
   return {
     grab() {
       if (closing || !ghost) return
       dropGhost()
       progress = 1
-      setRealVisible(true)
+      setPhotoVisible(true)
     },
     close() {
       if (closing) return
@@ -500,23 +503,23 @@ function startPhotoFlight(panel: HTMLElement, source: HTMLElement, photo: HTMLEl
       const stillInView = !photo.isConnected || rectOf(photo).y >= rectOf(panel).y - photoInViewTolerance
       if (!stillInView) {
         dropGhost()
-        setRealVisible(true)
+        setPhotoVisible(true)
+        setSourceVisible(true)
         return
       }
-      setRealVisible(false)
+      setPhotoVisible(false)
       if (!ghost) {
         progress = 1
         addGhost()
       }
       place()
-      flyTo(0, () => {
-        source.style.visibility = ""
-      })
+      flyTo(0, () => setSourceVisible(true))
     },
     abort() {
       if (closing) return
       dropGhost()
-      setRealVisible(true)
+      setPhotoVisible(true)
+      setSourceVisible(true)
     },
   }
 }
@@ -728,12 +731,24 @@ function useDragToDismiss(context: SheetContextValue | null) {
     const startFlight = () => {
       if (reducedMotion.matches) return null
       const photo = panel.querySelector<HTMLElement>("[data-slot=sheet-photo]")
-      const image = photo?.querySelector("img")
       const source = findPhotoSource(contextRef.current?.photoSource?.current ?? contextRef.current?.trigger?.current)
-      if (!photo || !image || !source || !image.complete || image.naturalWidth === 0) return null
-      return startPhotoFlight(panel, source, photo, image)
+      if (!photo || !source) return null
+      const loaded = (image: HTMLImageElement | null | undefined) => (image?.complete && image.naturalWidth > 0 ? image : null)
+      const image = loaded(photo.querySelector("img")) ?? loaded(source instanceof HTMLImageElement ? source : source.querySelector("img"))
+      return image ? startPhotoFlight(panel, source, photo, image) : null
     }
-    const flight = startFlight()
+    let flight: PhotoFlight | null = null
+    let flightStarted = false
+    const waitingPhoto = reducedMotion.matches ? null : panel.querySelector<HTMLElement>("[data-slot=sheet-photo]")
+    if (waitingPhoto) waitingPhoto.style.visibility = "hidden"
+    const releaseWaitingPhoto = () => {
+      if (waitingPhoto && !flight) waitingPhoto.style.visibility = ""
+    }
+    const flightFrame = requestAnimationFrame(() => {
+      flightStarted = true
+      if (!panel.hasAttribute("data-ending-style")) flight = startFlight()
+      releaseWaitingPhoto()
+    })
 
     const pushBackWhileOpen = new MutationObserver(() => {
       if (!panel.hasAttribute("data-ending-style")) return
@@ -835,6 +850,8 @@ function useDragToDismiss(context: SheetContextValue | null) {
     panel.addEventListener("pointercancel", onPointerEnd)
     return () => {
       settling?.stop()
+      if (!flightStarted) cancelAnimationFrame(flightFrame)
+      releaseWaitingPhoto()
       flight?.abort()
       pushBackWhileOpen.disconnect()
       cancelScheduledPaint()
