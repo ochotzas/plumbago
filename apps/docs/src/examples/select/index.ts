@@ -15,4 +15,4 @@ export const usage = `import { Select, SelectContent, SelectItem, SelectLabel, S
   </SelectContent>
 </Select>`
 
-export const examples = ["demo", "groups", "pop-up-button", "disabled"]
+export const examples = ["demo", "groups", "pop-up-button", "in-a-settings-row", "disabled"]
