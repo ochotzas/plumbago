@@ -113,8 +113,7 @@ function SheetStage() {
       <SheetTrigger render={<Button variant="secondary" />}>Edit dish</SheetTrigger>
       <SheetContent title="Edit dish" description="Changes show on the menu right away.">
         <SheetFooter>
-          <SheetClose render={<Button />}>Save</SheetClose>
-          <SheetClose render={<Button variant="secondary" />}>Cancel</SheetClose>
+          <SheetClose render={<Button size="lg" />}>Save</SheetClose>
         </SheetFooter>
       </SheetContent>
     </Sheet>

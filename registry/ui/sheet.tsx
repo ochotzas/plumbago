@@ -33,7 +33,7 @@ const mobilePanelClasses = cn(
   "max-sm:motion-reduce:data-starting-style:translate-y-0 max-sm:motion-reduce:data-starting-style:opacity-0 max-sm:motion-reduce:data-ending-style:translate-y-0 max-sm:motion-reduce:data-ending-style:opacity-0",
 )
 
-const closeHitArea = "after:absolute after:-inset-1"
+const closeHitArea = "after:absolute after:-inset-1.5"
 
 const photoSourceSelector = "[data-sheet-photo-source], [data-slot=list-row-thumb]"
 const photoGhostLayer = 60
@@ -121,7 +121,7 @@ export function SheetContent({ title, description, showClose = true, className, 
         ref={panelRef}
         data-slot="sheet"
         className={cn(
-          "group/sheet on-bg fixed z-50 flex flex-col overflow-y-auto overscroll-contain bg-bg text-ink shadow-float outline-none",
+          "group/sheet fixed z-50 [--pb-fill-field:var(--pb-surface)] [--pb-fill-secondary:var(--pb-track)] flex flex-col overflow-y-auto overscroll-contain bg-bg text-ink shadow-float outline-none",
           mobilePanelClasses,
           "sm:top-1/2 sm:left-1/2 sm:max-h-[calc(100dvh-48px)] sm:w-[min(440px,calc(100%-48px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:p-6",
           "sm:transition-[translate,scale,opacity,filter] sm:duration-spring sm:ease-spring",
@@ -171,9 +171,13 @@ export type SheetHeaderProps = Omit<ComponentProps<"div">, "className"> & {
 export function SheetHeader({ showClose = true, className, children, ...props }: SheetHeaderProps) {
   return (
     <div data-slot="sheet-header" className={cn("mb-5 flex shrink-0 items-start gap-3 max-sm:touch-none", className)} {...props}>
-      <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1.5">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col gap-1 pt-[5px]">{children}</div>
       {showClose && (
-        <Dialog.Close data-slot="sheet-close" aria-label="Close" render={<Button variant="secondary" size="icon-sm" className={closeHitArea} />}>
+        <Dialog.Close
+          data-slot="sheet-close"
+          aria-label="Close"
+          render={<Button variant="secondary" size="icon-sm" className={cn("size-8 [&_svg]:size-4", closeHitArea)} />}
+        >
           <CloseIcon />
         </Dialog.Close>
       )}
@@ -196,13 +200,7 @@ export function SheetDescription({ className, ...props }: SheetDescriptionProps)
 export type SheetFooterProps = Omit<ComponentProps<"div">, "className"> & { className?: string }
 
 export function SheetFooter({ className, ...props }: SheetFooterProps) {
-  return (
-    <div
-      data-slot="sheet-footer"
-      className={cn("mt-6 flex shrink-0 flex-col gap-3 *:w-full sm:flex-row-reverse sm:*:w-auto sm:*:flex-1", className)}
-      {...props}
-    />
-  )
+  return <div data-slot="sheet-footer" className={cn("mt-6 flex shrink-0 flex-col gap-2 *:w-full", className)} {...props} />
 }
 
 export type SheetCloseProps = Omit<Dialog.Close.Props, "className"> & { className?: string }
@@ -245,7 +243,7 @@ export function ConfirmDialog({ trigger, title, description, confirmLabel, cance
             </AlertDialog.Description>
           )}
           <div className="mt-4 flex flex-col gap-2">
-            <AlertDialog.Close render={<Button variant="destructive-solid" className="w-full" />} onClick={onConfirm}>
+            <AlertDialog.Close render={<Button variant="destructive-solid" size="lg" className="w-full" />} onClick={onConfirm}>
               {confirmLabel}
             </AlertDialog.Close>
             <AlertDialog.Close ref={cancelRef} render={<Button variant="plain" className="w-full" />}>

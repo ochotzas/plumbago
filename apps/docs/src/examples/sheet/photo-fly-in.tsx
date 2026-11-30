@@ -81,7 +81,7 @@ export default function SheetPhotoFlyIn() {
                 </SheetHeader>
                 <p className="text-body text-ink-2">{dish.description}</p>
                 <SheetFooter>
-                  <SheetClose render={<Button />}>Add to order</SheetClose>
+                  <SheetClose render={<Button size="lg" />}>Add to order</SheetClose>
                 </SheetFooter>
               </>
             )}
