@@ -1,5 +1,4 @@
 import { Select as BaseSelect } from "@base-ui/react/select"
-import { BlurSwap } from "@plumbago/lib/blur-swap"
 import { cn } from "@plumbago/lib/cn"
 import { morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
 import { ListRow } from "@plumbago/ui/island"
@@ -85,11 +84,8 @@ export function SelectTrigger({ placeholder, title, children, className, ...prop
   const { variant, items, anchor } = useContext(SelectContext)
   const titleId = useId()
   const renderValue = (value: unknown) => {
-    if (isEmpty(value) && children === undefined) {
-      return typeof placeholder === "string" ? <BlurSwap text={placeholder} /> : placeholder
-    }
-    const content = typeof children === "function" ? children(value) : (children ?? labelOf(items, value))
-    return typeof content === "string" ? <BlurSwap text={content} /> : content
+    if (isEmpty(value) && children === undefined) return placeholder
+    return typeof children === "function" ? children(value) : (children ?? labelOf(items, value))
   }
   const value = (
     <BaseSelect.Value
