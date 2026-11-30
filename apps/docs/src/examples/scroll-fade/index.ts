@@ -10,4 +10,4 @@ export const usage = `import { ScrollFade } from "@plumbago/ui/scroll-fade"
   {children}
 </ScrollFade>`
 
-export const examples = ["demo", "on-the-page", "horizontal"]
+export const examples = ["demo", "on-the-page", "horizontal", "both-ways"]

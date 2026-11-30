@@ -1,6 +1,6 @@
 import { ScrollArea } from "@base-ui/react/scroll-area"
 import { cn } from "@plumbago/lib/cn"
-import type { ComponentProps, Ref } from "react"
+import { type ComponentProps, type Ref, useCallback, useEffect, useRef } from "react"
 
 type Edge = "top" | "bottom" | "left" | "right"
 
@@ -28,43 +28,100 @@ function FadeEdge({ edge }: { edge: Edge }) {
   )
 }
 
+function FadeScrollbar({ orientation }: { orientation: "vertical" | "horizontal" }) {
+  return (
+    <ScrollArea.Scrollbar
+      data-slot="scroll-fade-scrollbar"
+      orientation={orientation}
+      className={cn(
+        "pointer-events-none z-3 flex p-0.5 opacity-0 transition-opacity duration-base ease-out",
+        "data-hovering:pointer-events-auto data-hovering:opacity-100 data-scrolling:pointer-events-auto data-scrolling:opacity-100 data-scrolling:duration-fast",
+        orientation === "vertical" ? "w-2 justify-center" : "h-2 flex-col justify-center",
+      )}
+    >
+      <ScrollArea.Thumb data-slot="scroll-fade-thumb" className={cn("rounded-full bg-ink-3", orientation === "vertical" ? "w-[3px]" : "h-[3px]")} />
+    </ScrollArea.Scrollbar>
+  )
+}
+
+function useWheelSideways(enabled: boolean) {
+  const viewport = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    const element = viewport.current
+    if (!enabled || !element) return
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return
+      const room = element.scrollWidth - element.clientWidth
+      if (room <= 0) return
+      const atStart = element.scrollLeft <= 0 && event.deltaY < 0
+      const atEnd = element.scrollLeft >= room - 1 && event.deltaY > 0
+      if (atStart || atEnd) return
+      event.preventDefault()
+      element.scrollLeft += event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * 16 : event.deltaY
+    }
+    element.addEventListener("wheel", onWheel, { passive: false })
+    return () => element.removeEventListener("wheel", onWheel)
+  }, [enabled])
+  return viewport
+}
+
 export type ScrollFadeProps = Omit<ComponentProps<typeof ScrollArea.Root>, "className"> & {
   className?: string
-  orientation?: "vertical" | "horizontal"
+  orientation?: "vertical" | "horizontal" | "both"
+  scrollbar?: boolean
   viewportClassName?: string
   viewportRef?: Ref<HTMLDivElement>
 }
 
-export function ScrollFade({ orientation = "vertical", className, viewportClassName, viewportRef, children, ...props }: ScrollFadeProps) {
-  const horizontal = orientation === "horizontal"
+export function ScrollFade({ orientation = "vertical", scrollbar = true, className, viewportClassName, viewportRef, children, ...props }: ScrollFadeProps) {
+  const vertical = orientation !== "horizontal"
+  const horizontal = orientation !== "vertical"
+  const sideways = useWheelSideways(orientation === "horizontal")
+  const setViewport = useCallback(
+    (node: HTMLDivElement | null) => {
+      sideways.current = node
+      if (typeof viewportRef === "function") viewportRef(node)
+      else if (viewportRef) viewportRef.current = node
+    },
+    [sideways, viewportRef],
+  )
+
   return (
     <ScrollArea.Root
       data-slot="scroll-fade"
-      className={cn("group/fade relative min-h-0 [--fade-bg:var(--pb-bg)] in-[.on-surface]:[--fade-bg:var(--pb-surface)]", className)}
+      className={cn(
+        "group/fade relative min-h-0 [--fade-bg:var(--pb-bg)] in-[.on-surface]:[--fade-bg:var(--pb-surface)]",
+        "after:pointer-events-none after:absolute after:inset-0 after:z-4 after:rounded-[inherit] after:content-[''] has-[[data-slot=scroll-fade-viewport]:focus-visible]:after:inset-ring-2 has-[[data-slot=scroll-fade-viewport]:focus-visible]:after:inset-ring-accent",
+        className,
+      )}
       {...props}
     >
       <ScrollArea.Viewport
-        ref={viewportRef}
+        ref={setViewport}
         data-slot="scroll-fade-viewport"
         className={cn(
-          "size-full rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-          horizontal ? "overscroll-x-contain" : "overscroll-y-contain",
+          "size-full rounded-[inherit] outline-none focus-visible:outline-none",
+          orientation === "both" ? "overscroll-contain" : horizontal ? "overscroll-x-contain" : "overscroll-y-contain",
           viewportClassName,
         )}
       >
         <ScrollArea.Content className={horizontal ? "w-max min-w-full" : undefined}>{children}</ScrollArea.Content>
       </ScrollArea.Viewport>
-      {horizontal ? (
-        <>
-          <FadeEdge edge="left" />
-          <FadeEdge edge="right" />
-        </>
-      ) : (
+      {vertical && (
         <>
           <FadeEdge edge="top" />
           <FadeEdge edge="bottom" />
         </>
       )}
+      {horizontal && (
+        <>
+          <FadeEdge edge="left" />
+          <FadeEdge edge="right" />
+        </>
+      )}
+      {scrollbar && vertical && <FadeScrollbar orientation="vertical" />}
+      {scrollbar && horizontal && <FadeScrollbar orientation="horizontal" />}
+      {scrollbar && orientation === "both" && <ScrollArea.Corner />}
     </ScrollArea.Root>
   )
 }

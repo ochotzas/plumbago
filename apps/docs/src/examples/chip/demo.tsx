@@ -1,6 +1,5 @@
 import { Chip, ChipGroup } from "@plumbago/ui/chip"
 import { Island, ListRow, ListRowSubtitle, ListRowText, ListRowTitle, ListRowValue } from "@plumbago/ui/island"
-import { ScrollFade } from "@plumbago/ui/scroll-fade"
 import { useState } from "react"
 
 const courses = ["All", "Starters", "Mains", "Desserts", "Drinks"]
@@ -20,15 +19,13 @@ export default function ChipDemo() {
   const shown = course === "All" ? dishes : dishes.filter((dish) => dish.course === course)
   return (
     <div className="flex w-full max-w-md flex-col gap-4">
-      <ScrollFade orientation="horizontal">
-        <ChipGroup className="my-0 px-0.5" value={value} onValueChange={(next) => setValue(next.length > 0 ? next : value)} aria-label="Course">
-          {courses.map((item) => (
-            <Chip key={item} value={item}>
-              {item}
-            </Chip>
-          ))}
-        </ChipGroup>
-      </ScrollFade>
+      <ChipGroup scroll value={value} onValueChange={(next) => setValue(next.length > 0 ? next : value)} aria-label="Course">
+        {courses.map((item) => (
+          <Chip key={item} value={item}>
+            {item}
+          </Chip>
+        ))}
+      </ChipGroup>
       <Island variant="list" key={course}>
         {shown.map((dish, index) => (
           <ListRow

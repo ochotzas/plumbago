@@ -1,6 +1,7 @@
 import { Toggle } from "@base-ui/react/toggle"
 import { ToggleGroup } from "@base-ui/react/toggle-group"
 import { cn } from "@plumbago/lib/cn"
+import { ScrollFade } from "@plumbago/ui/scroll-fade"
 import type { ComponentProps } from "react"
 
 export type ChipProps = Omit<ComponentProps<typeof Toggle>, "className"> & {
@@ -27,10 +28,18 @@ export function Chip({ className, ...props }: ChipProps) {
 }
 
 export type ChipGroupProps = Omit<ComponentProps<typeof ToggleGroup>, "className"> & {
+  scroll?: boolean
   className?: string
 }
 
-export function ChipGroup({ className, ...props }: ChipGroupProps) {
+export function ChipGroup({ scroll = false, className, ...props }: ChipGroupProps) {
+  if (scroll) {
+    return (
+      <ScrollFade orientation="horizontal" scrollbar={false} className="-my-2">
+        <ToggleGroup data-slot="chip-group" className={cn("flex items-center gap-2 px-0.5 py-2", className)} {...props} />
+      </ScrollFade>
+    )
+  }
   return (
     <ToggleGroup
       data-slot="chip-group"

@@ -8,7 +8,7 @@ export default function ChipInsideAnIsland() {
         <h3 className="text-headline font-semibold text-ink">Dietary needs</h3>
         <p className="text-footnote text-ink-2">Pick all that apply to this table.</p>
       </div>
-      <ChipGroup multiple defaultValue={["Vegan", "Nut free"]} aria-label="Dietary needs">
+      <ChipGroup scroll multiple defaultValue={["Vegan", "Nut free"]} aria-label="Dietary needs">
         <Chip value="Vegan">Vegan</Chip>
         <Chip value="Nut free">Nut free</Chip>
         <Chip value="Halal">Halal</Chip>
