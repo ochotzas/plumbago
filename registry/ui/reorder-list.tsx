@@ -1,7 +1,22 @@
 import { cn } from "@plumbago/lib/cn"
-import { createVelocityTracker, type Settle, settleSpring } from "@plumbago/lib/spring"
+import { createVelocityTracker, type Settle, settleSpring, springEasing } from "@plumbago/lib/spring"
 import { ListRow, type ListRowProps } from "@plumbago/ui/island"
-import { Children, type ComponentProps, createContext, isValidElement, type ReactElement, type ReactNode, useContext, useEffect, useMemo, useRef } from "react"
+import {
+  Children,
+  type ComponentProps,
+  createContext,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 import { flushSync } from "react-dom"
 
 const longPressMs = 380
@@ -13,16 +28,55 @@ const edgeZone = 90
 const edgeScrollPerFrame = 7
 const frameMs = 1000 / 60
 const highlightMs = 700
+const enterDelayMs = 100
+const slideId = "reorder-slide"
 const interactiveSelector = "button, a, input, select, textarea, [role=menuitem], [role=switch], [role=checkbox]"
 const rowSelector = "[data-slot=reorder-row]"
 const gripSelector = "[data-slot=reorder-grip]"
 
+type Presence = "present" | "entering" | "leaving"
+
 type ReorderListContextValue = { move: (index: number, delta: number) => void }
 
-type ReorderRowContextValue = { index: number; count: number }
+type ReorderRowContextValue = { index: number; count: number; presence: Presence; finish: () => void }
 
 const ReorderListContext = createContext<ReorderListContextValue | null>(null)
 const ReorderRowContext = createContext<ReorderRowContextValue | null>(null)
+
+type Entry = { key: string; node: ReactNode; leaving: boolean; entering: boolean }
+
+function keyOf(node: ReactNode, index: number) {
+  return isValidElement(node) && node.key !== null ? String(node.key) : `node-${index}`
+}
+
+function reconcile(previous: Entry[] | null, items: ReactNode[], latest: Map<string, ReactNode>) {
+  const known = new Map((previous ?? []).map((entry) => [entry.key, entry]))
+  const result: Entry[] = items.map((node, index) => {
+    const key = keyOf(node, index)
+    return { key, node, leaving: false, entering: previous === null ? false : (known.get(key)?.entering ?? true) }
+  })
+  if (!previous) return result
+  const currentKeys = new Set(result.map((entry) => entry.key))
+  let anchor: string | null = null
+  for (const entry of previous) {
+    if (currentKeys.has(entry.key)) {
+      anchor = entry.key
+      continue
+    }
+    if (!isReorderRow(entry.node)) continue
+    const at: number = anchor === null ? 0 : result.findIndex((candidate) => candidate.key === anchor) + 1
+    result.splice(at, 0, { ...entry, node: latest.get(entry.key) ?? entry.node, leaving: true })
+    anchor = entry.key
+  }
+  return result
+}
+
+function sameEntries(a: Entry[], b: Entry[]) {
+  return (
+    a.length === b.length &&
+    a.every((entry, index) => entry.key === b[index]?.key && entry.leaving === b[index]?.leaving && entry.entering === b[index]?.entering)
+  )
+}
 
 export type ReorderListProps = Omit<ComponentProps<"div">, "className" | "onReorder"> & {
   onReorder: (from: number, to: number) => void
@@ -35,6 +89,12 @@ export function ReorderList({ onReorder, className, children, ...props }: Reorde
   const controllerRef = useRef<ReorderController | null>(null)
   const onReorderRef = useRef(onReorder)
   onReorderRef.current = onReorder
+  const items = Children.toArray(children)
+  const [entries, setEntries] = useState<Entry[]>(() => reconcile(null, items, new Map()))
+  const latestNodes = useRef(new Map<string, ReactNode>())
+  const committedKeys = useRef<string[]>([])
+  const committedSignature = useRef("")
+  const topsBefore = useRef<Map<string, number> | null>(null)
 
   useEffect(() => {
     const list = listRef.current
@@ -55,8 +115,23 @@ export function ReorderList({ onReorder, className, children, ...props }: Reorde
   }, [])
 
   const listContext = useMemo<ReorderListContextValue>(() => ({ move: (index, delta) => controllerRef.current?.move(index, delta) }), [])
-  const items = Children.toArray(children)
-  const count = items.filter(isReorderRow).length
+  const merged = reconcile(entries, items, latestNodes.current)
+  latestNodes.current = new Map(items.map((node, index) => [keyOf(node, index), node]))
+  if (!sameEntries(merged, entries)) setEntries(merged)
+  topsBefore.current = controllerRef.current?.measure(committedKeys.current) ?? null
+
+  const rowEntries = merged.filter((entry) => isReorderRow(entry.node))
+  const count = rowEntries.filter((entry) => !entry.leaving).length
+  const signature = rowEntries.map((entry) => `${entry.key}${entry.leaving ? "-" : "+"}`).join("|")
+
+  useLayoutEffect(() => {
+    if (committedSignature.current === signature) return
+    committedSignature.current = signature
+    const rows = rowEntries.map((entry) => ({ key: entry.key, leaving: entry.leaving }))
+    controllerRef.current?.sync(rows, topsBefore.current)
+    committedKeys.current = rows.map((row) => row.key)
+  })
+
   let index = 0
 
   return (
@@ -68,15 +143,21 @@ export function ReorderList({ onReorder, className, children, ...props }: Reorde
         {...props}
       >
         <ReorderListContext value={listContext}>
-          {items.map((item) =>
-            isReorderRow(item) ? (
-              <ReorderRowContext key={item.key} value={{ index: index++, count }}>
-                {item}
+          {merged.map((entry) => {
+            if (!isReorderRow(entry.node)) return entry.node
+            const presence: Presence = entry.leaving ? "leaving" : entry.entering ? "entering" : "present"
+            const value: ReorderRowContextValue = {
+              index: entry.leaving ? index : index++,
+              count,
+              presence,
+              finish: () => setEntries((current) => current.filter((candidate) => !(candidate.key === entry.key && candidate.leaving))),
+            }
+            return (
+              <ReorderRowContext key={entry.key} value={value}>
+                {entry.node}
               </ReorderRowContext>
-            ) : (
-              item
-            ),
-          )}
+            )
+          })}
         </ReorderListContext>
       </div>
       <div ref={statusRef} role="status" aria-live="polite" className="sr-only" />
@@ -88,18 +169,146 @@ function isReorderRow(node: ReactNode): node is ReactElement {
   return isValidElement(node) && node.type === ReorderRow
 }
 
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+function cssMs(element: Element, name: string, fallback: number) {
+  const value = Number.parseFloat(getComputedStyle(element).getPropertyValue(name))
+  return Number.isFinite(value) ? value : fallback
+}
+
+function cssValue(element: Element, name: string, fallback: string) {
+  return getComputedStyle(element).getPropertyValue(name).trim() || fallback
+}
+
+const collapsedBox: Keyframe = { height: "0px", minHeight: "0px", paddingTop: "0px", paddingBottom: "0px" }
+const blurredOut: Keyframe = { opacity: 0, filter: "blur(8px)", transform: "translateY(-4px) scale(0.98)" }
+const blurredIn: Keyframe = { opacity: 0, filter: "blur(8px)", transform: "translateY(6px) scale(0.98)" }
+const sharp: Keyframe = { opacity: 1, filter: "blur(0px)", transform: "translateY(0px) scale(1)" }
+
+function boxOf(row: HTMLElement): Keyframe {
+  const style = getComputedStyle(row)
+  const height = `${row.offsetHeight}px`
+  return { height, minHeight: height, paddingTop: style.paddingTop, paddingBottom: style.paddingBottom }
+}
+
+function contentOf(row: HTMLElement): Keyframe {
+  const style = getComputedStyle(row)
+  return { opacity: style.opacity, filter: style.filter, transform: style.transform }
+}
+
+function useRowPresence(presence: Presence, finish: () => void, externalRef: Ref<HTMLDivElement> | undefined) {
+  const rowRef = useRef<HTMLDivElement | null>(null)
+  const previous = useRef<Presence | null>(null)
+  const running = useRef<Animation[]>([])
+  const finishRef = useRef(finish)
+  finishRef.current = finish
+
+  const setRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      rowRef.current = node
+      if (typeof externalRef === "function") externalRef(node)
+      else if (externalRef) externalRef.current = node
+    },
+    [externalRef],
+  )
+
+  useLayoutEffect(() => {
+    const row = rowRef.current
+    const before = previous.current
+    previous.current = presence
+    if (!row) return
+
+    const stopAll = () => {
+      for (const animation of running.current) animation.cancel()
+      running.current = []
+      row.style.overflow = ""
+    }
+    const track = (animation: Animation) => {
+      running.current.push(animation)
+      return animation
+    }
+    const base = cssMs(row, "--pb-dur-base", 220)
+    const duration = cssMs(row, "--pb-dur-spring", 350)
+    const spring = springEasing(row)
+    const easeIn = cssValue(row, "--pb-ease-in", "ease-in")
+    const easeOut = cssValue(row, "--pb-ease-out", "ease-out")
+    const reduced = prefersReducedMotion()
+
+    if (presence === "leaving") {
+      const from = contentOf(row)
+      const expanded = boxOf(row)
+      stopAll()
+      if (reduced) {
+        const fade = track(row.animate([{ opacity: from.opacity }, { opacity: 0 }], { duration: base, easing: easeIn, fill: "forwards" }))
+        fade.onfinish = () => finishRef.current()
+        return
+      }
+      const fade = track(row.animate([from, blurredOut], { duration: base, easing: easeIn, fill: "forwards" }))
+      fade.onfinish = () => {
+        row.style.overflow = "hidden"
+        const collapse = track(row.animate([expanded, collapsedBox], { duration, easing: spring, fill: "forwards" }))
+        collapse.onfinish = () => finishRef.current()
+      }
+      return
+    }
+
+    if (before === "leaving") {
+      const from = { ...contentOf(row), ...boxOf(row) }
+      stopAll()
+      const to = { ...sharp, ...boxOf(row) }
+      if (reduced) {
+        track(row.animate([{ opacity: from.opacity }, { opacity: 1 }], { duration: base, easing: easeOut }))
+        return
+      }
+      row.style.overflow = "hidden"
+      const restore = track(row.animate([from, to], { duration, easing: spring }))
+      restore.onfinish = () => {
+        row.style.overflow = ""
+      }
+      restore.oncancel = restore.onfinish
+      return
+    }
+
+    if (before === null && presence === "entering") {
+      if (reduced) {
+        track(row.animate([{ opacity: 0 }, { opacity: 1 }], { duration: base, easing: easeOut }))
+        return
+      }
+      row.style.overflow = "hidden"
+      const grow = track(row.animate([collapsedBox, boxOf(row)], { duration, easing: spring }))
+      grow.onfinish = () => {
+        row.style.overflow = ""
+      }
+      grow.oncancel = grow.onfinish
+      track(row.animate([blurredIn, sharp], { duration, delay: enterDelayMs, easing: spring, fill: "backwards" }))
+    }
+  }, [presence])
+
+  return setRef
+}
+
 export type ReorderRowProps = ListRowProps
 
-export function ReorderRow({ className, ...props }: ReorderRowProps) {
+export function ReorderRow({ className, ref, ...props }: ReorderRowProps) {
+  const row = useContext(ReorderRowContext)
+  const presence = row?.presence ?? "present"
+  const leaving = presence === "leaving"
+  const setRef = useRowPresence(presence, row?.finish ?? (() => undefined), ref as Ref<HTMLDivElement> | undefined)
+
   return (
     <ListRow
+      ref={setRef}
       data-slot="reorder-row"
-      data-interactive=""
+      data-leaving={leaving ? "" : undefined}
+      aria-hidden={leaving || undefined}
+      inert={leaving || undefined}
       className={cn(
         "touch-pan-y pr-1.5 select-none [-webkit-touch-callout:none]",
         "transition-[background-color,box-shadow,border-radius] duration-fast ease-out",
+        "pointer-coarse:active:bg-line",
         "data-dropping:z-30 data-lifted:z-30 data-lifted:rounded-md data-lifted:bg-surface data-lifted:shadow-float",
-        "data-lifted:hover:bg-surface data-lifted:active:bg-surface data-lifted:before:opacity-0 [[data-lifted]+&]:before:opacity-0",
+        "pointer-coarse:data-lifted:active:bg-surface data-lifted:before:opacity-0 [[data-lifted]+&]:before:opacity-0",
+        "data-leaving:pointer-events-none [[data-leaving]:first-child+&]:before:opacity-0",
         className,
       )}
       {...props}
@@ -169,11 +378,18 @@ type Lift = {
   grip: HTMLElement | null
 }
 
-type Dropping = { commit: () => void }
+type Dropping = { commit: () => void; abort: () => void }
 
 type Press = { row: HTMLElement; pointerId: number; x: number; y: number; lastY: number; timer: ReturnType<typeof setTimeout> }
 
-type ReorderController = { move: (index: number, delta: number) => void; dispose: () => void }
+type SyncRow = { key: string; leaving: boolean }
+
+type ReorderController = {
+  move: (index: number, delta: number) => void
+  measure: (keys: string[]) => Map<string, number>
+  sync: (rows: SyncRow[], topsBefore: Map<string, number> | null) => void
+  dispose: () => void
+}
 
 type ControllerInput = {
   list: HTMLElement
@@ -206,7 +422,13 @@ function createReorderController({ list, onReorder, announce }: ControllerInput)
   let press: Press | null = null
   let suppressClickUntil = 0
 
-  const getRows = () => Array.from(list.children).filter((child): child is HTMLElement => child instanceof HTMLElement && child.matches(rowSelector))
+  let suppressSlide = false
+  let pickedRow: HTMLElement | null = null
+
+  const getAllRows = () => Array.from(list.children).filter((child): child is HTMLElement => child instanceof HTMLElement && child.matches(rowSelector))
+  const getRows = () => getAllRows().filter((row) => !row.hasAttribute("data-leaving"))
+  const slidesOf = (row: HTMLElement) => row.getAnimations().filter((animation) => animation.id === slideId)
+  const slideOffset = (row: HTMLElement) => (slidesOf(row).length > 0 ? new DOMMatrixReadOnly(getComputedStyle(row).transform).m42 : 0)
 
   const paintLifted = (target: Lift) => {
     target.row.style.transform = `translateY(${target.y}px)${target.scale === 1 ? "" : ` scale(${target.scale})`}`
@@ -282,7 +504,7 @@ function createReorderController({ list, onReorder, announce }: ControllerInput)
   }
 
   const highlight = (row: HTMLElement) => {
-    row.animate([{ backgroundColor: "var(--pb-press)" }, { backgroundColor: "transparent" }], {
+    row.animate([{ boxShadow: "inset 0 0 0 100vmax var(--pb-press)" }, { boxShadow: "inset 0 0 0 100vmax transparent" }], {
       duration: highlightMs,
       easing: getComputedStyle(row).getPropertyValue("--pb-ease-out").trim() || "ease-out",
     })
@@ -296,6 +518,7 @@ function createReorderController({ list, onReorder, announce }: ControllerInput)
     const rows = getRows()
     const from = rows.indexOf(row)
     if (from < 0) return null
+    for (const item of rows) for (const slide of slidesOf(item)) slide.cancel()
     const scroller = findScroller(list)
     const reduced = reducedMotion.matches
     const target: Lift = {
@@ -382,12 +605,23 @@ function createReorderController({ list, onReorder, announce }: ControllerInput)
     let scaleSpring: Settle | null = null
     let remaining = 2
     const settle: Dropping = {
+      abort: () => {
+        if (dropping !== settle) return
+        dropping = null
+        moveSpring?.stop()
+        scaleSpring?.stop()
+        clearStyles(target.rows)
+      },
       commit: () => {
         if (dropping !== settle) return
         dropping = null
         moveSpring?.stop()
         scaleSpring?.stop()
-        if (moved) flushSync(() => onReorder(target.from, target.to))
+        if (moved) {
+          suppressSlide = true
+          flushSync(() => onReorder(target.from, target.to))
+          suppressSlide = false
+        }
         clearStyles(target.rows)
         if (keyboard) target.grip?.focus({ preventScroll: true })
         if (moved && (keyboard || reduced)) highlight(target.row)
@@ -572,13 +806,69 @@ function createReorderController({ list, onReorder, announce }: ControllerInput)
   list.addEventListener("keydown", onKeyDown)
   list.addEventListener("focusout", onFocusOut)
 
+  const cancelInteraction = () => {
+    clearPress()
+    if (lift) {
+      cancelAnimationFrame(lift.autoFrame)
+      lift.moveSpring?.stop()
+      lift.scaleSpring?.stop()
+      lift.grip?.removeAttribute("aria-pressed")
+      clearStyles(lift.rows)
+      lift = null
+    }
+    dropping?.abort()
+  }
+
   return {
+    measure(keys) {
+      const rows = getAllRows()
+      const tops = new Map<string, number>()
+      if (rows.length !== keys.length) return tops
+      keys.forEach((key, index) => {
+        const row = rows[index]
+        if (row) tops.set(key, row.offsetTop + slideOffset(row))
+      })
+      return tops
+    },
+    sync(entries, topsBefore) {
+      cancelInteraction()
+      const rows = getAllRows()
+      if (rows.length !== entries.length) return
+      const settled = entries.map((entry, index) => ({ ...entry, row: rows[index] })).filter((entry) => !entry.leaving)
+      const previousKeys = topsBefore ? Array.from(topsBefore.keys()) : []
+      const nowKeys = settled.map((entry) => entry.key)
+      const commonBefore = previousKeys.filter((key) => nowKeys.includes(key))
+      const commonNow = nowKeys.filter((key) => topsBefore?.has(key))
+      const reordered = commonBefore.some((key, index) => key !== commonNow[index])
+      for (const row of rows) for (const slide of slidesOf(row)) slide.cancel()
+      if (!reordered || !topsBefore || suppressSlide || reducedMotion.matches) return
+      const moved = settled
+        .map((entry) => ({ row: entry.row, delta: (topsBefore.get(entry.key) ?? Number.NaN) - (entry.row?.offsetTop ?? 0) }))
+        .filter((slide): slide is { row: HTMLElement; delta: number } => slide.row !== undefined && Math.abs(slide.delta) >= 0.5)
+        .sort((a, b) => Math.abs(a.delta) - Math.abs(b.delta) || (a.row === pickedRow ? 1 : b.row === pickedRow ? -1 : 0))
+      moved.forEach(({ row, delta }, layer) => {
+        const still = { backgroundColor: "var(--pb-surface)", zIndex: String(layer + 1) }
+        row.animate(
+          [
+            { ...still, transform: `translateY(${delta}px)` },
+            { ...still, transform: "translateY(0px)" },
+          ],
+          {
+            id: slideId,
+            duration: Number.parseFloat(getComputedStyle(row).getPropertyValue("--pb-dur-spring")) || 350,
+            easing: springEasing(row),
+          },
+        )
+      })
+      pickedRow = null
+    },
     move(index, delta) {
       const rows = getRows()
       const to = index + delta
       const row = rows[index]
       if (!row || to < 0 || to >= rows.length) return
       dropping?.commit()
+      pickedRow = row
       onReorder(index, to)
       highlight(row)
       announce(`Moved to ${positionMessage(to + 1, rows.length)}`)
