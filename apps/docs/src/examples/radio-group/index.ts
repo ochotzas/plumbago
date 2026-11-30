@@ -6,7 +6,8 @@ export const aliases = ["radio", "option list", "choice"]
 
 export const usage = `import { Radio, RadioGroup } from "@plumbago/ui/radio-group"
 
-<RadioGroup defaultValue="table" aria-label="Service">
+<span id="service-label">Service</span>
+<RadioGroup defaultValue="table" aria-labelledby="service-label">
   <label className="flex items-center gap-3">
     <Radio value="table" />
     Table service

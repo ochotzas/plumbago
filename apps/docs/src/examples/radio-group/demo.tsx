@@ -8,13 +8,18 @@ const services = [
 
 export default function RadioGroupDemo() {
   return (
-    <RadioGroup defaultValue="table" aria-label="Service">
-      {services.map((service) => (
-        <label key={service.value} className="flex h-11 items-center gap-3">
-          <Radio value={service.value} />
-          {service.label}
-        </label>
-      ))}
-    </RadioGroup>
+    <div className="flex flex-col gap-2">
+      <span id="service-label" className="text-footnote font-semibold text-ink-2">
+        Service
+      </span>
+      <RadioGroup defaultValue="table" aria-labelledby="service-label">
+        {services.map((service) => (
+          <label key={service.value} className="flex h-11 cursor-pointer items-center gap-3">
+            <Radio value={service.value} />
+            {service.label}
+          </label>
+        ))}
+      </RadioGroup>
+    </div>
   )
 }
