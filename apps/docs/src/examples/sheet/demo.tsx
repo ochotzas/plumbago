@@ -1,3 +1,4 @@
+import { BlurSwap } from "@plumbago/lib/blur-swap"
 import { Button } from "@plumbago/ui/button"
 import { TextField } from "@plumbago/ui/input"
 import { Island, IslandLabel, ListRow, ListRowText, ListRowTitle, ListRowValue } from "@plumbago/ui/island"
@@ -6,10 +7,11 @@ import { type FormEvent, useState } from "react"
 
 export default function SheetDemo() {
   const [open, setOpen] = useState(false)
-  const [name, setName] = useState("Burrata with blood orange")
+  const [dish, setDish] = useState({ name: "Burrata with blood orange", price: "14.50" })
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setName(String(new FormData(event.currentTarget).get("name")))
+    const form = new FormData(event.currentTarget)
+    setDish({ name: String(form.get("name")), price: Number(String(form.get("price")).replace(",", ".")).toFixed(2) })
     setOpen(false)
   }
   return (
@@ -21,9 +23,13 @@ export default function SheetDemo() {
           <Island variant="list">
             <ListRow>
               <ListRowText>
-                <ListRowTitle>{name}</ListRowTitle>
+                <ListRowTitle>
+                  <BlurSwap text={dish.name} />
+                </ListRowTitle>
               </ListRowText>
-              <ListRowValue>€14.50</ListRowValue>
+              <ListRowValue className="tabular-nums">
+                <BlurSwap text={`€${dish.price}`} />
+              </ListRowValue>
             </ListRow>
             <ListRow>
               <ListRowText>
@@ -44,8 +50,8 @@ export default function SheetDemo() {
           <SheetContent title="Edit dish" description="Changes show on the menu right away.">
             <form onSubmit={save} className="flex flex-col">
               <div className="flex flex-col gap-4">
-                <TextField label="Name" name="name" defaultValue={name} required />
-                <TextField label="Price (€)" name="price" defaultValue="14.50" inputMode="decimal" />
+                <TextField label="Name" name="name" defaultValue={dish.name} required />
+                <TextField label="Price (€)" name="price" defaultValue={dish.price} inputMode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" required />
               </div>
               <SheetFooter>
                 <Button type="submit">Save</Button>
