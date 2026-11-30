@@ -2,12 +2,15 @@ import { Separator } from "@plumbago/ui/separator"
 
 export default function SeparatorVertical() {
   return (
-    <div className="flex h-6 items-center gap-4 text-footnote font-medium text-ink-2">
-      <span>Lunch</span>
-      <Separator orientation="vertical" />
-      <span>Dinner</span>
-      <Separator orientation="vertical" />
-      <span>Drinks</span>
+    <div className="flex flex-col gap-1">
+      <h3 className="text-headline font-semibold text-ink">Casa Verde</h3>
+      <div className="flex h-4 items-center gap-2.5 text-footnote text-ink-2">
+        <span>Mediterranean</span>
+        <Separator orientation="vertical" />
+        <span>€€</span>
+        <Separator orientation="vertical" />
+        <span className="tabular-nums">0.8 km</span>
+      </div>
     </div>
   )
 }

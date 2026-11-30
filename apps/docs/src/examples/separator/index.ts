@@ -8,4 +8,4 @@ export const usage = `import { Separator } from "@plumbago/ui/separator"
 
 <Separator />`
 
-export const examples = ["demo", "vertical"]
+export const examples = ["demo", "inset", "vertical"]
