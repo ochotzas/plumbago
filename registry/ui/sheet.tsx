@@ -35,11 +35,11 @@ const mobilePanelClasses = cn(
 
 const dialogShellClasses = cn(
   "group/morph max-sm:contents sm:fixed sm:top-1/2 sm:left-1/2 sm:z-50 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:[--morph-radius-end:34px] sm:[--morph-radius-start:34px]",
-  "sm:before:pointer-events-none sm:before:absolute sm:before:inset-0 sm:before:rounded-(--morph-radius-end) sm:before:shadow-float sm:before:content-['']",
-  "sm:before:transition-[inset,border-radius,opacity] sm:before:duration-spring sm:before:ease-spring sm:data-[morph=fade]:before:hidden",
-  "sm:has-[>[data-starting-style]]:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] sm:has-[>[data-starting-style]]:before:rounded-(--morph-radius-start) sm:has-[>[data-starting-style]]:before:transition-none",
-  "sm:has-[>[data-ending-style]]:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] sm:has-[>[data-ending-style]]:before:rounded-(--morph-radius-start) sm:has-[>[data-ending-style]]:before:opacity-0",
-  "sm:has-[>[data-ending-style]]:before:[transition:inset_350ms_var(--pb-ease-out),border-radius_350ms_var(--pb-ease-out),opacity_80ms_linear_270ms]",
+  "sm:before:pointer-events-none sm:before:absolute sm:before:inset-0 sm:before:rounded-(--morph-radius-end) sm:before:bg-(--morph-color-end) sm:before:shadow-float sm:before:content-['']",
+  "sm:before:transition-[inset,border-radius,opacity,background-color] sm:before:duration-spring sm:before:ease-spring sm:data-[morph=fade]:before:hidden",
+  "sm:has-[>[data-starting-style]]:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] sm:has-[>[data-starting-style]]:before:rounded-(--morph-radius-start) sm:has-[>[data-starting-style]]:before:bg-[var(--morph-color-start,var(--morph-color-end))] sm:has-[>[data-starting-style]]:before:transition-none",
+  "sm:has-[>[data-ending-style]]:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] sm:has-[>[data-ending-style]]:before:rounded-(--morph-radius-start) sm:has-[>[data-ending-style]]:before:bg-[var(--morph-color-start,var(--morph-color-end))] sm:has-[>[data-ending-style]]:before:opacity-0",
+  "sm:has-[>[data-ending-style]]:before:[transition:inset_350ms_var(--pb-ease-out),border-radius_350ms_var(--pb-ease-out),background-color_350ms_var(--pb-ease-out),opacity_80ms_linear_270ms]",
 )
 
 const dialogPanelClasses = cn(
@@ -143,7 +143,7 @@ export function SheetContent({ title, description, showClose = true, className, 
   return (
     <Dialog.Portal>
       <Dialog.Backdrop ref={scrimRef} data-slot="sheet-scrim" className={scrimClasses} />
-      <DialogShell triggerRef={context?.trigger} className="sm:w-[min(440px,calc(100%-48px))] sm:before:bg-bg">
+      <DialogShell triggerRef={context?.trigger} className="sm:w-[min(440px,calc(100%-48px))] sm:[--morph-color-end:var(--pb-bg)]">
         <Dialog.Popup
           {...props}
           ref={panelRef}
@@ -319,7 +319,7 @@ function ConfirmPanel({ actions, onClosed, cancelRef, triggerRef, className, chi
   return (
     <>
       <AlertDialog.Backdrop ref={scrimRef} data-slot="confirm-dialog-scrim" className={scrimClasses} />
-      <DialogShell triggerRef={triggerRef} className="sm:w-[min(400px,calc(100%-48px))] sm:before:bg-surface">
+      <DialogShell triggerRef={triggerRef} className="sm:w-[min(400px,calc(100%-48px))] sm:[--morph-color-end:var(--pb-surface)]">
         <AlertDialog.Popup
           ref={panelRef}
           data-slot="confirm-dialog"
@@ -605,6 +605,14 @@ function growTarget(trigger: HTMLElement | null | undefined) {
   return visible ? rect : null
 }
 
+function isVisibleColor(color: string) {
+  if (color === "transparent") return false
+  const parts = color.match(/[\d.]+%?/g) ?? []
+  const alpha = parts[3]
+  if (alpha === undefined) return true
+  return alpha.endsWith("%") ? Number.parseFloat(alpha) > 50 : Number(alpha) > 0.5
+}
+
 function applyMorph(shell: HTMLElement, trigger: HTMLElement | null | undefined) {
   const target = growTarget(trigger)
   if (!target || !trigger) {
@@ -619,6 +627,9 @@ function applyMorph(shell: HTMLElement, trigger: HTMLElement | null | undefined)
   shell.style.setProperty("--morph-bottom", `${box.bottom - target.bottom}px`)
   shell.style.setProperty("--morph-left", `${target.left - box.left}px`)
   shell.style.setProperty("--morph-radius-start", `${radius}px`)
+  const color = getComputedStyle(trigger).backgroundColor
+  if (isVisibleColor(color)) shell.style.setProperty("--morph-color-start", color)
+  else shell.style.removeProperty("--morph-color-start")
   shell.dataset.morph = "grow"
 }
 
