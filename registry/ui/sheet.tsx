@@ -21,16 +21,39 @@ const pullUpResistance = 4
 const dragIgnoredTargets = "input, textarea, select, button, a, label, [contenteditable], [data-sheet-no-drag]"
 
 const scrimClasses = cn(
-  "fixed inset-0 z-50 bg-scrim backdrop-blur-[6px] [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none",
+  "fixed inset-0 z-50 bg-scrim sm:backdrop-blur-[6px] sm:[@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none",
   "transition-opacity duration-base ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:ease-in",
 )
 
 const mobilePanelClasses = cn(
-  "max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[calc(100dvh-40px)] max-sm:rounded-t-xl max-sm:px-gutter max-sm:pt-3 max-sm:pb-[calc(32px+env(safe-area-inset-bottom))]",
+  "max-sm:fixed max-sm:z-50 max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[calc(100dvh-40px)] max-sm:rounded-t-xl max-sm:px-gutter max-sm:pt-3 max-sm:pb-[calc(32px+env(safe-area-inset-bottom))]",
   "max-sm:cursor-grab max-sm:touch-none max-sm:data-scrollable:touch-pan-y max-sm:data-dragging:cursor-grabbing max-sm:data-dragging:select-none",
   "max-sm:transition-[translate,opacity] max-sm:duration-spring max-sm:ease-spring",
   "max-sm:data-starting-style:translate-y-[105%] max-sm:data-ending-style:translate-y-[105%] max-sm:data-ending-style:duration-[250ms] max-sm:data-ending-style:ease-in",
   "max-sm:motion-reduce:data-starting-style:translate-y-0 max-sm:motion-reduce:data-starting-style:opacity-0 max-sm:motion-reduce:data-ending-style:translate-y-0 max-sm:motion-reduce:data-ending-style:opacity-0",
+)
+
+const dialogShellClasses = cn(
+  "group/morph max-sm:contents sm:fixed sm:top-1/2 sm:left-1/2 sm:z-50 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:[--morph-radius-end:34px] sm:[--morph-radius-start:34px]",
+  "sm:before:pointer-events-none sm:before:absolute sm:before:inset-0 sm:before:rounded-(--morph-radius-end) sm:before:shadow-float sm:before:content-['']",
+  "sm:before:transition-[inset,border-radius,opacity] sm:before:duration-spring sm:before:ease-spring sm:data-[morph=fade]:before:hidden",
+  "sm:has-[>[data-starting-style]]:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] sm:has-[>[data-starting-style]]:before:rounded-(--morph-radius-start) sm:has-[>[data-starting-style]]:before:transition-none",
+  "sm:has-[>[data-ending-style]]:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] sm:has-[>[data-ending-style]]:before:rounded-(--morph-radius-start) sm:has-[>[data-ending-style]]:before:opacity-0",
+  "sm:has-[>[data-ending-style]]:before:[transition:inset_350ms_var(--pb-ease-out),border-radius_350ms_var(--pb-ease-out),opacity_80ms_linear_270ms]",
+)
+
+const dialogPanelClasses = cn(
+  "sm:relative sm:max-h-[calc(100dvh-48px)] sm:w-full sm:rounded-xl sm:p-6",
+  "sm:transition-[clip-path,opacity,filter,translate,scale] sm:duration-spring sm:ease-spring sm:[clip-path:inset(0_round_var(--morph-radius-end))]",
+  "sm:group-data-[morph=grow]/morph:bg-transparent sm:group-data-[morph=grow]/morph:shadow-none sm:group-data-[morph=grow]/morph:[&>*]:animate-content-in",
+  "sm:group-data-[morph=grow]/morph:data-starting-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-radius-start))] sm:group-data-[morph=grow]/morph:data-starting-style:transition-none",
+  "sm:group-data-[morph=grow]/morph:data-ending-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-radius-start))] sm:group-data-[morph=grow]/morph:data-ending-style:opacity-0 sm:group-data-[morph=grow]/morph:data-ending-style:blur-[4px]",
+  "sm:group-data-[morph=grow]/morph:data-ending-style:[transition:clip-path_350ms_var(--pb-ease-out),opacity_140ms_var(--pb-ease-out),filter_140ms_var(--pb-ease-out)]",
+  "sm:group-data-[morph=fade]/morph:[clip-path:none]",
+  "sm:group-data-[morph=fade]/morph:data-starting-style:translate-y-[4%] sm:group-data-[morph=fade]/morph:data-starting-style:scale-96 sm:group-data-[morph=fade]/morph:data-starting-style:opacity-0 sm:group-data-[morph=fade]/morph:motion-safe:data-starting-style:blur-[8px]",
+  "sm:group-data-[morph=fade]/morph:data-ending-style:-translate-y-1 sm:group-data-[morph=fade]/morph:data-ending-style:scale-96 sm:group-data-[morph=fade]/morph:data-ending-style:opacity-0 sm:group-data-[morph=fade]/morph:motion-safe:data-ending-style:blur-[8px]",
+  "sm:group-data-[morph=fade]/morph:data-ending-style:duration-[220ms] sm:group-data-[morph=fade]/morph:data-ending-style:ease-in",
+  "sm:group-data-[morph=fade]/morph:motion-reduce:data-starting-style:translate-y-0 sm:group-data-[morph=fade]/morph:motion-reduce:data-starting-style:scale-100 sm:group-data-[morph=fade]/morph:motion-reduce:data-ending-style:translate-y-0 sm:group-data-[morph=fade]/morph:motion-reduce:data-ending-style:scale-100",
 )
 
 const closeHitArea = "after:absolute after:-inset-1.5"
@@ -72,15 +95,19 @@ export function SheetPushBack({ className, children, ...props }: SheetPushBackPr
       <div
         data-slot="sheet-push-back-screen"
         className={cn(
-          "origin-top overflow-clip bg-bg",
-          "max-sm:in-data-sheet-open:[transform:translateY(calc(var(--sheet-progress,0)*14px))_scale(calc(1-var(--sheet-progress,0)*0.08))]",
-          "max-sm:in-data-sheet-open:rounded-[calc(var(--sheet-progress,0)*26px)] max-sm:in-data-sheet-open:[filter:brightness(calc(1-var(--sheet-progress,0)*0.25))]",
-          "max-sm:transition-[transform,filter,border-radius] max-sm:duration-spring max-sm:ease-spring",
-          "max-sm:in-data-sheet-dragging:transition-none max-sm:motion-reduce:in-data-sheet-open:transform-none max-sm:motion-reduce:in-data-sheet-open:rounded-none max-sm:motion-reduce:duration-base",
+          "relative origin-top overflow-clip bg-bg",
+          "max-sm:transition-[transform,border-radius] max-sm:duration-spring max-sm:ease-spring",
+          "max-sm:in-data-sheet-open:[transform:translateY(14px)_scale(0.92)] max-sm:in-data-sheet-open:rounded-[26px]",
+          "max-sm:motion-reduce:in-data-sheet-open:transform-none max-sm:motion-reduce:in-data-sheet-open:rounded-none max-sm:motion-reduce:duration-base",
           className,
         )}
       >
         {children}
+        <div
+          data-slot="sheet-push-back-dim"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-40 bg-black opacity-0 max-sm:transition-opacity max-sm:duration-spring max-sm:ease-spring max-sm:in-data-sheet-open:opacity-25 max-sm:motion-reduce:duration-base"
+        />
       </div>
     </div>
   )
@@ -116,35 +143,48 @@ export function SheetContent({ title, description, showClose = true, className, 
   return (
     <Dialog.Portal>
       <Dialog.Backdrop ref={scrimRef} data-slot="sheet-scrim" className={scrimClasses} />
-      <Dialog.Popup
-        {...props}
-        ref={panelRef}
-        data-slot="sheet"
-        className={cn(
-          "group/sheet fixed z-50 [--pb-fill-field:var(--pb-surface)] [--pb-fill-secondary:var(--pb-track)] flex flex-col overflow-y-auto overscroll-contain bg-bg text-ink shadow-float outline-none",
-          mobilePanelClasses,
-          "sm:top-1/2 sm:left-1/2 sm:max-h-[calc(100dvh-48px)] sm:w-[min(440px,calc(100%-48px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:p-6",
-          "sm:transition-[translate,scale,opacity,filter] sm:duration-spring sm:ease-spring",
-          "sm:data-starting-style:-translate-y-[46%] sm:data-starting-style:scale-96 sm:data-starting-style:opacity-0 sm:motion-safe:data-starting-style:blur-[8px]",
-          "sm:data-ending-style:-translate-y-[calc(50%+4px)] sm:data-ending-style:scale-96 sm:data-ending-style:opacity-0 sm:motion-safe:data-ending-style:blur-[8px] sm:data-ending-style:duration-[220ms] sm:data-ending-style:ease-in",
-          "sm:motion-reduce:data-starting-style:-translate-y-1/2 sm:motion-reduce:data-starting-style:scale-100 sm:motion-reduce:data-ending-style:-translate-y-1/2 sm:motion-reduce:data-ending-style:scale-100",
-          className,
-        )}
-      >
-        <div
-          data-slot="sheet-grabber"
-          aria-hidden="true"
-          className="relative z-10 mx-auto mb-4 h-[5px] w-9 shrink-0 touch-none rounded-full bg-track group-has-data-[slot=sheet-photo]/sheet:bg-surface/80 sm:hidden"
-        />
-        {title !== undefined && (
-          <SheetHeader showClose={showClose}>
-            <SheetTitle>{title}</SheetTitle>
-            {description !== undefined && <SheetDescription>{description}</SheetDescription>}
-          </SheetHeader>
-        )}
-        {children}
-      </Dialog.Popup>
+      <DialogShell triggerRef={context?.trigger} className="sm:w-[min(440px,calc(100%-48px))] sm:before:bg-bg">
+        <Dialog.Popup
+          {...props}
+          ref={panelRef}
+          data-slot="sheet"
+          className={cn(
+            "group/sheet [--pb-fill-field:var(--pb-surface)] [--pb-fill-secondary:var(--pb-track)] flex flex-col overflow-y-auto overscroll-contain bg-bg text-ink shadow-float outline-none",
+            mobilePanelClasses,
+            dialogPanelClasses,
+            className,
+          )}
+        >
+          <div
+            data-slot="sheet-grabber"
+            aria-hidden="true"
+            className="relative z-10 mx-auto mb-4 h-[5px] w-9 shrink-0 touch-none rounded-full bg-track group-has-data-[slot=sheet-photo]/sheet:bg-surface/80 sm:hidden"
+          />
+          {title !== undefined && (
+            <SheetHeader showClose={showClose}>
+              <SheetTitle>{title}</SheetTitle>
+              {description !== undefined && <SheetDescription>{description}</SheetDescription>}
+            </SheetHeader>
+          )}
+          {children}
+        </Dialog.Popup>
+      </DialogShell>
     </Dialog.Portal>
+  )
+}
+
+type DialogShellProps = {
+  triggerRef?: RefObject<HTMLElement | null>
+  className: string
+  children: ReactNode
+}
+
+function DialogShell({ triggerRef, className, children }: DialogShellProps) {
+  const shellRef = useDialogMorph(triggerRef)
+  return (
+    <div ref={shellRef} data-slot="dialog-shell" className={cn(dialogShellClasses, className)}>
+      {children}
+    </div>
   )
 }
 
@@ -221,6 +261,7 @@ export type ConfirmDialogProps = Omit<AlertDialog.Root.Props, "children"> & {
 
 export function ConfirmDialog({ trigger, title, description, confirmLabel, cancelLabel = "Cancel", onConfirm, className, ...props }: ConfirmDialogProps) {
   const cancelRef = useRef<HTMLButtonElement | null>(null)
+  const triggerRef = useRef<HTMLElement | null>(null)
   const ownActions = useRef<AlertDialog.Root.Actions | null>(null)
   const onClosed = useRef<(() => void) | null>(null)
   const { actionsRef, onOpenChangeComplete, ...rootProps } = props
@@ -231,9 +272,17 @@ export function ConfirmDialog({ trigger, title, description, confirmLabel, cance
   }
   return (
     <AlertDialog.Root actionsRef={actions} onOpenChangeComplete={handleOpenChangeComplete} {...rootProps}>
-      {trigger && <AlertDialog.Trigger data-slot="confirm-dialog-trigger" render={trigger} />}
+      {trigger && (
+        <AlertDialog.Trigger
+          data-slot="confirm-dialog-trigger"
+          render={trigger}
+          onClick={(event) => {
+            triggerRef.current = event.currentTarget
+          }}
+        />
+      )}
       <AlertDialog.Portal>
-        <ConfirmPanel actions={actions} onClosed={onClosed} cancelRef={cancelRef} className={className}>
+        <ConfirmPanel actions={actions} onClosed={onClosed} cancelRef={cancelRef} triggerRef={triggerRef} className={className}>
           <AlertDialog.Title data-slot="confirm-dialog-title" className="text-headline font-semibold text-ink">
             {title}
           </AlertDialog.Title>
@@ -260,33 +309,27 @@ type ConfirmPanelProps = {
   actions: RefObject<Closer | null>
   onClosed: RefObject<(() => void) | null>
   cancelRef: RefObject<HTMLButtonElement | null>
+  triggerRef: RefObject<HTMLElement | null>
   className?: string
   children: ReactNode
 }
 
-function ConfirmPanel({ actions, onClosed, cancelRef, className, children }: ConfirmPanelProps) {
+function ConfirmPanel({ actions, onClosed, cancelRef, triggerRef, className, children }: ConfirmPanelProps) {
   const { scrimRef, panelRef } = useDragToDismiss({ actions, onClosed })
   return (
     <>
       <AlertDialog.Backdrop ref={scrimRef} data-slot="confirm-dialog-scrim" className={scrimClasses} />
-      <AlertDialog.Popup
-        ref={panelRef}
-        data-slot="confirm-dialog"
-        initialFocus={cancelRef}
-        className={cn(
-          "on-surface fixed z-50 flex flex-col gap-2 bg-surface text-ink shadow-float outline-none",
-          mobilePanelClasses,
-          "sm:top-1/2 sm:left-1/2 sm:w-[min(400px,calc(100%-48px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:p-6",
-          "sm:transition-[translate,scale,opacity,filter] sm:duration-spring sm:ease-spring",
-          "sm:data-starting-style:-translate-y-[46%] sm:data-starting-style:scale-96 sm:data-starting-style:opacity-0 sm:motion-safe:data-starting-style:blur-[8px]",
-          "sm:data-ending-style:-translate-y-[calc(50%+4px)] sm:data-ending-style:scale-96 sm:data-ending-style:opacity-0 sm:motion-safe:data-ending-style:blur-[8px] sm:data-ending-style:duration-[220ms] sm:data-ending-style:ease-in",
-          "sm:motion-reduce:data-starting-style:-translate-y-1/2 sm:motion-reduce:data-starting-style:scale-100 sm:motion-reduce:data-ending-style:-translate-y-1/2 sm:motion-reduce:data-ending-style:scale-100",
-          className,
-        )}
-      >
-        <div data-slot="confirm-dialog-grabber" aria-hidden="true" className="mx-auto mb-2 h-[5px] w-9 shrink-0 touch-none rounded-full bg-track sm:hidden" />
-        {children}
-      </AlertDialog.Popup>
+      <DialogShell triggerRef={triggerRef} className="sm:w-[min(400px,calc(100%-48px))] sm:before:bg-surface">
+        <AlertDialog.Popup
+          ref={panelRef}
+          data-slot="confirm-dialog"
+          initialFocus={cancelRef}
+          className={cn("on-surface flex flex-col gap-2 bg-surface text-ink shadow-float outline-none", mobilePanelClasses, dialogPanelClasses, className)}
+        >
+          <div data-slot="confirm-dialog-grabber" aria-hidden="true" className="mx-auto mb-2 h-[5px] w-9 shrink-0 touch-none rounded-full bg-track sm:hidden" />
+          {children}
+        </AlertDialog.Popup>
+      </DialogShell>
     </>
   )
 }
@@ -345,10 +388,14 @@ function startPhotoFlight(panel: HTMLElement, source: HTMLElement, photo: HTMLEl
     source.style.visibility = value
   }
 
-  const place = () => {
-    if (!ghost) return
+  const readRects = () => {
     if (source.isConnected) lastSource = rectOf(source)
     if (photo.isConnected) lastPhoto = rectOf(photo)
+  }
+
+  const place = () => {
+    if (!ghost) return
+    readRects()
     const t = Math.min(1, Math.max(0, progress))
     const rect = lerpRect(lastSource, lastPhoto, t)
     const scale = Math.max(rect.w / base.w, rect.h / base.h)
@@ -378,7 +425,7 @@ function startPhotoFlight(panel: HTMLElement, source: HTMLElement, photo: HTMLEl
       objectFit: "cover",
       transformOrigin: "0 0",
       pointerEvents: "none",
-      willChange: "transform",
+      willChange: "transform, clip-path",
       zIndex: String(photoGhostLayer),
     })
     document.body.appendChild(clone)
@@ -475,13 +522,126 @@ function startPhotoFlight(panel: HTMLElement, source: HTMLElement, photo: HTMLEl
 
 const root = () => document.documentElement
 
-const setPushBack = (progress: number) => root().style.setProperty("--sheet-progress", String(progress))
+const pushBackFade = 0.25
+const pushBackLift = 14
+const pushBackShrink = 0.08
+const layerReleaseDelay = 500
+
+const layerTimers = new WeakMap<HTMLElement, number>()
+
+const holdLayer = (element: HTMLElement) => {
+  window.clearTimeout(layerTimers.get(element))
+  element.style.willChange = "transform"
+}
+
+const releaseLayer = (element: HTMLElement, delay = layerReleaseDelay) => {
+  window.clearTimeout(layerTimers.get(element))
+  layerTimers.set(
+    element,
+    window.setTimeout(() => {
+      element.style.willChange = ""
+    }, delay),
+  )
+}
+
+type PushBackLayers = { screens: HTMLElement[]; dims: HTMLElement[] }
+
+const findPushBackLayers = (): PushBackLayers => ({
+  screens: Array.from(document.querySelectorAll<HTMLElement>("[data-slot=sheet-push-back-screen]")),
+  dims: Array.from(document.querySelectorAll<HTMLElement>("[data-slot=sheet-push-back-dim]")),
+})
 
 const setPushBackActive = (active: boolean) => root().toggleAttribute("data-sheet-open", active)
 
-const setPushBackDragging = (dragging: boolean) => root().toggleAttribute("data-sheet-dragging", dragging)
+const pushBackTransform = (progress: number) => `translateY(${progress * pushBackLift}px) scale(${1 - progress * pushBackShrink})`
+
+const writePushBack = ({ screens, dims }: PushBackLayers, progress: number) => {
+  const transform = pushBackTransform(progress)
+  const opacity = String(progress * pushBackFade)
+  for (const screen of screens) screen.style.transform = transform
+  for (const dim of dims) dim.style.opacity = opacity
+}
+
+const freezePushBack = ({ screens, dims }: PushBackLayers) => {
+  for (const element of [...screens, ...dims]) {
+    holdLayer(element)
+    element.style.transition = "none"
+  }
+}
+
+const unwindPushBack = (layers: PushBackLayers, radiusTransition = "") => {
+  for (const screen of layers.screens) {
+    screen.style.transition = radiusTransition
+    screen.style.borderRadius = "0px"
+  }
+  for (const dim of layers.dims) dim.style.transition = ""
+  writePushBack(layers, 0)
+}
+
+const clearPushBack = ({ screens, dims }: PushBackLayers) => {
+  for (const screen of screens) {
+    screen.style.transition = ""
+    screen.style.transform = ""
+    screen.style.borderRadius = ""
+    releaseLayer(screen)
+  }
+  for (const dim of dims) {
+    dim.style.transition = ""
+    dim.style.opacity = ""
+    releaseLayer(dim)
+  }
+}
 
 const resistPullUp = (offset: number) => (offset >= 0 ? offset : -Math.sqrt(-offset) * pullUpResistance)
+
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)"
+const compactQuery = "(max-width: 639.98px)"
+
+function growTarget(trigger: HTMLElement | null | undefined) {
+  if (!trigger?.isConnected || trigger.closest("[inert]")) return null
+  if (window.matchMedia(reducedMotionQuery).matches) return null
+  const rect = trigger.getBoundingClientRect()
+  const visible = rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 && rect.top < window.innerHeight && rect.left < window.innerWidth
+  return visible ? rect : null
+}
+
+function applyMorph(shell: HTMLElement, trigger: HTMLElement | null | undefined) {
+  const target = growTarget(trigger)
+  if (!target || !trigger) {
+    shell.dataset.morph = "fade"
+    return
+  }
+  const box = shell.getBoundingClientRect()
+  const capsuleRadius = Math.min(target.width, target.height) / 2
+  const radius = Math.min(Number.parseFloat(getComputedStyle(trigger).borderTopLeftRadius) || 0, capsuleRadius)
+  shell.style.setProperty("--morph-top", `${target.top - box.top}px`)
+  shell.style.setProperty("--morph-right", `${box.right - target.right}px`)
+  shell.style.setProperty("--morph-bottom", `${box.bottom - target.bottom}px`)
+  shell.style.setProperty("--morph-left", `${target.left - box.left}px`)
+  shell.style.setProperty("--morph-radius-start", `${radius}px`)
+  shell.dataset.morph = "grow"
+}
+
+function useDialogMorph(triggerRef: RefObject<HTMLElement | null> | undefined) {
+  return useCallback(
+    (shell: HTMLDivElement | null) => {
+      if (!shell) return
+      if (window.matchMedia(compactQuery).matches) {
+        shell.dataset.morph = "fade"
+        return
+      }
+      applyMorph(shell, triggerRef?.current)
+      const popup = shell.querySelector('[role="dialog"], [role="alertdialog"]')
+      if (!popup) return
+      const observer = new MutationObserver(() => {
+        if (popup.hasAttribute("data-ending-style")) applyMorph(shell, triggerRef?.current)
+      })
+      observer.observe(popup, { attributes: true, attributeFilter: ["data-ending-style"] })
+      return () => observer.disconnect()
+    },
+    [triggerRef],
+  )
+}
 
 function useDragToDismiss(context: SheetContextValue | null) {
   const scrim = useRef<HTMLDivElement | null>(null)
@@ -494,34 +654,59 @@ function useDragToDismiss(context: SheetContextValue | null) {
 
   const panelRef = useCallback((panel: HTMLDivElement | null) => {
     if (!panel) return
-    const compact = window.matchMedia("(max-width: 639.98px)")
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const compact = window.matchMedia(compactQuery)
+    const reducedMotion = window.matchMedia(reducedMotionQuery)
+    const pushBack = compact.matches ? findPushBackLayers() : { screens: [], dims: [] }
     let pointerId: number | null = null
     let startY = 0
     let offset = 0
+    let height = 0
+    let pendingY: number | null = null
+    let paintFrame = 0
     let tracker = createVelocityTracker()
     let settling: Settle | null = null
 
     const paint = (y: number) => {
-      const progress = Math.min(1, Math.max(0, y / panel.offsetHeight))
-      panel.style.transition = "none"
+      const progress = Math.min(1, Math.max(0, y / height))
       panel.style.translate = `0 ${y}px`
-      setPushBackDragging(true)
-      setPushBack(1 - progress)
-      if (scrim.current) {
-        scrim.current.style.transition = "none"
-        scrim.current.style.opacity = String(1 - progress)
-      }
+      if (scrim.current) scrim.current.style.opacity = String(1 - progress)
+      writePushBack(pushBack, 1 - progress)
+    }
+
+    const schedulePaint = (y: number) => {
+      pendingY = y
+      if (paintFrame) return
+      paintFrame = requestAnimationFrame(() => {
+        paintFrame = 0
+        if (pendingY === null) return
+        paint(pendingY)
+        pendingY = null
+      })
+    }
+
+    const cancelScheduledPaint = () => {
+      cancelAnimationFrame(paintFrame)
+      paintFrame = 0
+      pendingY = null
+    }
+
+    const freezeStyles = () => {
+      holdLayer(panel)
+      panel.style.transition = "none"
+      if (scrim.current) scrim.current.style.transition = "none"
+      freezePushBack(pushBack)
     }
 
     const reset = () => {
-      setPushBackDragging(false)
+      cancelScheduledPaint()
       panel.style.transition = ""
       panel.style.translate = ""
+      releaseLayer(panel)
       if (scrim.current) {
         scrim.current.style.transition = ""
         scrim.current.style.opacity = ""
       }
+      clearPushBack(pushBack)
     }
 
     const close = () => {
@@ -547,13 +732,22 @@ function useDragToDismiss(context: SheetContextValue | null) {
     const flight = startFlight()
 
     const pushBackWhileOpen = new MutationObserver(() => {
-      if (panel.hasAttribute("data-ending-style")) flight?.close()
-      if (panel.hasAttribute("data-ending-style") && !panel.hasAttribute("data-dragging")) setPushBack(0)
+      if (!panel.hasAttribute("data-ending-style")) return
+      flight?.close()
+      if (panel.hasAttribute("data-dragging")) return
+      holdLayer(panel)
+      releaseLayer(panel, 400)
+      unwindPushBack(pushBack)
     })
     pushBackWhileOpen.observe(panel, { attributes: true, attributeFilter: ["data-ending-style"] })
     if (compact.matches) {
       setPushBackActive(true)
-      setPushBack(1)
+      holdLayer(panel)
+      releaseLayer(panel)
+      for (const element of [...pushBack.screens, ...pushBack.dims]) {
+        holdLayer(element)
+        releaseLayer(element)
+      }
     }
 
     const markScrollable = () => {
@@ -570,6 +764,7 @@ function useDragToDismiss(context: SheetContextValue | null) {
       if (panel.scrollTop > 0) return
       settling?.stop()
       settling = null
+      height = panel.offsetHeight
       const visibleOffset = Math.max(0, panel.getBoundingClientRect().top - panel.offsetTop)
       offset = visibleOffset
       startY = event.clientY - visibleOffset
@@ -579,6 +774,7 @@ function useDragToDismiss(context: SheetContextValue | null) {
       flight?.grab()
       panel.setPointerCapture(event.pointerId)
       panel.setAttribute("data-dragging", "")
+      freezeStyles()
       paint(visibleOffset)
     }
 
@@ -586,24 +782,31 @@ function useDragToDismiss(context: SheetContextValue | null) {
       if (event.pointerId !== pointerId) return
       tracker.add(event.clientY)
       offset = event.clientY - startY
-      paint(resistPullUp(offset))
+      schedulePaint(resistPullUp(offset))
     }
 
     const onPointerEnd = (event: PointerEvent) => {
       if (event.pointerId !== pointerId) return
       pointerId = null
+      cancelScheduledPaint()
       panel.removeAttribute("data-dragging")
       const velocity = tracker.velocity()
-      const height = panel.offsetHeight
       const flungDown = velocity > flingSpeed
       const pulledFarEnough = offset > height / 3 && velocity > -flingSpeed
       const dismiss = event.type === "pointerup" && (flungDown || pulledFarEnough)
       const from = resistPullUp(offset)
-      if (dismiss) flight?.close()
+      if (dismiss) {
+        flight?.close()
+        for (const screen of pushBack.screens) {
+          screen.style.transition = "border-radius 250ms var(--pb-ease-out)"
+          screen.style.borderRadius = "0px"
+        }
+      }
       if (reducedMotion.matches) {
-        if (dismiss) close()
-        else {
-          setPushBack(1)
+        if (dismiss) {
+          unwindPushBack(pushBack)
+          close()
+        } else {
           reset()
         }
         return
@@ -630,8 +833,8 @@ function useDragToDismiss(context: SheetContextValue | null) {
       settling?.stop()
       flight?.abort()
       pushBackWhileOpen.disconnect()
-      setPushBackDragging(false)
-      setPushBack(0)
+      cancelScheduledPaint()
+      clearPushBack(pushBack)
       setPushBackActive(false)
       sizeObserver.disconnect()
       panel.removeEventListener("pointerdown", onPointerDown)
