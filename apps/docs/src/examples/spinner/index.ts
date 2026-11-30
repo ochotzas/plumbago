@@ -6,6 +6,6 @@ export const aliases = ["loading", "busy", "wait"]
 
 export const usage = `import { Spinner } from "@plumbago/ui/spinner"
 
-<Spinner label="Saving" />`
+<Spinner label="Saving the menu" active={saving} />`
 
 export const examples = ["demo", "with-label", "in-list-rows"]
