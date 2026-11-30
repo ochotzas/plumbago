@@ -32,7 +32,7 @@ export function BlurSwap({ text, muted = false, live = false, id, className }: B
           data-exiting={item.exiting ? "" : undefined}
           aria-hidden={item.exiting || undefined}
           className={cn(
-            "col-start-1 row-start-1 truncate transition-[opacity,translate,scale,filter] duration-spring ease-spring data-muted:text-ink-3",
+            "col-start-1 row-start-1 truncate transition-[opacity,translate,scale,filter] duration-spring ease-spring data-muted:text-ink-3 data-fresh:not-data-exiting:delay-100",
             "starting:data-fresh:translate-y-1.5 starting:data-fresh:scale-98 starting:data-fresh:opacity-0 starting:data-fresh:blur-[8px]",
             "data-exiting:-translate-y-1 data-exiting:scale-98 data-exiting:opacity-0 data-exiting:blur-[8px] data-exiting:duration-[180ms] data-exiting:ease-in",
             "motion-reduce:starting:data-fresh:translate-y-0 motion-reduce:starting:data-fresh:scale-100 motion-reduce:starting:data-fresh:blur-none",

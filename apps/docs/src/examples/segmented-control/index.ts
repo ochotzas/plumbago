@@ -11,4 +11,4 @@ export const usage = `import { SegmentedControl, SegmentedControlItem } from "@p
   <SegmentedControlItem value="takeaway">Takeaway</SegmentedControlItem>
 </SegmentedControl>`
 
-export const examples = ["demo", "with-panels", "inside-an-island"]
+export const examples = ["demo", "with-panels", "inside-an-island", "disabled"]

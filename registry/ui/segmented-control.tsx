@@ -1,6 +1,6 @@
 import { Tabs } from "@base-ui/react/tabs"
 import { cn } from "@plumbago/lib/cn"
-import type { ComponentProps, CSSProperties, ReactNode } from "react"
+import { type ComponentProps, type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from "react"
 
 const movingLeft = "left var(--pb-dur-spring-fast) var(--pb-spring-fast), right var(--pb-dur-spring-slow) var(--pb-spring-slow)"
 const movingRight = "left var(--pb-dur-spring-slow) var(--pb-spring-slow), right var(--pb-dur-spring-fast) var(--pb-spring-fast)"
@@ -71,7 +71,26 @@ export type SegmentedControlPanelsProps = Omit<ComponentProps<"div">, "className
 }
 
 export function SegmentedControlPanels({ className, ...props }: SegmentedControlPanelsProps) {
-  return <div data-slot="segmented-control-panels" className={cn("grid grid-cols-[minmax(0,1fr)]", className)} {...props} />
+  const inner = useRef<HTMLDivElement | null>(null)
+  const [height, setHeight] = useState<number | null>(null)
+
+  useLayoutEffect(() => {
+    const element = inner.current
+    if (!element) return
+    const observer = new ResizeObserver(() => setHeight(element.offsetHeight))
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <div
+      data-slot="segmented-control-panels"
+      className="transition-[height] duration-spring ease-spring motion-reduce:transition-none"
+      style={height === null ? undefined : { height }}
+    >
+      <div ref={inner} className={cn("relative grid grid-cols-[minmax(0,1fr)]", className)} {...props} />
+    </div>
+  )
 }
 
 export type SegmentedControlPanelProps = Omit<ComponentProps<typeof Tabs.Panel>, "className"> & {
@@ -84,12 +103,10 @@ export function SegmentedControlPanel({ className, ...props }: SegmentedControlP
       data-slot="segmented-control-panel"
       className={cn(
         "col-start-1 row-start-1 outline-none",
-        "transition-[opacity,filter,translate] duration-spring ease-spring",
-        "data-ending-style:duration-[180ms] data-ending-style:ease-in",
-        "data-starting-style:translate-y-1.5 data-starting-style:opacity-0 data-starting-style:blur-[8px]",
-        "data-ending-style:translate-y-1.5 data-ending-style:opacity-0 data-ending-style:blur-[8px]",
-        "motion-reduce:data-starting-style:translate-y-0 motion-reduce:data-starting-style:blur-none motion-reduce:data-ending-style:translate-y-0 motion-reduce:data-ending-style:blur-none",
-        "data-ending-style:pointer-events-none",
+        "transition-[opacity,filter,translate,scale] delay-[120ms] duration-spring ease-spring",
+        "data-starting-style:opacity-0 motion-safe:data-starting-style:translate-y-1.5 motion-safe:data-starting-style:scale-98 motion-safe:data-starting-style:blur-[8px]",
+        "data-ending-style:pointer-events-none data-ending-style:absolute data-ending-style:inset-x-0 data-ending-style:top-0 data-ending-style:opacity-0 data-ending-style:delay-0 data-ending-style:duration-[160ms] data-ending-style:ease-in",
+        "motion-safe:data-ending-style:-translate-y-1 motion-safe:data-ending-style:scale-98 motion-safe:data-ending-style:blur-[8px]",
         className,
       )}
       {...props}

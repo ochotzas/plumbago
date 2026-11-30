@@ -1,7 +1,7 @@
 import { Island } from "@plumbago/ui/island"
 import { SegmentedControl, SegmentedControlItem } from "@plumbago/ui/segmented-control"
 
-const sections = ["All", "Food", "Drinks", "Wine"]
+const sections = ["All", "Food", "Bar", "Wine"]
 
 export default function SegmentedControlInsideAnIsland() {
   return (

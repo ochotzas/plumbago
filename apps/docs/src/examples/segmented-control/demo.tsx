@@ -1,3 +1,4 @@
+import { BlurSwap } from "@plumbago/lib/blur-swap"
 import { SegmentedControl, SegmentedControlItem } from "@plumbago/ui/segmented-control"
 import { useState } from "react"
 
@@ -9,7 +10,11 @@ export default function SegmentedControlDemo() {
         <SegmentedControlItem value="dine-in">Dine in</SegmentedControlItem>
         <SegmentedControlItem value="takeaway">Takeaway</SegmentedControlItem>
       </SegmentedControl>
-      <p className="px-1 text-footnote font-medium text-ink-2">{service === "dine-in" ? "Table 12 · served at the table" : "Ready for pickup in 20 min"}</p>
+      <BlurSwap
+        text={service === "dine-in" ? "Table 12 · served at the table" : "Ready for pickup in 20 min"}
+        live
+        className="px-1 text-footnote font-medium text-ink-2"
+      />
     </div>
   )
 }
