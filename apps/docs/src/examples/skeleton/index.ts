@@ -4,8 +4,9 @@ export const icon = SquareDashedText
 
 export const aliases = ["loading", "placeholder", "shimmer"]
 
-export const usage = `import { Skeleton } from "@plumbago/ui/skeleton"
+export const usage = `import { Skeleton, SkeletonText } from "@plumbago/ui/skeleton"
 
-<Skeleton className="h-4 w-40" />`
+<Skeleton className="size-9 rounded-full" />
+<SkeletonText className="w-40 text-body" />`
 
-export const examples = ["demo", "list-rows"]
+export const examples = ["demo", "loading-then-loaded"]
