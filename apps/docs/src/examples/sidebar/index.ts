@@ -4,15 +4,15 @@ export const icon = PanelLeft
 
 export const aliases = ["nav", "navigation", "side menu"]
 
-export const usage = `import { Sidebar, SidebarGroup, SidebarGroupLabel, SidebarItem, SidebarItemIcon, SidebarItemLabel } from "@plumbago/ui/sidebar"
+export const usage = `import { Sidebar, SidebarGroup, SidebarItem, SidebarItemIcon, SidebarItemLabel } from "@plumbago/ui/sidebar"
 
-<Sidebar aria-label="Tasks">
+<Sidebar aria-label="Casa Verde">
   <SidebarGroup>
-    <SidebarItem href="/today" active>
+    <SidebarItem href="/tonight" active>
       <SidebarItemIcon>
-        <Sun />
+        <Moon />
       </SidebarItemIcon>
-      <SidebarItemLabel>Today</SidebarItemLabel>
+      <SidebarItemLabel>Tonight</SidebarItemLabel>
     </SidebarItem>
   </SidebarGroup>
 </Sidebar>`

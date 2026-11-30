@@ -1,12 +1,14 @@
+import { BlurSwap } from "@plumbago/lib/blur-swap"
 import { Sidebar, SidebarGroup, SidebarItem, SidebarItemIcon, SidebarItemLabel } from "@plumbago/ui/sidebar"
-import { CalendarDays, Inbox, Settings, Sun } from "lucide-react"
+import { BookOpen, CalendarDays, Moon, Settings, Users } from "lucide-react"
 import { useState } from "react"
 
 const views = [
-  { id: "today", title: "Today", icon: Sun, summary: "Four tasks due today." },
-  { id: "upcoming", title: "Upcoming", icon: CalendarDays, summary: "Nine tasks over the next week." },
-  { id: "anytime", title: "Anytime", icon: Inbox, summary: "Twelve tasks with no date." },
-  { id: "settings", title: "Settings", icon: Settings, summary: "Notifications, theme and account." },
+  { id: "tonight", title: "Tonight", icon: Moon, summary: "86 covers booked, 12 tables free after 21:30." },
+  { id: "reservations", title: "Reservations", icon: CalendarDays, summary: "41 bookings this week, Saturday is full." },
+  { id: "menu", title: "Menu", icon: BookOpen, summary: "24 dishes on the menu, two sold out." },
+  { id: "staff", title: "Staff", icon: Users, summary: "Nine people on tonight's rota." },
+  { id: "settings", title: "Settings", icon: Settings, summary: "Opening hours, tables and receipts." },
 ]
 
 export default function SidebarDemo() {
@@ -14,7 +16,7 @@ export default function SidebarDemo() {
 
   return (
     <div className="grid w-full gap-6 sm:grid-cols-[220px_1fr]">
-      <Sidebar aria-label="Tasks">
+      <Sidebar aria-label="Casa Verde">
         <SidebarGroup>
           {views.map((item) => (
             <SidebarItem
@@ -35,8 +37,12 @@ export default function SidebarDemo() {
         </SidebarGroup>
       </Sidebar>
       <main className="rounded-lg bg-surface p-6">
-        <h2 className="text-title1 font-bold text-ink">{view?.title}</h2>
-        <p className="mt-2 text-body text-ink-2">{view?.summary}</p>
+        <h2 className="text-title1 font-bold text-ink">
+          <BlurSwap text={view?.title ?? ""} />
+        </h2>
+        <p className="mt-2 text-body text-ink-2">
+          <BlurSwap text={view?.summary ?? ""} className="whitespace-normal [&>*]:whitespace-normal" />
+        </p>
       </main>
     </div>
   )

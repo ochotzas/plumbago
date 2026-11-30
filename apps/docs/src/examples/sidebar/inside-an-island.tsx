@@ -1,29 +1,29 @@
 import { Island } from "@plumbago/ui/island"
 import { Sidebar, SidebarGroup, SidebarItem, SidebarItemIcon, SidebarItemLabel } from "@plumbago/ui/sidebar"
-import { CalendarDays, Inbox, Sun } from "lucide-react"
+import { BookOpen, CalendarDays, Moon } from "lucide-react"
 
 export default function SidebarInsideAnIsland() {
   return (
     <Island className="w-full max-w-xs p-3">
-      <Sidebar aria-label="Tasks">
+      <Sidebar aria-label="Casa Verde">
         <SidebarGroup>
-          <SidebarItem href="#today" active>
+          <SidebarItem href="#tonight" active>
             <SidebarItemIcon>
-              <Sun strokeWidth={1.75} aria-hidden="true" />
+              <Moon strokeWidth={1.75} aria-hidden="true" />
             </SidebarItemIcon>
-            <SidebarItemLabel>Today</SidebarItemLabel>
+            <SidebarItemLabel>Tonight</SidebarItemLabel>
           </SidebarItem>
-          <SidebarItem href="#upcoming">
+          <SidebarItem href="#reservations">
             <SidebarItemIcon>
               <CalendarDays strokeWidth={1.75} aria-hidden="true" />
             </SidebarItemIcon>
-            <SidebarItemLabel>Upcoming</SidebarItemLabel>
+            <SidebarItemLabel>Reservations</SidebarItemLabel>
           </SidebarItem>
-          <SidebarItem href="#anytime">
+          <SidebarItem href="#menu">
             <SidebarItemIcon>
-              <Inbox strokeWidth={1.75} aria-hidden="true" />
+              <BookOpen strokeWidth={1.75} aria-hidden="true" />
             </SidebarItemIcon>
-            <SidebarItemLabel>Anytime</SidebarItemLabel>
+            <SidebarItemLabel>Menu</SidebarItemLabel>
           </SidebarItem>
         </SidebarGroup>
       </Sidebar>
