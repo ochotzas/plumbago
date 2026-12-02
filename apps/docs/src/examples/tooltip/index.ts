@@ -15,4 +15,4 @@ export const usage = `import { Tooltip, TooltipContent, TooltipProvider, Tooltip
   </Tooltip>
 </TooltipProvider>`
 
-export const examples = ["demo", "toolbar", "truncated-text"]
+export const examples = ["demo", "toolbar", "on-a-menu-button", "truncated-text"]
