@@ -90,7 +90,7 @@ function createZoom() {
     popup.style.transform = `translate(${lerp(from.x, 0, value)}px, ${lerp(from.y, 0, value)}px) scale(${scale})`
     popup.style.clipPath = `inset(0 0 ${Math.max(0, height - frameHeight / scale)}px 0 round ${radius / scale}px)`
     popup.style.background = `color-mix(in srgb, var(--pb-bg) ${Math.round(clamp(value / solidAt, 0, 1) * 100)}%, transparent)`
-    popup.style.setProperty("--zoom-hero-clip", `${Math.max(0, hero - shown)}px`)
+    popup.style.setProperty("--zoom-hero-height", `${shown}px`)
     popup.style.setProperty("--zoom-lift", `${hero ? shown - hero : 0}px`)
     popup.style.setProperty("--zoom-content", content)
   }
@@ -98,7 +98,7 @@ function createZoom() {
   const rest = () => {
     if (!popup) return
     for (const property of ["transform", "clip-path", "background", "will-change", "opacity"]) popup.style.removeProperty(property)
-    for (const property of ["--zoom-hero-clip", "--zoom-lift", "--zoom-content"]) popup.style.removeProperty(property)
+    for (const property of ["--zoom-hero-height", "--zoom-lift", "--zoom-content"]) popup.style.removeProperty(property)
     if (backdrop) backdrop.style.opacity = String(dimOpacity)
   }
 
@@ -442,16 +442,16 @@ export function ZoomOpenScreen({ backLabel = "Back", className, children, ...pro
 
 export type ZoomOpenHeaderImageProps = Omit<ComponentProps<"div">, "className"> & { className?: string }
 
-export function ZoomOpenHeaderImage({ className, ...props }: ZoomOpenHeaderImageProps) {
+export function ZoomOpenHeaderImage({ className, children, ...props }: ZoomOpenHeaderImageProps) {
   return (
-    <div
-      data-slot="zoom-open-header-image"
-      className={cn(
-        "h-[clamp(220px,32vw,420px)] w-full overflow-hidden [clip-path:inset(calc(var(--zoom-hero-clip,0px)/2)_0)] [translate:0_calc(var(--zoom-hero-clip,0px)/-2)] [&_img]:size-full [&_img]:object-cover",
-        className,
-      )}
-      {...props}
-    />
+    <div data-slot="zoom-open-header-image" className={cn("relative z-1 h-[clamp(220px,32vw,420px)] w-full", className)} {...props}>
+      <div
+        data-slot="zoom-open-header-picture"
+        className="absolute inset-x-0 top-0 h-(--zoom-hero-height,100%) overflow-hidden [&_img]:size-full [&_img]:object-cover"
+      >
+        {children}
+      </div>
+    </div>
   )
 }
 
