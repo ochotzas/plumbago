@@ -10,7 +10,9 @@ export type IslandProps = PartProps<"div"> & {
 }
 
 export function Island({ variant = "content", className, ...props }: IslandProps) {
-  return <div data-slot="island" className={cn("on-surface rounded-lg bg-surface", variant === "list" ? "overflow-hidden" : "p-6", className)} {...props} />
+  return (
+    <div data-slot="island" className={cn("on-surface rounded-lg bg-surface", variant === "list" ? "overflow-hidden" : "p-island-pad", className)} {...props} />
+  )
 }
 
 export function IslandLabel({ className, ...props }: PartProps<"div">) {
@@ -35,7 +37,7 @@ export function ListRow({ render, done, className, ...props }: ListRowProps) {
       {
         ...dataAttributes,
         className: cn(
-          "group/row relative flex min-h-[52px] w-full items-center gap-3 px-4 py-[13px] text-left text-body text-ink",
+          "group/row relative flex min-h-row-min w-full items-center gap-3 px-4 py-row-py text-left text-body text-ink",
           "transition-colors duration-fast ease-out [&:is(a,button,label,[data-interactive])]:hover:bg-press [&:is(a,button,label,[data-interactive])]:active:bg-line [-webkit-tap-highlight-color:transparent]",
           "[&:is(a,button,label)]:cursor-pointer [&:is(label):has([data-disabled])]:cursor-default [&:is(label):has([data-disabled])]:hover:bg-transparent [&:is(label):has([data-disabled])]:active:bg-transparent",
           "focus-visible:-outline-offset-2 focus-visible:rounded-md first:focus-visible:rounded-t-lg last:focus-visible:rounded-b-lg",

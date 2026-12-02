@@ -9,7 +9,7 @@ const panelLayout =
 
 const floatingPanel = cn(
   panelLayout,
-  "bg-surface shadow-float origin-(--transform-origin) transition-[opacity,scale,filter] duration-spring ease-spring [&>*]:animate-content-in",
+  "bg-(--pb-popup-fill) backdrop-blur-(--pb-popup-blur) [@media(prefers-reduced-transparency:reduce)]:bg-surface [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none shadow-float origin-(--transform-origin) transition-[opacity,scale,filter] duration-spring ease-spring [&>*]:animate-content-in",
   "data-starting-style:opacity-0 motion-safe:data-starting-style:scale-90 motion-safe:data-starting-style:blur-[8px]",
   "data-ending-style:opacity-0 motion-safe:data-ending-style:scale-90 motion-safe:data-ending-style:blur-[8px] data-ending-style:duration-base data-ending-style:ease-in",
 )
