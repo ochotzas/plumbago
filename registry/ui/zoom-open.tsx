@@ -70,6 +70,7 @@ function createZoom() {
     if (!popup) return
     const reveal = clamp(value, 0, 1)
     popup.style.visibility = ""
+    card?.setAttribute("data-zooming", "")
     if (backdrop) backdrop.style.opacity = String(dimOpacity * reveal)
     const content = String(clamp((value - fadeStart) / (fadeEnd - fadeStart), 0, 1))
     popup.style.willChange = "transform, clip-path, opacity"
@@ -130,6 +131,7 @@ function createZoom() {
     }
     render(0)
     if (popup) popup.style.visibility = "hidden"
+    card?.removeAttribute("data-zooming")
     if (backdrop) backdrop.style.opacity = "0"
     callbacks.closed()
   }
@@ -179,6 +181,7 @@ function createZoom() {
       window.removeEventListener("resize", onResize)
       if (settling && target === 1) pending = 1
       stop()
+      card?.removeAttribute("data-zooming")
       popup = null
       progress = 0
     }
@@ -353,7 +356,7 @@ export function ZoomOpenCard({ render, className, onClick, ref, ...props }: Zoom
           setOpen(true)
         },
         className: cn(
-          "on-surface flex w-full flex-col cursor-pointer overflow-hidden rounded-lg bg-surface text-left text-ink",
+          "on-surface flex w-full flex-col cursor-pointer overflow-hidden rounded-lg bg-surface text-left text-ink [&[data-zooming]_[data-slot=zoom-open-card-image]]:opacity-0",
           "transition-transform duration-spring ease-spring active:scale-press active:duration-[90ms] [-webkit-tap-highlight-color:transparent]",
           className,
         ),
@@ -444,7 +447,7 @@ export function ZoomOpenHeaderImage({ className, ...props }: ZoomOpenHeaderImage
     <div
       data-slot="zoom-open-header-image"
       className={cn(
-        "h-[clamp(220px,32vw,420px)] w-full overflow-hidden [clip-path:inset(0_0_var(--zoom-hero-clip,0px)_0)] [&_img]:size-full [&_img]:object-cover",
+        "h-[clamp(220px,32vw,420px)] w-full overflow-hidden [clip-path:inset(calc(var(--zoom-hero-clip,0px)/2)_0)] [translate:0_calc(var(--zoom-hero-clip,0px)/-2)] [&_img]:size-full [&_img]:object-cover",
         className,
       )}
       {...props}

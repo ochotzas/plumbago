@@ -14,7 +14,7 @@ const dishes = [
   {
     name: "Burrata with figs",
     time: "10 min",
-    photo: "/dishes/burrata.svg",
+    photo: "/dishes/burrata.webp",
     story: "A whole burrata torn open at the table, with roasted figs, a drizzle of aged balsamic and torn basil. Served with warm focaccia.",
     ingredients: [
       ["Burrata", "1 large"],
@@ -26,7 +26,7 @@ const dishes = [
   {
     name: "Hand-cut tagliatelle",
     time: "40 min",
-    photo: "/dishes/tagliatelle.svg",
+    photo: "/dishes/tagliatelle.webp",
     story: "Egg pasta rolled and cut every morning, tossed with brown butter, sage and a heavy grating of parmesan just before it leaves the pass.",
     ingredients: [
       ["00 flour", "300 g"],
@@ -38,7 +38,7 @@ const dishes = [
   {
     name: "Beef tartare",
     time: "15 min",
-    photo: "/dishes/tartare.svg",
+    photo: "/dishes/tartare.webp",
     story: "Hand-chopped fillet with capers, shallot and a cured yolk, seasoned at the last minute and served with crisp potato.",
     ingredients: [
       ["Beef fillet", "240 g"],
