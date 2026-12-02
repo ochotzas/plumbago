@@ -338,6 +338,10 @@ function createSwipeController({ mode, root, front, callbacks, setOpen, setShift
 
   const onPointerMove = (event: PointerEvent) => {
     if (event.pointerId !== pointerId) return
+    if (event.pointerType === "mouse" && event.buttons === 0) {
+      onPointerEnd(event)
+      return
+    }
     tracker.add(event.clientX)
     travel = Math.max(travel, Math.abs(event.clientX - downX))
     const dx = event.clientX - startX
@@ -381,7 +385,7 @@ function createSwipeController({ mode, root, front, callbacks, setOpen, setShift
     }
   }
 
-  const onPointerEnd = (event: PointerEvent) => {
+  function onPointerEnd(event: PointerEvent) {
     if (event.pointerId !== pointerId) return
     pointerId = null
     root.removeAttribute("data-dragging")
@@ -408,8 +412,8 @@ function createSwipeController({ mode, root, front, callbacks, setOpen, setShift
 
   front.addEventListener("pointerdown", onPointerDown)
   front.addEventListener("pointermove", onPointerMove)
-  front.addEventListener("pointerup", onPointerEnd)
-  front.addEventListener("pointercancel", onPointerEnd)
+  window.addEventListener("pointerup", onPointerEnd, true)
+  window.addEventListener("pointercancel", onPointerEnd, true)
   front.addEventListener("click", onClickCapture, true)
 
   return {
@@ -423,8 +427,8 @@ function createSwipeController({ mode, root, front, callbacks, setOpen, setShift
       document.removeEventListener("keydown", closeOnEscape)
       front.removeEventListener("pointerdown", onPointerDown)
       front.removeEventListener("pointermove", onPointerMove)
-      front.removeEventListener("pointerup", onPointerEnd)
-      front.removeEventListener("pointercancel", onPointerEnd)
+      window.removeEventListener("pointerup", onPointerEnd, true)
+      window.removeEventListener("pointercancel", onPointerEnd, true)
       front.removeEventListener("click", onClickCapture, true)
       front.style.translate = ""
       root.removeAttribute("data-shifted")
