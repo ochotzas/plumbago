@@ -36,6 +36,7 @@
   --pb-cat-rose-text: #a44359;
   --pb-cat-lilac-text: #7951a7;
   --pb-font: "Figtree", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --pb-font-heading: "Figtree", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --pb-text-caption: 12px;
   --pb-lh-caption: 16px;
   --pb-text-footnote: 13px;
@@ -214,6 +215,11 @@
   --pb-width-app: 1120px;
   --pb-gutter: 20px;
   --pb-island-gap: 12px;
+  --pb-island-pad: 24px;
+  --pb-row-min: 52px;
+  --pb-row-py: 13px;
+  --pb-popup-fill: var(--pb-surface);
+  --pb-popup-blur: 0px;
   --pb-fade-size: 40px;
   --pb-fade-blur: 6px;
   --pb-tap: 44px;
@@ -401,6 +407,9 @@
   --spacing-tap: var(--pb-tap);
   --spacing-gutter: var(--pb-gutter);
   --spacing-island-gap: var(--pb-island-gap);
+  --spacing-island-pad: var(--pb-island-pad);
+  --spacing-row-min: var(--pb-row-min);
+  --spacing-row-py: var(--pb-row-py);
   --container-read: var(--pb-width-read);
   --container-app: var(--pb-width-app);
   --animate-pop-in: pb-pop-in var(--pb-dur-spring) var(--pb-spring);
@@ -643,4 +652,17 @@
 }
 @utility rounded-b-xl {
   corner-shape: squircle;
+}
+
+@utility text-display {
+  font-family: var(--pb-font-heading);
+}
+@utility text-title1 {
+  font-family: var(--pb-font-heading);
+}
+@utility text-title2 {
+  font-family: var(--pb-font-heading);
+}
+@utility text-stat {
+  font-family: var(--pb-font-heading);
 }

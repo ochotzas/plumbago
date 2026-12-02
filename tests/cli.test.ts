@@ -185,6 +185,22 @@ describe("presets", () => {
     expect(await readFile(join(dir, "src/plumbago.css"), "utf8")).toContain(`--pb-accent: ${decodePreset("a3100")?.accent.light?.accent};`)
   })
 
+  test("a full preset sets a custom accent, heading font, compact density and glass menus", async () => {
+    const dir = await makeProject({ alias: true })
+    await quiet(["init", "--cwd", dir, "--registry", registryDir, "--no-install", "--preset", "bz0021113d8b6e"])
+    const theme = await readFile(join(dir, "src/plumbago.css"), "utf8")
+    const preset = decodePreset("bz0021113d8b6e")
+    expect(preset?.accent.hex).toBe("#3d8b6e")
+    expect(theme).toContain('--pb-font-heading: "Fraunces"')
+    expect(theme).toContain("--pb-row-min: 44px;")
+    expect(theme).toContain("--pb-island-pad: 16px;")
+    expect(theme).toContain("--pb-popup-blur: 24px;")
+    expect(theme).toContain("--pb-popup-fill: color-mix(")
+    expect(theme).toContain("--pb-ink-2: var(--pb-ink);")
+    const css = await readFile(join(dir, "src/index.css"), "utf8")
+    expect(css).toContain("family=Geist:wght@400;500;600;700&family=Fraunces")
+  })
+
   test("names a bad preset code clearly", async () => {
     const dir = await makeProject({ alias: true })
     await expect(quiet(["init", "--cwd", dir, "--registry", registryDir, "--no-install", "--preset", "nope"])).rejects.toThrow(
