@@ -3,8 +3,8 @@ import { existsSync } from "node:fs"
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { fontImport } from "../packages/cli/src/commands/add.ts"
 import { run } from "../packages/cli/src/index.ts"
+import { decodePreset, defaultPreset, fontImport } from "../packages/cli/src/presets.ts"
 import { stripJsonc } from "../packages/cli/src/project.ts"
 import { writeRegistry } from "../scripts/build-registry.ts"
 
@@ -53,7 +53,7 @@ describe("init", () => {
     expect(existsSync(join(dir, "src/plumbago.css"))).toBe(true)
     expect(existsSync(join(dir, "src/lib/cn.ts"))).toBe(true)
     const css = await readFile(join(dir, "src/index.css"), "utf8")
-    expect(css.split("\n").slice(0, 3)).toEqual([fontImport, '@import "tailwindcss";', '@import "./plumbago.css";'])
+    expect(css.split("\n").slice(0, 3)).toEqual([fontImport(defaultPreset) ?? "", '@import "tailwindcss";', '@import "./plumbago.css";'])
     await quiet(["init", "--cwd", dir, "--registry", registryDir, "--no-install", "--force"])
     expect((await readFile(join(dir, "src/index.css"), "utf8")).match(/family=Figtree/g)?.length).toBe(1)
   })
@@ -139,5 +139,58 @@ describe("add", () => {
   test("asks for init first", async () => {
     const dir = await makeProject({ alias: true })
     expect(quiet(["add", "button", "--cwd", dir, "--registry", registryDir])).rejects.toThrow("plumbago init")
+  })
+})
+
+describe("presets", () => {
+  test("init --preset writes the preset's tokens, remembers the code and imports its font", async () => {
+    const dir = await makeProject({ alias: true })
+    await quiet(["init", "--cwd", dir, "--registry", registryDir, "--no-install", "--preset", "a2222"])
+    const config = JSON.parse(await readFile(join(dir, "plumbago.json"), "utf8"))
+    expect(config.preset).toBe("a2222")
+    const theme = await readFile(join(dir, "src/plumbago.css"), "utf8")
+    const preset = decodePreset("a2222")
+    expect(theme).toContain(`--pb-accent: ${preset?.accent.light?.accent};`)
+    expect(theme).toContain(`--pb-bg: ${preset?.tone.light.bg};`)
+    expect(theme).toContain("--pb-radius-lg: calc(28px * var(--pb-corner-scale));")
+    expect(theme).toContain('--pb-font: "Geist"')
+    const css = await readFile(join(dir, "src/index.css"), "utf8")
+    expect(css).toContain("family=Geist")
+    expect(css).not.toContain("family=Figtree")
+  })
+
+  test("apply restyles an existing theme in place and swaps the font import", async () => {
+    const dir = await makeProject({ alias: true })
+    await quiet(["init", "--cwd", dir, "--registry", registryDir, "--no-install"])
+    const themePath = join(dir, "src/plumbago.css")
+    await writeFile(themePath, `${await readFile(themePath, "utf8")}\n.my-own-rule { color: red; }\n`)
+    await quiet(["apply", "a1013", "--cwd", dir])
+    const theme = await readFile(themePath, "utf8")
+    const preset = decodePreset("a1013")
+    expect(theme).toContain(`--pb-accent: ${preset?.accent.light?.accent};`)
+    expect(theme).toContain(`--pb-accent: ${preset?.accent.dark?.accent};`)
+    expect(theme).toContain(".my-own-rule { color: red; }")
+    expect(theme).toContain("--pb-font: -apple-system")
+    const css = await readFile(join(dir, "src/index.css"), "utf8")
+    expect(css).not.toContain("fonts.googleapis.com")
+    expect(JSON.parse(await readFile(join(dir, "plumbago.json"), "utf8")).preset).toBe("a1013")
+    await quiet(["apply", "a0000", "--cwd", dir])
+    expect(await readFile(join(dir, "src/index.css"), "utf8")).toContain("family=Figtree")
+  })
+
+  test("adding the theme again keeps the project's preset", async () => {
+    const dir = await makeProject({ alias: true })
+    await quiet(["init", "--cwd", dir, "--registry", registryDir, "--no-install", "--preset", "a3100"])
+    await quiet(["add", "theme", "--cwd", dir, "--registry", registryDir, "--no-install", "--overwrite"])
+    expect(await readFile(join(dir, "src/plumbago.css"), "utf8")).toContain(`--pb-accent: ${decodePreset("a3100")?.accent.light?.accent};`)
+  })
+
+  test("names a bad preset code clearly", async () => {
+    const dir = await makeProject({ alias: true })
+    await expect(quiet(["init", "--cwd", dir, "--registry", registryDir, "--no-install", "--preset", "nope"])).rejects.toThrow(
+      '"nope" isn\'t a Plumbago preset code',
+    )
+    await quiet(["init", "--cwd", dir, "--registry", registryDir, "--no-install"])
+    await expect(quiet(["apply", "a99", "--cwd", dir])).rejects.toThrow("isn't a Plumbago preset code")
   })
 })

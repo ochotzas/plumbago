@@ -11,7 +11,6 @@ const dragSpan = 0.9
 const closeBelow = 0.6
 const flingSpeed = 500
 const dimOpacity = 0.12
-const cardRadius = 22
 const velocityWindowMs = 90
 const lockDistance = 8
 const lockRatio = 1.2
@@ -44,6 +43,7 @@ function createZoom() {
   let tracker = createVelocityTracker()
   let size = { width: 1, height: 1, hero: 0 }
   let from = { x: 0, y: 0, w: 1, h: 1, hero: 0 }
+  let cardRadius = 22
   const callbacks: Callbacks = { closed: () => {} }
 
   const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -55,6 +55,10 @@ function createZoom() {
     card.style.transition = "none"
     card.style.scale = "none"
     const rect = card.getBoundingClientRect()
+    const cardStyle = getComputedStyle(card)
+    const scale = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pb-corner-scale")) || 1
+    const squircle = /squircle|superellipse/.test(cardStyle.getPropertyValue("corner-top-left-shape"))
+    cardRadius = (Number.parseFloat(cardStyle.borderTopLeftRadius) || 0) / (squircle ? scale : 1)
     const image = card.querySelector(cardImageSlot)
     const imageHeight = image ? image.getBoundingClientRect().height : 0
     card.style.scale = previousScale

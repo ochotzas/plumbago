@@ -37,7 +37,7 @@ const mobilePanelClasses = cn(
 
 const dialogShellClasses = cn(
   "group/morph sm:fixed sm:top-1/2 sm:left-1/2 sm:z-50 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:[--morph-radius-end:var(--pb-radius-xl)] sm:[--morph-radius-start:var(--pb-radius-xl)] [--morph-shape-start:squircle]",
-  "max-sm:data-[morph=fade]:contents max-sm:data-[morph=grow]:fixed max-sm:data-[morph=grow]:inset-x-0 max-sm:data-[morph=grow]:bottom-0 max-sm:data-[morph=grow]:z-50 max-sm:[--morph-radius-end:var(--pb-radius-xl)_var(--pb-radius-xl)_0_0] max-sm:[--morph-clip-end:34px_34px_0_0]",
+  "max-sm:data-[morph=fade]:contents max-sm:data-[morph=grow]:fixed max-sm:data-[morph=grow]:inset-x-0 max-sm:data-[morph=grow]:bottom-0 max-sm:data-[morph=grow]:z-50 max-sm:[--morph-radius-end:var(--pb-radius-xl)_var(--pb-radius-xl)_0_0] max-sm:[--morph-clip-end:calc(var(--pb-radius-xl)/var(--pb-corner-scale,1))_calc(var(--pb-radius-xl)/var(--pb-corner-scale,1))_0_0]",
   "before:pointer-events-none before:absolute before:inset-0 before:rounded-(--morph-radius-end) before:[corner-shape:squircle] before:bg-(--morph-color-end) before:shadow-float before:content-['']",
   "before:transition-[inset,border-radius,corner-shape,opacity,background-color] before:duration-spring before:ease-spring data-[morph=fade]:before:hidden",
   "has-[>[data-starting-style]]:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] has-[>[data-starting-style]]:before:rounded-(--morph-radius-start) has-[>[data-starting-style]]:before:[corner-shape:var(--morph-shape-start)] has-[>[data-starting-style]]:before:bg-[var(--morph-color-start,var(--morph-color-end))] has-[>[data-starting-style]]:before:transition-none",

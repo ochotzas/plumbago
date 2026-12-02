@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { dirname, join, relative } from "node:path"
 import { detectPackageManager, installPackages } from "../install.ts"
 import { bold, dim, green, say, yellow } from "../output.ts"
+import { applyPresetToCss, decodePreset, defaultPreset, fontImport, fontImportPattern, type Preset } from "../presets.ts"
 import { readConfig, readPackageJson } from "../project.ts"
 import { registrySource, resolveItems } from "../registry.ts"
 import type { PlumbagoConfig, RegistryFile } from "../types.ts"
@@ -31,9 +32,11 @@ export function rewriteImports(content: string, bases: { ui: string; lib: string
   return content.replaceAll("@plumbago/ui/", `${bases.ui}/`).replaceAll("@plumbago/lib/", `${bases.lib}/`)
 }
 
-export const fontImport = '@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap");'
+export function presetOf(config: PlumbagoConfig): Preset {
+  return (config.preset && decodePreset(config.preset)) || defaultPreset
+}
 
-async function linkTheme(cwd: string, config: PlumbagoConfig, themeFile: string) {
+export async function linkTheme(cwd: string, config: PlumbagoConfig, themeFile: string) {
   const cssPath = join(cwd, config.css)
   const css = await readFile(cssPath, "utf8")
   const importPath = `./${relative(dirname(cssPath), themeFile)}`
@@ -44,8 +47,14 @@ async function linkTheme(cwd: string, config: PlumbagoConfig, themeFile: string)
     lines.splice(tailwindAt + 1, 0, `@import "${importPath}";`)
     changed = true
   }
-  if (!/family=Figtree/.test(css)) {
-    lines.unshift(fontImport)
+  const wantedFont = fontImport(presetOf(config))
+  const fontAt = lines.findIndex((text) => fontImportPattern.test(text))
+  if (fontAt >= 0 && lines[fontAt] !== wantedFont) {
+    if (wantedFont) lines[fontAt] = wantedFont
+    else lines.splice(fontAt, 1)
+    changed = true
+  } else if (fontAt < 0 && wantedFont) {
+    lines.unshift(wantedFont)
     changed = true
   }
   if (changed) await writeFile(cssPath, lines.join("\n"))
@@ -65,7 +74,7 @@ export async function add(names: string[], options: AddOptions) {
       const fromDir = dirname(target)
       const content =
         file.type === "style"
-          ? file.content
+          ? applyPresetToCss(file.content, presetOf(config))
           : rewriteImports(file.content, {
               ui: importBase(options.cwd, config, "ui", fromDir),
               lib: importBase(options.cwd, config, "lib", fromDir),
