@@ -8,13 +8,17 @@ export const usage = `import { ZoomOpen, ZoomOpenCard, ZoomOpenCardImage, ZoomOp
 
 <ZoomOpen>
   <ZoomOpenCard>
-    <ZoomOpenCardImage className="bg-cat-sage-tint" />
-    <span className="block p-4 font-medium">Wild mushroom risotto</span>
+    <ZoomOpenCardImage>
+      <img src="/dishes/burrata.jpg" alt="" />
+    </ZoomOpenCardImage>
+    <span className="block p-4 font-medium">Burrata with figs</span>
   </ZoomOpenCard>
   <ZoomOpenScreen>
-    <ZoomOpenHeaderImage className="bg-cat-sage-tint" />
+    <ZoomOpenHeaderImage>
+      <img src="/dishes/burrata.jpg" alt="" />
+    </ZoomOpenHeaderImage>
     <ZoomOpenContent>
-      <ZoomOpenTitle>Wild mushroom risotto</ZoomOpenTitle>
+      <ZoomOpenTitle>Burrata with figs</ZoomOpenTitle>
     </ZoomOpenContent>
   </ZoomOpenScreen>
 </ZoomOpen>`

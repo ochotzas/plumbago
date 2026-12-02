@@ -39,6 +39,7 @@ function createZoom() {
   let backdrop: HTMLElement | null = null
   let card: HTMLElement | null = null
   let pending: number | null = null
+  let target: number | null = null
   let settling: Settle | null = null
   let tracker = createVelocityTracker()
   let size = { width: 1, height: 1, hero: 0 }
@@ -121,6 +122,7 @@ function createZoom() {
 
   const finish = (to: number) => {
     settling = null
+    target = null
     tracker = createVelocityTracker()
     if (to === 1) {
       rest()
@@ -134,6 +136,7 @@ function createZoom() {
 
   const settle = (to: number, velocity = tracker.velocity()) => {
     stop()
+    target = to
     if (!popup) {
       pending = to === 1 ? 1 : null
       return
@@ -174,6 +177,7 @@ function createZoom() {
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener("resize", onResize)
+      if (settling && target === 1) pending = 1
       stop()
       popup = null
       progress = 0
