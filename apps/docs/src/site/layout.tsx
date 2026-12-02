@@ -1,7 +1,7 @@
 import { Button } from "@plumbago/ui/button"
 import { ScrollFade } from "@plumbago/ui/scroll-fade"
 import { Sheet, SheetContent } from "@plumbago/ui/sheet"
-import { Menu, Search } from "lucide-react"
+import { Menu, Search, SlidersHorizontal } from "lucide-react"
 import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react"
 import { navGroups } from "./nav.ts"
 import { Link, usePath } from "./router.tsx"
@@ -22,8 +22,12 @@ export function Layout({ children }: { children: ReactNode }) {
         <ScrollFade className="-mx-1 min-h-0 flex-1">
           <SidebarNav className="px-1 pb-4" />
         </ScrollFade>
-        <div className="px-1">
+        <div className="flex items-center gap-2 px-1">
           <ThemeToggle />
+          <Button variant="secondary" nativeButton={false} render={<Link href="/create" />}>
+            <SlidersHorizontal strokeWidth={1.75} aria-hidden="true" />
+            Create
+          </Button>
         </div>
       </aside>
       <div className="min-w-0">
