@@ -12,9 +12,12 @@ In a React project with Tailwind CSS v4:
 npx plumbago init
 npx plumbago add button select menu
 npx plumbago list
+npx plumbago apply a2222
 ```
 
 `init` writes `plumbago.json`, copies the theme next to your Tailwind CSS file and imports it, and adds the `cn` helper. `add` copies components and whatever they need into `components/ui`, rewrites their imports for your project and installs missing packages. Files you've changed are kept unless you pass `--overwrite`.
+
+To change the accent, the grays, the corners or the font, make a preset on the docs' Create page. It gives you a short code: start a project with it (`npx plumbago init --preset <code>`), or restyle one you already have (`npx plumbago apply <code>`). `apply` only changes those values in your theme, so your own edits stay.
 
 ## Work on it
 
