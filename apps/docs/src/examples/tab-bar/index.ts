@@ -17,4 +17,4 @@ export const usage = `import { TabBarContent, TabBarItem, TabBarList, TabBarPane
   </TabBarList>
 </TabBarRoot>`
 
-export const examples = ["demo", "with-count-badge", "scroll-to-top", "as-links", "inside-an-island"]
+export const examples = ["demo", "with-count-badge", "scroll-to-top", "as-links"]

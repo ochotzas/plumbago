@@ -39,7 +39,7 @@ export function TabBarPanel({ className, ...props }: TabBarPanelProps) {
       className={cn(
         "col-start-1 row-start-1 flex min-h-0 flex-col overflow-hidden outline-none",
         "transition-[opacity,filter,translate,scale] duration-spring ease-spring",
-        "data-ending-style:duration-[160ms] data-ending-style:ease-in",
+        "delay-100 data-ending-style:delay-0 data-ending-style:duration-[160ms] data-ending-style:ease-in",
         "data-starting-style:translate-y-1.5 data-starting-style:scale-[0.98] data-starting-style:opacity-0 data-starting-style:blur-[8px]",
         "data-ending-style:-translate-y-1 data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:blur-[8px]",
         "motion-reduce:data-starting-style:translate-y-0 motion-reduce:data-starting-style:scale-100 motion-reduce:data-starting-style:blur-none",
@@ -70,7 +70,7 @@ export function TabBarList({ activateOnFocus = true, className, children, ...pro
       <Tabs.Indicator
         data-slot="tab-bar-indicator"
         className={cn(
-          "pointer-events-none absolute top-1.5 left-(--active-tab-left) h-[50px] right-(--active-tab-right) -z-10 rounded-md bg-bg",
+          "pointer-events-none absolute top-1.5 left-(--active-tab-left) h-[50px] right-(--active-tab-right) -z-10 rounded-full bg-bg",
           "data-[activation-direction=left]:[transition:var(--moving-left)] data-[activation-direction=right]:[transition:var(--moving-right)]",
           "motion-reduce:data-[activation-direction]:[transition:var(--reduced-motion)]",
         )}
@@ -95,38 +95,42 @@ export function TabBarItem({ icon, activeIcon, children, onReselect, onClick, cl
     if (event.currentTarget.hasAttribute("data-active")) onReselect?.()
   }
 
-  const iconClasses = "items-center justify-center [&_svg]:size-6"
+  const iconClasses = "col-start-1 row-start-1 inline-flex items-center justify-center [&_svg]:size-6"
+  const swapClasses = "transition-[opacity,filter] duration-base ease-out"
 
   return (
     <Tabs.Tab
       data-slot="tab-bar-item"
       onClick={handleClick}
       className={cn(
-        "group/tab flex h-[50px] min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-md text-caption font-medium whitespace-nowrap text-ink-2 select-none [-webkit-tap-highlight-color:transparent]",
+        "group/tab flex h-[50px] min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full text-caption font-medium whitespace-nowrap text-ink-2 select-none [-webkit-tap-highlight-color:transparent]",
         "transition-colors duration-base ease-out hover:not-data-active:not-data-disabled:text-ink focus-visible:outline-offset-0",
         "data-active:text-ink data-disabled:cursor-default data-disabled:opacity-40",
         className,
       )}
       {...props}
     >
-      <span
-        aria-hidden="true"
-        data-slot="tab-bar-icon"
-        className={cn(
-          "inline-flex size-6",
-          iconClasses,
-          activeIcon
-            ? "group-data-active/tab:hidden"
-            : "[&_svg]:fill-transparent [&_svg]:transition-[fill] [&_svg]:duration-base [&_svg]:ease-out group-data-active/tab:[&_svg]:fill-current",
-        )}
-      >
-        {icon}
-      </span>
-      {activeIcon && (
-        <span aria-hidden="true" data-slot="tab-bar-active-icon" className={cn("hidden size-6 group-data-active/tab:inline-flex", iconClasses)}>
-          {activeIcon}
+      <span aria-hidden="true" className="grid size-6">
+        <span
+          data-slot="tab-bar-icon"
+          className={cn(
+            iconClasses,
+            activeIcon
+              ? cn(swapClasses, "group-data-active/tab:opacity-0 motion-safe:group-data-active/tab:blur-[3px]")
+              : "[&_svg]:fill-transparent [&_svg]:transition-[fill] [&_svg]:duration-base [&_svg]:ease-out group-data-active/tab:[&_svg]:fill-current",
+          )}
+        >
+          {icon}
         </span>
-      )}
+        {activeIcon && (
+          <span
+            data-slot="tab-bar-active-icon"
+            className={cn(iconClasses, swapClasses, "opacity-0 motion-safe:blur-[3px] group-data-active/tab:opacity-100 group-data-active/tab:blur-none")}
+          >
+            {activeIcon}
+          </span>
+        )}
+      </span>
       <span className="grid max-w-full min-w-0">
         <span className="col-start-1 row-start-1 truncate group-data-active/tab:font-semibold">{children}</span>
         <span aria-hidden="true" className="invisible col-start-1 row-start-1 truncate font-semibold">

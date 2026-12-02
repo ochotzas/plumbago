@@ -23,7 +23,7 @@ const upcoming = [
 const settings = [
   ["Notifications", "On"],
   ["Appearance", "Automatic"],
-  ["Account", "olger@example.com"],
+  ["Account", "hello@casaverde.example"],
 ]
 
 function Screen({ title, children }: { title: string; children: ReactNode }) {
