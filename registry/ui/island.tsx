@@ -37,7 +37,7 @@ export function ListRow({ render, done, className, ...props }: ListRowProps) {
         className: cn(
           "group/row relative flex min-h-[52px] w-full items-center gap-3 px-4 py-[13px] text-left text-body text-ink",
           "transition-colors duration-fast ease-out [&:is(a,button,label,[data-interactive])]:hover:bg-press [&:is(a,button,label,[data-interactive])]:active:bg-line [-webkit-tap-highlight-color:transparent]",
-          "[&:is(a,button,label)]:cursor-pointer",
+          "[&:is(a,button,label)]:cursor-pointer [&:is(label):has([data-disabled])]:cursor-default [&:is(label):has([data-disabled])]:hover:bg-transparent [&:is(label):has([data-disabled])]:active:bg-transparent",
           "focus-visible:-outline-offset-2 focus-visible:rounded-md first:focus-visible:rounded-t-lg last:focus-visible:rounded-b-lg",
           "[:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:absolute [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:inset-x-0 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:top-0 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:ml-4 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:h-px",
           "[:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:bg-line [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:transition-opacity [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:duration-fast",
@@ -75,7 +75,10 @@ export function ListRowTitle({ className, ...props }: PartProps<"span">) {
   return (
     <span
       data-slot="list-row-title"
-      className={cn("block text-body/[22px] font-medium transition-colors duration-base group-data-done/row:text-ink-3", className)}
+      className={cn(
+        "block text-body/[22px] font-medium transition-colors duration-base group-data-done/row:text-ink-3 in-[label:has([data-disabled])]:text-ink-3",
+        className,
+      )}
       {...props}
     />
   )
