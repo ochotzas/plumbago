@@ -55,7 +55,7 @@ export function InstallationPage() {
                   <Prose>
                     <p>
                       It writes <code>plumbago.json</code>, copies the theme next to your CSS file and imports it, and adds the <code>cn</code> helper. To start
-                      with your own accent, grays, corners and font, make a code on the{" "}
+                      with your own accent, grays, corners, density, menus and fonts, make a code on the{" "}
                       <Link href="/create" className={inlineLink}>
                         Create page
                       </Link>{" "}
@@ -84,8 +84,9 @@ export function App() {
       <Section id="fonts" title="Fonts">
         <Prose>
           <p>
-            The theme uses Figtree, or the font your preset picks, and falls back to the system font. <code>init</code> and <code>apply</code> put the matching
-            line at the top of your CSS file for you (the System font needs none). If you set things up by hand, add it above the Tailwind import.
+            The theme uses Figtree, or the fonts your preset picks for text and headings, and falls back to the system font. <code>init</code> and{" "}
+            <code>apply</code> put the matching line at the top of your CSS file for you (the System font needs none). If you set things up by hand, add it
+            above the Tailwind import.
           </p>
         </Prose>
         <CodeBlock code={`@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap");`} language="css" />
@@ -184,7 +185,7 @@ export function ThemingPage() {
       </Section>
       <Section id="type" title="Type">
         <Prose>
-          <p>Figtree by default, or your preset's font, set big and tight for titles. Use at most three sizes on a screen.</p>
+          <p>Figtree by default, or your preset's font (and heading font), set big and tight for titles. Use at most three sizes on a screen.</p>
         </Prose>
         <div className="flex flex-col rounded-lg bg-surface px-5">
           {typeScale.map((row) => (
@@ -235,14 +236,17 @@ const commands = [
     body: "Sets Plumbago up in a React and Tailwind v4 project: writes plumbago.json, copies the theme next to your Tailwind CSS file and imports it, and adds the cn helper.",
     options: [
       { flag: "--css <path>", body: "Your Tailwind CSS file, when Plumbago can't find it." },
-      { flag: "--preset <code>", body: "Start with the look from a preset code, made on the Create page. Without it you get the Graphite defaults." },
+      {
+        flag: "--preset <code>",
+        body: "Start with the look from a preset code, made on the Create page: accent (any color), grays, corners, density, menu style, font and heading font. Without it you get the Graphite defaults.",
+      },
       { flag: "--force", body: "Set up again over an existing plumbago.json." },
     ],
   },
   {
     id: "apply",
     command: "npx plumbago apply a0000",
-    body: "Restyles a project that already has Plumbago: rewrites the accent, grays, corners and font in your copy of the theme, and swaps the font import. Plumbago remembers the code in plumbago.json, so adding the theme again keeps the look.",
+    body: "Restyles a project that already has Plumbago: rewrites the accent, grays, corners, density, menu style and fonts in your copy of the theme, and swaps the font import. Plumbago remembers the code in plumbago.json, so adding the theme again keeps the look.",
     options: [],
   },
   {

@@ -5,12 +5,14 @@ import { Chip, ChipGroup } from "@plumbago/ui/chip"
 import { TextField } from "@plumbago/ui/input"
 import { Island, IslandLabel, ListRow, ListRowSubtitle, ListRowText, ListRowTitle, ListRowValue } from "@plumbago/ui/island"
 import { Link } from "@plumbago/ui/link"
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@plumbago/ui/menu"
 import { Progress } from "@plumbago/ui/progress"
 import { SegmentedControl, SegmentedControlItem } from "@plumbago/ui/segmented-control"
 import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger } from "@plumbago/ui/select"
 import { Stat, StatLabel, StatValue } from "@plumbago/ui/stat"
 import { Switch } from "@plumbago/ui/switch"
 import { Tag, type TagVariant } from "@plumbago/ui/tag"
+import { ArrowDownUp, Download, Ellipsis, ListFilter } from "lucide-react"
 import { type CSSProperties, type RefObject, useEffect, useMemo, useRef, useState } from "react"
 import { colorTokens, type Preset, shapeTokens, type ThemeMode } from "../../../../packages/cli/src/presets.ts"
 
@@ -166,7 +168,22 @@ export function CreatePreview({ preset, mode, frameRef }: { preset: Preset; mode
                 ))}
               </ChipGroup>
               <div>
-                <IslandLabel>Bookings</IslandLabel>
+                <div className="mb-1 flex items-center justify-between">
+                  <IslandLabel className="mb-0">Bookings</IslandLabel>
+                  <Menu>
+                    <MenuTrigger render={<Button size="icon-sm" variant="secondary" aria-label="Booking actions" />}>
+                      <Ellipsis strokeWidth={1.75} aria-hidden="true" />
+                    </MenuTrigger>
+                    <MenuContent align="end">
+                      <MenuItem icon={<ArrowDownUp strokeWidth={1.75} aria-hidden="true" />} value="Time">
+                        Sort by
+                      </MenuItem>
+                      <MenuItem icon={<ListFilter strokeWidth={1.75} aria-hidden="true" />}>Filter</MenuItem>
+                      <MenuSeparator />
+                      <MenuItem icon={<Download strokeWidth={1.75} aria-hidden="true" />}>Export list</MenuItem>
+                    </MenuContent>
+                  </Menu>
+                </div>
                 <Island variant="list" key={slot[0]}>
                   {shown.map((booking, index) => (
                     <ListRow key={booking.name} style={{ transitionDelay: `${index * 30}ms` }} className={rowMotion}>
