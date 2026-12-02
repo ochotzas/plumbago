@@ -1,7 +1,7 @@
 import { BlurSwap } from "@plumbago/lib/blur-swap"
 import { IslandLabel, ListRowText, ListRowTitle, ListRowValue } from "@plumbago/ui/island"
 import { ReorderGrip, ReorderList, ReorderRow } from "@plumbago/ui/reorder-list"
-import { toast } from "@plumbago/ui/toast"
+import { Toaster, toast } from "@plumbago/ui/toast"
 import { useState } from "react"
 
 const startingCourses = ["Mezze", "Grilled sea bream", "Lamb kleftiko", "Baklava", "Greek coffee"]
@@ -23,6 +23,7 @@ export default function ReorderListCourseOrder() {
 
   return (
     <div className="w-full max-w-md">
+      <Toaster />
       <IslandLabel>Tasting menu</IslandLabel>
       <ReorderList onReorder={moveCourse}>
         {courses.map((course, index) => (

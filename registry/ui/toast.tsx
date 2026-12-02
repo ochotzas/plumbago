@@ -1,6 +1,6 @@
 import { Toast } from "@base-ui/react/toast"
 import { cn } from "@plumbago/lib/cn"
-import type { ReactNode } from "react"
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react"
 
 const shortTimeout = 2500
 
@@ -50,11 +50,47 @@ export const toast = Object.assign((input: ToastInput) => show(input, "default")
   dismiss: (id?: string) => manager.close(id),
 })
 
+const mountedToasters: symbol[] = []
+const toasterListeners = new Set<() => void>()
+
+function notifyToasters() {
+  for (const listener of toasterListeners) listener()
+}
+
+function subscribeToToasters(listener: () => void) {
+  toasterListeners.add(listener)
+  return () => {
+    toasterListeners.delete(listener)
+  }
+}
+
+function useIsFirstToaster() {
+  const [id] = useState(() => Symbol("toaster"))
+
+  useEffect(() => {
+    mountedToasters.push(id)
+    notifyToasters()
+    return () => {
+      mountedToasters.splice(mountedToasters.indexOf(id), 1)
+      notifyToasters()
+    }
+  }, [id])
+
+  return useSyncExternalStore(
+    subscribeToToasters,
+    () => mountedToasters[0] === id,
+    () => false,
+  )
+}
+
 export type ToasterProps = {
   className?: string
 }
 
 export function Toaster({ className }: ToasterProps) {
+  const first = useIsFirstToaster()
+  if (!first) return null
+
   return (
     <Toast.Provider toastManager={manager}>
       <Toast.Portal>
@@ -86,9 +122,9 @@ function ToastList() {
         "[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-var(--toast-index)*var(--peek)))_scale(var(--scale))]",
         "opacity-[clamp(0,calc(2-var(--toast-index)),1)]",
         "data-expanded:opacity-100 data-expanded:[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-offset-y)*-1-var(--toast-index)*var(--gap)+var(--toast-swipe-movement-y)))]",
-        "[transition:transform_var(--pb-dur-spring)_var(--pb-spring),opacity_var(--pb-dur-base)_var(--pb-ease-out)]",
-        "data-starting-style:opacity-0 data-starting-style:[transform:translateY(160%)]",
-        "data-ending-style:opacity-0 data-ending-style:[transition:transform_250ms_var(--pb-ease-in),opacity_250ms_var(--pb-ease-in)]",
+        "[transition:transform_var(--pb-dur-spring)_var(--pb-spring),opacity_var(--pb-dur-base)_var(--pb-ease-out),filter_var(--pb-dur-spring)_var(--pb-spring)]",
+        "data-starting-style:opacity-0 data-starting-style:[transform:translateY(160%)] motion-safe:data-starting-style:blur-[8px]",
+        "data-ending-style:opacity-0 motion-safe:data-ending-style:blur-[8px] data-ending-style:[transition:transform_250ms_var(--pb-ease-in),opacity_250ms_var(--pb-ease-in),filter_250ms_var(--pb-ease-in)]",
         "data-ending-style:[transform:translateY(160%)]",
         "data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+160%))]",
         "data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-120%))_translateY(calc(var(--toast-index)*var(--peek)*-1))]",

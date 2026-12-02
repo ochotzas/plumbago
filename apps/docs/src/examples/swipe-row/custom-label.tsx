@@ -2,7 +2,7 @@ import { Button } from "@plumbago/ui/button"
 import { Island, IslandLabel, ListRowText, ListRowTitle, ListRowValue } from "@plumbago/ui/island"
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@plumbago/ui/menu"
 import { SwipeRow, useSwipeRow } from "@plumbago/ui/swipe-row"
-import { toast } from "@plumbago/ui/toast"
+import { Toaster, toast } from "@plumbago/ui/toast"
 import { Ellipsis, UserMinus } from "lucide-react"
 import { useState } from "react"
 
@@ -53,6 +53,7 @@ export default function SwipeRowCustomLabel() {
 
   return (
     <div className="w-full max-w-md">
+      <Toaster />
       <IslandLabel>Suppliers</IslandLabel>
       <Island variant="list">
         {suppliers.map((supplier) => (
