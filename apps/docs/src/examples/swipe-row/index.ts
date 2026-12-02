@@ -15,4 +15,4 @@ import { SwipeRow } from "@plumbago/ui/swipe-row"
   </SwipeRow>
 </Island>`
 
-export const examples = ["demo", "armed-swipe", "with-menu"]
+export const examples = ["demo", "armed-swipe", "custom-label"]

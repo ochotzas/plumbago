@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 
 type SwapItem = { id: number; text: string; muted: boolean; exiting?: boolean }
 
-export type BlurSwapProps = { text: string; muted?: boolean; live?: boolean; align?: "start" | "center"; id?: string; className?: string }
+export type BlurSwapProps = { text: string; muted?: boolean; live?: boolean; align?: "start" | "center" | "end"; id?: string; className?: string }
 
 export function BlurSwap({ text, muted = false, live = false, align = "start", id, className }: BlurSwapProps) {
   const [state, setState] = useState<{ text: string; nextId: number; items: SwapItem[] }>({ text, nextId: 1, items: [{ id: 0, text, muted }] })
@@ -35,7 +35,9 @@ export function BlurSwap({ text, muted = false, live = false, align = "start", i
             "col-start-1 row-start-1 truncate transition-[opacity,translate,scale,filter] duration-spring ease-spring data-muted:text-ink-3 data-fresh:not-data-exiting:delay-100",
             "starting:data-fresh:translate-y-1.5 starting:data-fresh:scale-98 starting:data-fresh:opacity-0 starting:data-fresh:blur-[8px]",
             "data-exiting:absolute data-exiting:inset-0 data-exiting:-translate-y-1 data-exiting:scale-98 data-exiting:opacity-0 data-exiting:blur-[8px] data-exiting:duration-[180ms] data-exiting:ease-in",
-            align === "center" && "data-exiting:inset-x-auto data-exiting:w-max data-exiting:justify-self-center",
+            align !== "start" && "data-exiting:inset-x-auto data-exiting:w-max",
+            align === "center" && "data-exiting:justify-self-center",
+            align === "end" && "data-exiting:justify-self-end",
             "motion-reduce:starting:data-fresh:translate-y-0 motion-reduce:starting:data-fresh:scale-100 motion-reduce:starting:data-fresh:blur-none",
             "motion-reduce:data-exiting:translate-y-0 motion-reduce:data-exiting:scale-100 motion-reduce:data-exiting:blur-none",
           )}

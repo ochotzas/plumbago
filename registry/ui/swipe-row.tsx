@@ -1,7 +1,7 @@
 import { cn } from "@plumbago/lib/cn"
 import { createVelocityTracker, type Settle, settleSpring, springEasing } from "@plumbago/lib/spring"
 import { ListRow } from "@plumbago/ui/island"
-import { type ComponentProps, type ReactNode, type RefObject, useEffect, useRef, useState } from "react"
+import { type ComponentProps, createContext, type ReactNode, type RefObject, useContext, useEffect, useMemo, useRef, useState } from "react"
 
 const deleteWidth = 90
 const snapOpenDistance = 45
@@ -18,6 +18,9 @@ const actionDelayMs = 120
 const slideOutMs = 220
 const collapseMs = 350
 const easeIn = "cubic-bezier(0.4, 0, 1, 1)"
+const fadeOutMs = 220
+const blurredOut: Keyframe = { opacity: 0, filter: "blur(8px)", transform: "translateY(-4px) scale(0.98)" }
+const sharp: Keyframe = { opacity: 1, filter: "blur(0px)", transform: "none" }
 
 const tones = {
   success: { layer: "bg-success-tint", disc: "bg-success" },
@@ -46,6 +49,14 @@ export type SwipeRowProps = Omit<ComponentProps<"div">, "className"> &
 
 type Controller = { remove: () => void; close: () => void }
 
+const SwipeRowContext = createContext<Controller | null>(null)
+
+export function useSwipeRow(): Controller {
+  const controller = useContext(SwipeRowContext)
+  if (!controller) throw new Error("useSwipeRow must be used inside a SwipeRow.")
+  return controller
+}
+
 export function SwipeRow({ onDelete, deleteLabel = "Delete", action, done, appear = false, className, children, ...props }: SwipeRowProps) {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const frontRef = useRef<HTMLDivElement | null>(null)
@@ -53,14 +64,19 @@ export function SwipeRow({ onDelete, deleteLabel = "Delete", action, done, appea
   const callbacks = useRef({ onDelete, onAction: action?.onAction })
   callbacks.current = { onDelete, onAction: action?.onAction }
   const [open, setOpen] = useState(false)
+  const [shifted, setShifted] = useState(false)
+  const settledAction = useRef(action)
+  if (!shifted) settledAction.current = action
+  const shownAction = settledAction.current
   const mode = action ? "armed" : onDelete ? "delete" : "none"
-  const tone = tones[action?.tone ?? "success"]
+  const tone = tones[shownAction?.tone ?? "success"]
+  const rowApi = useMemo<Controller>(() => ({ remove: () => controllerRef.current?.remove(), close: () => controllerRef.current?.close() }), [])
 
   useEffect(() => {
     const root = rootRef.current
     const front = frontRef.current
     if (!root || !front || mode === "none") return
-    const controller = createSwipeController({ mode, root, front, callbacks, setOpen })
+    const controller = createSwipeController({ mode, root, front, callbacks, setOpen, setShifted })
     controllerRef.current = controller.api
     return () => {
       controllerRef.current = null
@@ -94,67 +110,69 @@ export function SwipeRow({ onDelete, deleteLabel = "Delete", action, done, appea
   }, [appear])
 
   return (
-    <div
-      ref={rootRef}
-      data-slot="swipe-row"
-      data-open={open ? "" : undefined}
-      className={cn(
-        "group/swipe relative overflow-hidden",
-        "[:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:pointer-events-none [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:absolute [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:inset-x-0 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:top-0 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:z-10 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:ml-4 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:h-px",
-        "[:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:bg-line [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:transition-opacity [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:duration-fast",
-        "[:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:hover:before:opacity-0 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:data-shifted:before:opacity-0",
-        "[&:hover+:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])]:before:opacity-0",
-        className,
-      )}
-      {...props}
-    >
-      {mode === "delete" && (
-        <button
-          type="button"
-          data-slot="swipe-row-delete"
-          inert={!open}
-          onClick={() => controllerRef.current?.remove()}
-          className="invisible absolute inset-0 flex items-center justify-end bg-danger group-data-shifted/swipe:visible pr-[22px] text-body font-semibold text-on-ink outline-none focus-visible:-outline-offset-4"
-        >
-          {deleteLabel}
-        </button>
-      )}
-      {action && (
-        <div
-          data-slot="swipe-row-action"
-          aria-hidden="true"
-          inert
-          className={cn(
-            "invisible absolute inset-0 flex items-center justify-end gap-2.5 group-data-shifted/swipe:visible pr-[18px] text-body font-semibold text-ink",
-            tone.layer,
-          )}
-        >
-          <span>{action.label}</span>
-          <span
-            data-slot="swipe-row-disc"
+    <SwipeRowContext value={rowApi}>
+      <div
+        ref={rootRef}
+        data-slot="swipe-row"
+        data-open={open ? "" : undefined}
+        className={cn(
+          "group/swipe relative overflow-hidden",
+          "[:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:pointer-events-none [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:absolute [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:inset-x-0 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:top-0 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:z-10 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:ml-4 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:h-px",
+          "[:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:bg-line [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:transition-opacity [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:before:duration-fast",
+          "[:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:hover:before:opacity-0 [:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])+&]:data-shifted:before:opacity-0",
+          "[&:hover+:is([data-slot=list-row],[data-slot=swipe-row],[data-slot=reorder-row])]:before:opacity-0",
+          className,
+        )}
+        {...props}
+      >
+        {mode === "delete" && (
+          <button
+            type="button"
+            data-slot="swipe-row-delete"
+            inert={!open}
+            onClick={() => controllerRef.current?.remove()}
+            className="invisible absolute inset-0 flex items-center justify-end bg-danger group-data-shifted/swipe:visible pr-[22px] text-body font-semibold text-on-ink outline-none focus-visible:-outline-offset-4"
+          >
+            {deleteLabel}
+          </button>
+        )}
+        {shownAction && (
+          <div
+            data-slot="swipe-row-action"
+            aria-hidden="true"
+            inert
             className={cn(
-              "grid size-8 scale-[0.6] place-items-center rounded-full text-on-ink [&_svg]:size-4",
-              "transition-[transform,background-color] duration-spring ease-spring group-data-armed/swipe:scale-[1.12] motion-reduce:scale-100 motion-reduce:group-data-armed/swipe:scale-100",
-              tone.disc,
+              "invisible absolute inset-0 flex items-center justify-end gap-2.5 group-data-shifted/swipe:visible pr-[18px] text-body font-semibold text-ink",
+              tone.layer,
             )}
           >
-            {action.icon}
-          </span>
-        </div>
-      )}
-      <ListRow
-        ref={frontRef}
-        done={done}
-        className={cn(
-          "bg-surface",
-          mode !== "none" && "cursor-grab touch-pan-y select-none in-data-dragging:cursor-grabbing [&:is(a,button,label)]:cursor-pointer",
+            <span>{shownAction.label}</span>
+            <span
+              data-slot="swipe-row-disc"
+              className={cn(
+                "grid size-8 scale-[0.6] place-items-center rounded-full text-on-ink [&_svg]:size-4",
+                "transition-[transform,background-color] duration-spring ease-spring group-data-armed/swipe:scale-[1.12] motion-reduce:scale-100 motion-reduce:group-data-armed/swipe:scale-100",
+                tone.disc,
+              )}
+            >
+              {shownAction.icon}
+            </span>
+          </div>
         )}
-        data-slot="swipe-row-front"
-        data-interactive=""
-      >
-        {children}
-      </ListRow>
-    </div>
+        <ListRow
+          ref={frontRef}
+          done={done}
+          className={cn(
+            "bg-surface",
+            mode !== "none" && "cursor-grab touch-pan-y select-none in-data-dragging:cursor-grabbing [&:is(a,button,label)]:cursor-pointer",
+          )}
+          data-slot="swipe-row-front"
+          data-interactive=""
+        >
+          {children}
+        </ListRow>
+      </div>
+    </SwipeRowContext>
   )
 }
 
@@ -176,9 +194,10 @@ type ControllerInput = {
   front: HTMLElement
   callbacks: RefObject<{ onDelete?: () => void; onAction?: () => void }>
   setOpen: (open: boolean) => void
+  setShifted: (shifted: boolean) => void
 }
 
-function createSwipeController({ mode, root, front, callbacks, setOpen }: ControllerInput) {
+function createSwipeController({ mode, root, front, callbacks, setOpen, setShifted }: ControllerInput) {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
   let x = 0
   let raw = 0
@@ -200,7 +219,11 @@ function createSwipeController({ mode, root, front, callbacks, setOpen }: Contro
   const paint = (value: number) => {
     x = value
     front.style.translate = value === 0 ? "" : `${value}px 0`
-    root.toggleAttribute("data-shifted", value !== 0)
+    const shifted = value !== 0
+    if (root.hasAttribute("data-shifted") !== shifted) {
+      root.toggleAttribute("data-shifted", shifted)
+      setShifted(shifted)
+    }
   }
 
   const setArmed = (next: boolean) => {
@@ -265,22 +288,28 @@ function createSwipeController({ mode, root, front, callbacks, setOpen }: Contro
       fade.finished.then(finishRemoval, () => {})
       return
     }
+    const collapse = (layer: Element | null) => {
+      if (disposed) return
+      const easing = springEasing(root)
+      const shrink = root.animate([{ height: `${root.offsetHeight}px` }, { height: "0px" }], { duration: collapseMs, easing, fill: "forwards" })
+      animations.push(shrink)
+      if (layer) animations.push(layer.animate([sharp, blurredOut], { duration: fadeOutMs, easing: easeIn, fill: "forwards" }))
+      shrink.finished.then(finishRemoval, () => {})
+    }
+    if (x === 0) {
+      const fade = front.animate([sharp, blurredOut], { duration: fadeOutMs, easing: easeIn, fill: "forwards" })
+      animations = [fade]
+      fade.finished.then(
+        () => collapse(null),
+        () => {},
+      )
+      return
+    }
     const width = root.offsetWidth
     const slide = front.animate([{ translate: `${x}px 0` }, { translate: `${-width}px 0` }], { duration: slideOutMs, easing: easeIn, fill: "forwards" })
     animations = [slide]
     slide.finished.then(
-      () => {
-        if (disposed) return
-        const collapse = root.animate(
-          [
-            { height: `${root.offsetHeight}px`, opacity: 1 },
-            { height: "0px", opacity: 0 },
-          ],
-          { duration: collapseMs, easing: springEasing(root), fill: "forwards" },
-        )
-        animations.push(collapse)
-        collapse.finished.then(finishRemoval, () => {})
-      },
+      () => collapse(root.querySelector("[data-slot=swipe-row-delete]")),
       () => {},
     )
   }
