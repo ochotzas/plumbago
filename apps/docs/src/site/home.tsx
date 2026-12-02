@@ -50,6 +50,9 @@ function Hero() {
         <Button size="lg" variant="secondary" nativeButton={false} render={<Link href="#components" />}>
           Browse components
         </Button>
+        <Button size="lg" variant="plain" nativeButton={false} render={<Link href="/create" />}>
+          Make your theme
+        </Button>
       </div>
     </header>
   )
@@ -171,7 +174,7 @@ const effects: Effect[] = [
   },
   {
     name: "Toast",
-    line: "Press it. It slides in and leaves on its own.",
+    line: "Press it. It rises in with a blur and leaves on its own.",
     link: { title: "Toast", path: "/components/toast" },
     stage: <ToastStage />,
   },

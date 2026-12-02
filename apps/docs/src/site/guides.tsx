@@ -54,7 +54,12 @@ export function InstallationPage() {
                   <CodeBlock code="npx plumbago init" language="shell" />
                   <Prose>
                     <p>
-                      It writes <code>plumbago.json</code>, copies the theme next to your CSS file and imports it, and adds the <code>cn</code> helper.
+                      It writes <code>plumbago.json</code>, copies the theme next to your CSS file and imports it, and adds the <code>cn</code> helper. To start
+                      with your own accent, grays, corners and font, make a code on the{" "}
+                      <Link href="/create" className={inlineLink}>
+                        Create page
+                      </Link>{" "}
+                      and run <code>npx plumbago init --preset &lt;code&gt;</code> instead.
                     </p>
                   </Prose>
                 </>
@@ -79,8 +84,8 @@ export function App() {
       <Section id="fonts" title="Fonts">
         <Prose>
           <p>
-            The theme uses Figtree and falls back to the system font. <code>init</code> adds this line to the top of your CSS file for you. If you set things up
-            by hand, add it above the Tailwind import.
+            The theme uses Figtree, or the font your preset picks, and falls back to the system font. <code>init</code> and <code>apply</code> put the matching
+            line at the top of your CSS file for you (the System font needs none). If you set things up by hand, add it above the Tailwind import.
           </p>
         </Prose>
         <CodeBlock code={`@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap");`} language="css" />
@@ -144,6 +149,15 @@ export function ThemingPage() {
 }`}
           language="css"
         />
+        <Prose>
+          <p>
+            Want a different accent, gray tone, corner softness or font? Try them on a real screen on the{" "}
+            <Link href="/create" className={inlineLink}>
+              Create page
+            </Link>{" "}
+            and copy one command.
+          </p>
+        </Prose>
       </Section>
       <Section id="color" title="Color">
         <Prose>
@@ -170,7 +184,7 @@ export function ThemingPage() {
       </Section>
       <Section id="type" title="Type">
         <Prose>
-          <p>Figtree, set big and tight for titles. Use at most three sizes on a screen.</p>
+          <p>Figtree by default, or your preset's font, set big and tight for titles. Use at most three sizes on a screen.</p>
         </Prose>
         <div className="flex flex-col rounded-lg bg-surface px-5">
           {typeScale.map((row) => (
@@ -182,6 +196,14 @@ export function ThemingPage() {
         </div>
       </Section>
       <Section id="radius" title="Radius">
+        <Prose>
+          <p>
+            Corners are continuous, like Apple's: the edge eases into the curve instead of meeting a circle at a kink. Where the browser supports{" "}
+            <code>corner-shape</code>, every rounded rectangle is a squircle with its radius scaled by 1.82, so <code>rounded-lg</code> draws a 40px squircle
+            that looks like a 22px Apple corner. Other browsers draw plain round corners at the listed radius. Circles and capsules (<code>rounded-full</code>)
+            stay round. Inside an island, nest smaller radii: inner radius is the outer one minus the padding.
+          </p>
+        </Prose>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
           {radii.map((radius) => (
             <div key={radius.token} className="flex flex-col gap-2">
@@ -213,8 +235,15 @@ const commands = [
     body: "Sets Plumbago up in a React and Tailwind v4 project: writes plumbago.json, copies the theme next to your Tailwind CSS file and imports it, and adds the cn helper.",
     options: [
       { flag: "--css <path>", body: "Your Tailwind CSS file, when Plumbago can't find it." },
+      { flag: "--preset <code>", body: "Start with the look from a preset code, made on the Create page. Without it you get the Graphite defaults." },
       { flag: "--force", body: "Set up again over an existing plumbago.json." },
     ],
+  },
+  {
+    id: "apply",
+    command: "npx plumbago apply a0000",
+    body: "Restyles a project that already has Plumbago: rewrites the accent, grays, corners and font in your copy of the theme, and swaps the font import. Plumbago remembers the code in plumbago.json, so adding the theme again keeps the look.",
+    options: [],
   },
   {
     id: "add",
@@ -261,7 +290,11 @@ export function CliPage() {
             <Link href="/installation" className={inlineLink}>
               installation guide
             </Link>{" "}
-            for a full setup.
+            for a full setup, or make a preset code on the{" "}
+            <Link href="/create" className={inlineLink}>
+              Create page
+            </Link>
+            .
           </p>
         </Prose>
       </Section>

@@ -28,3 +28,16 @@
     animation: none !important;
   }
 }
+
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(create-preview) {
+  animation-duration: 260ms;
+  animation-timing-function: var(--pb-ease-out);
+}

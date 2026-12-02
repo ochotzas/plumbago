@@ -1,5 +1,6 @@
 import { ComponentPage } from "./component-page.tsx"
 import { componentNamed, loadComponent } from "./content.ts"
+import { CreatePage } from "./create.tsx"
 import { CliPage, InstallationPage, NotFoundPage, ThemingPage } from "./guides.tsx"
 import { HomePage } from "./home.tsx"
 import { Layout } from "./layout.tsx"
@@ -9,6 +10,7 @@ const guidePages: Record<string, () => React.JSX.Element> = {
   "/": HomePage,
   "/installation": InstallationPage,
   "/theming": ThemingPage,
+  "/create": CreatePage,
   "/cli": CliPage,
 }
 
