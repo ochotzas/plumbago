@@ -22,4 +22,4 @@ export const usage = `import { Table, TableBody, TableCaption, TableCell, TableH
   </TableBody>
 </Table>`
 
-export const examples = ["demo", "numbers", "clickable-rows", "wide", "beside-a-stat"]
+export const examples = ["demo", "numbers", "clickable-rows", "loading", "empty", "wide", "beside-a-stat"]

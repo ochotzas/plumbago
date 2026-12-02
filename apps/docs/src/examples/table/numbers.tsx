@@ -1,5 +1,6 @@
 import { IslandLabel } from "@plumbago/ui/island"
-import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@plumbago/ui/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@plumbago/ui/table"
+import { useId } from "react"
 
 const dishes = [
   { dish: "Mushroom risotto", sold: 128, revenue: 1920, change: 12.4 },
@@ -11,11 +12,12 @@ const dishes = [
 const euro = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 })
 
 export default function TableNumbers() {
+  const labelId = useId()
+
   return (
     <div className="w-full max-w-xl">
-      <IslandLabel>Weekly sales by dish</IslandLabel>
-      <Table>
-        <TableCaption>Weekly sales by dish</TableCaption>
+      <IslandLabel id={labelId}>Weekly sales by dish</IslandLabel>
+      <Table aria-labelledby={labelId}>
         <TableHeader>
           <TableRow>
             <TableHead>Dish</TableHead>

@@ -1,6 +1,7 @@
 import { IslandLabel } from "@plumbago/ui/island"
-import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@plumbago/ui/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@plumbago/ui/table"
 import { Tag, type TagVariant } from "@plumbago/ui/tag"
+import { useId } from "react"
 
 const bookings: { guest: string; time: string; covers: number; table: string; status: string; variant: TagVariant }[] = [
   { guest: "Marta Silva", time: "18:30", covers: 4, table: "Window 2", status: "Seated", variant: "success" },
@@ -10,11 +11,12 @@ const bookings: { guest: string; time: string; covers: number; table: string; st
 ]
 
 export default function TableDemo() {
+  const labelId = useId()
+
   return (
     <div className="w-full max-w-2xl">
-      <IslandLabel>Tonight's bookings</IslandLabel>
-      <Table>
-        <TableCaption>Tonight's bookings</TableCaption>
+      <IslandLabel id={labelId}>Tonight's bookings</IslandLabel>
+      <Table aria-labelledby={labelId}>
         <TableHeader>
           <TableRow>
             <TableHead>Guest</TableHead>

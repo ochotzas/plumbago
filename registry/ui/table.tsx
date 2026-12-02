@@ -68,6 +68,7 @@ export function TableRow({ onClick, onKeyDown, className, ...props }: TableRowPr
       onKeyDown={interactive ? handleKeyDown : onKeyDown}
       className={cn(
         "data-interactive:cursor-pointer data-interactive:transition-colors data-interactive:duration-fast data-interactive:ease-out data-interactive:hover:bg-press data-interactive:active:bg-line",
+        "data-interactive:hover:[&>td]:border-t-transparent [[data-interactive]:hover+&]:[&>td]:border-t-transparent",
         "data-interactive:focus-visible:outline-2 data-interactive:focus-visible:-outline-offset-2 data-interactive:focus-visible:outline-ring",
         className,
       )}
@@ -95,7 +96,11 @@ export function TableCell({ align, numeric, className, ...props }: TableCellProp
   return (
     <td
       data-slot="table-cell"
-      className={cn("border-t border-line px-4 py-3 align-middle first:font-medium", alignmentClasses({ align, numeric }), className)}
+      className={cn(
+        "border-t border-line px-4 py-3 align-middle transition-[border-color] duration-fast ease-out first:font-medium",
+        alignmentClasses({ align, numeric }),
+        className,
+      )}
       {...props}
     />
   )

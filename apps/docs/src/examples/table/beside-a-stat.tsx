@@ -1,6 +1,7 @@
 import { Island, IslandLabel } from "@plumbago/ui/island"
 import { Stat, StatLabel, StatValue } from "@plumbago/ui/stat"
-import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@plumbago/ui/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@plumbago/ui/table"
+import { useId } from "react"
 
 const tables = [
   { name: "Window 2", covers: 4, spend: "€86.50" },
@@ -9,6 +10,8 @@ const tables = [
 ]
 
 export default function TableBesideAStat() {
+  const labelId = useId()
+
   return (
     <div className="grid w-full max-w-4xl grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <div className="flex flex-col">
@@ -22,9 +25,8 @@ export default function TableBesideAStat() {
         </Island>
       </div>
       <div>
-        <IslandLabel>Spend by table</IslandLabel>
-        <Table>
-          <TableCaption>Spend by table</TableCaption>
+        <IslandLabel id={labelId}>Spend by table</IslandLabel>
+        <Table aria-labelledby={labelId}>
           <TableHeader>
             <TableRow>
               <TableHead>Table</TableHead>
