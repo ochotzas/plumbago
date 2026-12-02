@@ -1,3 +1,4 @@
+import { BlurSwap } from "@plumbago/lib/blur-swap"
 import { Button } from "@plumbago/ui/button"
 import { Island } from "@plumbago/ui/island"
 import { Progress } from "@plumbago/ui/progress"
@@ -15,7 +16,7 @@ export default function StatDemo() {
         <Progress value={done} max={7} aria-label="Tasks done" />
       </Stat>
       <Button variant="secondary" onClick={() => setDone(done === 7 ? 0 : done + 1)}>
-        {done === 7 ? "Start over" : "Mark one done"}
+        <BlurSwap text={done === 7 ? "Start over" : "Mark one done"} align="center" />
       </Button>
     </Island>
   )

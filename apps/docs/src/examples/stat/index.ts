@@ -11,4 +11,4 @@ export const usage = `import { Stat, StatLabel, StatValue } from "@plumbago/ui/s
   <StatLabel>of 7 done</StatLabel>
 </Stat>`
 
-export const examples = ["demo", "row", "plain"]
+export const examples = ["demo", "rolling-total", "with-trend", "row", "plain"]
