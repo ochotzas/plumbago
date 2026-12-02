@@ -304,7 +304,7 @@ export function MenuSubContent({ backLabel = "Back", className, children, ...pro
         collisionPadding={8}
         className={cn(
           morphFromTrigger,
-          "z-50 outline-none [--morph-gap:calc(-1_*_(var(--anchor-height)_+_6px))] [--morph-align-shift:6px] [--morph-radius-start:8px]",
+          "z-50 outline-none [--morph-gap:calc(-1_*_(var(--anchor-height)_+_6px))] [--morph-align-shift:6px] [--morph-radius-start:var(--pb-radius-sm)] [--morph-shape-start:squircle]",
         )}
       >
         <BaseMenu.Popup

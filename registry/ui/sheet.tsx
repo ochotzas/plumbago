@@ -36,21 +36,21 @@ const mobilePanelClasses = cn(
 )
 
 const dialogShellClasses = cn(
-  "group/morph sm:fixed sm:top-1/2 sm:left-1/2 sm:z-50 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:[--morph-radius-end:34px] sm:[--morph-radius-start:34px]",
-  "max-sm:data-[morph=fade]:contents max-sm:data-[morph=grow]:fixed max-sm:data-[morph=grow]:inset-x-0 max-sm:data-[morph=grow]:bottom-0 max-sm:data-[morph=grow]:z-50 max-sm:[--morph-radius-end:34px_34px_0_0]",
-  "before:pointer-events-none before:absolute before:inset-0 before:rounded-(--morph-radius-end) before:bg-(--morph-color-end) before:shadow-float before:content-['']",
-  "before:transition-[inset,border-radius,opacity,background-color] before:duration-spring before:ease-spring data-[morph=fade]:before:hidden",
-  "has-[>[data-starting-style]]:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] has-[>[data-starting-style]]:before:rounded-(--morph-radius-start) has-[>[data-starting-style]]:before:bg-[var(--morph-color-start,var(--morph-color-end))] has-[>[data-starting-style]]:before:transition-none",
-  "has-[>[data-ending-style]]:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] has-[>[data-ending-style]]:before:rounded-(--morph-radius-start) has-[>[data-ending-style]]:before:bg-[var(--morph-color-start,var(--morph-color-end))] has-[>[data-ending-style]]:before:opacity-0",
-  "has-[>[data-ending-style]]:before:[transition:inset_350ms_var(--pb-ease-out),border-radius_350ms_var(--pb-ease-out),background-color_350ms_var(--pb-ease-out),opacity_80ms_linear_270ms]",
+  "group/morph sm:fixed sm:top-1/2 sm:left-1/2 sm:z-50 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:[--morph-radius-end:var(--pb-radius-xl)] sm:[--morph-radius-start:var(--pb-radius-xl)] [--morph-shape-start:squircle]",
+  "max-sm:data-[morph=fade]:contents max-sm:data-[morph=grow]:fixed max-sm:data-[morph=grow]:inset-x-0 max-sm:data-[morph=grow]:bottom-0 max-sm:data-[morph=grow]:z-50 max-sm:[--morph-radius-end:var(--pb-radius-xl)_var(--pb-radius-xl)_0_0] max-sm:[--morph-clip-end:34px_34px_0_0]",
+  "before:pointer-events-none before:absolute before:inset-0 before:rounded-(--morph-radius-end) before:[corner-shape:squircle] before:bg-(--morph-color-end) before:shadow-float before:content-['']",
+  "before:transition-[inset,border-radius,corner-shape,opacity,background-color] before:duration-spring before:ease-spring data-[morph=fade]:before:hidden",
+  "has-[>[data-starting-style]]:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] has-[>[data-starting-style]]:before:rounded-(--morph-radius-start) has-[>[data-starting-style]]:before:[corner-shape:var(--morph-shape-start)] has-[>[data-starting-style]]:before:bg-[var(--morph-color-start,var(--morph-color-end))] has-[>[data-starting-style]]:before:transition-none",
+  "has-[>[data-ending-style]]:before:[inset:var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)] has-[>[data-ending-style]]:before:rounded-(--morph-radius-start) has-[>[data-ending-style]]:before:[corner-shape:var(--morph-shape-start)] has-[>[data-ending-style]]:before:bg-[var(--morph-color-start,var(--morph-color-end))] has-[>[data-ending-style]]:before:opacity-0",
+  "has-[>[data-ending-style]]:before:[transition:inset_350ms_var(--pb-ease-out),border-radius_350ms_var(--pb-ease-out),corner-shape_350ms_var(--pb-ease-out),background-color_350ms_var(--pb-ease-out),opacity_80ms_linear_270ms]",
 )
 
 const dialogPanelClasses = cn(
   "sm:relative sm:max-h-[calc(100dvh-48px)] sm:w-full sm:rounded-xl sm:p-6",
-  "transition-[clip-path,opacity,filter,translate,scale] duration-spring ease-spring [clip-path:inset(0_round_var(--morph-radius-end))]",
+  "transition-[clip-path,opacity,filter,translate,scale] duration-spring ease-spring [clip-path:inset(0_round_var(--morph-clip-end,calc(var(--morph-radius-end)/var(--pb-corner-scale,1))))]",
   "group-data-[morph=grow]/morph:bg-transparent group-data-[morph=grow]/morph:shadow-none group-data-[morph=grow]/morph:[&>*]:animate-content-in",
-  "group-data-[morph=grow]/morph:data-starting-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-radius-start))] group-data-[morph=grow]/morph:data-starting-style:transition-none",
-  "group-data-[morph=grow]/morph:data-ending-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-radius-start))] group-data-[morph=grow]/morph:data-ending-style:opacity-0 group-data-[morph=grow]/morph:data-ending-style:blur-[4px]",
+  "group-data-[morph=grow]/morph:data-starting-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-clip-start,calc(var(--morph-radius-start)/var(--pb-corner-scale,1))))] group-data-[morph=grow]/morph:data-starting-style:transition-none",
+  "group-data-[morph=grow]/morph:data-ending-style:[clip-path:inset(var(--morph-top)_var(--morph-right)_var(--morph-bottom)_var(--morph-left)_round_var(--morph-clip-start,calc(var(--morph-radius-start)/var(--pb-corner-scale,1))))] group-data-[morph=grow]/morph:data-ending-style:opacity-0 group-data-[morph=grow]/morph:data-ending-style:blur-[4px]",
   "group-data-[morph=grow]/morph:data-ending-style:[transition:clip-path_350ms_var(--pb-ease-out),opacity_140ms_var(--pb-ease-out),filter_140ms_var(--pb-ease-out)]",
   "group-data-[morph=fade]/morph:[clip-path:none]",
   "sm:group-data-[morph=fade]/morph:data-starting-style:translate-y-[4%] sm:group-data-[morph=fade]/morph:data-starting-style:scale-96 sm:group-data-[morph=fade]/morph:data-starting-style:opacity-0 sm:group-data-[morph=fade]/morph:motion-safe:data-starting-style:blur-[8px]",
@@ -374,7 +374,22 @@ const lerpRect = (from: Rect, to: Rect, progress: number): Rect => ({
   h: lerp(from.h, to.h, progress),
 })
 
-const cornerRadius = (element: Element) => Number.parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0
+const cornerScale = () => Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pb-corner-scale")) || 1
+
+const isSquircle = (element: Element) => /squircle|superellipse/.test(getComputedStyle(element).getPropertyValue("corner-top-left-shape"))
+
+const cornerRadius = (element: Element) => {
+  const radius = Number.parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0
+  return isSquircle(element) ? radius / cornerScale() : radius
+}
+
+type MorphCorners = { radius: string; clip: string; shape: "round" | "squircle" }
+
+const cornersOf = (radii: number[], squircle: boolean): MorphCorners => ({
+  radius: radii.map((radius) => `${radius}px`).join(" "),
+  clip: radii.map((radius) => `${squircle ? radius / cornerScale() : radius}px`).join(" "),
+  shape: squircle ? "squircle" : "round",
+})
 
 function findPhotoSource(origin: HTMLElement | null | undefined) {
   if (!origin?.isConnected) return null
@@ -641,12 +656,13 @@ function unscaledRect(element: HTMLElement) {
   return new DOMRect(left, top, right - left, bottom - top)
 }
 
-function triggerRadius(origin: HTMLElement, rect: DOMRect) {
+function triggerCorners(origin: HTMLElement, rect: DOMRect) {
   const capsuleRadius = Math.min(rect.width, rect.height) / 2
-  return `${Math.min(Number.parseFloat(getComputedStyle(origin).borderTopLeftRadius) || 0, capsuleRadius)}px`
+  const radius = Math.min(Number.parseFloat(getComputedStyle(origin).borderTopLeftRadius) || 0, capsuleRadius)
+  return cornersOf([radius], radius < capsuleRadius && isSquircle(origin))
 }
 
-function rowRadius(row: HTMLElement, rect: DOMRect) {
+function rowCorners(row: HTMLElement, rect: DOMRect) {
   const own = Number.parseFloat(getComputedStyle(row).borderTopLeftRadius) || 0
   let clip = row.parentElement
   while (clip && clip !== document.body) {
@@ -656,11 +672,11 @@ function rowRadius(row: HTMLElement, rect: DOMRect) {
       const frame = unscaledRect(clip)
       const top = rect.top - frame.top < 1 ? radius : own
       const bottom = frame.bottom - rect.bottom < 1 ? radius : own
-      return `${top}px ${top}px ${bottom}px ${bottom}px`
+      return cornersOf([top, top, bottom, bottom], isSquircle(clip))
     }
     clip = clip.parentElement
   }
-  return `${own}px`
+  return cornersOf([own], isSquircle(row))
 }
 
 function surfaceColor(origin: HTMLElement, inherit: boolean) {
@@ -686,7 +702,10 @@ function applyMorph(shell: HTMLElement, origin: MorphOrigin | null | undefined) 
   shell.style.setProperty("--morph-right", `${box.right - target.right}px`)
   shell.style.setProperty("--morph-bottom", `${box.bottom - target.bottom}px`)
   shell.style.setProperty("--morph-left", `${target.left - box.left}px`)
-  shell.style.setProperty("--morph-radius-start", origin.inheritColor ? rowRadius(element, target) : triggerRadius(element, target))
+  const corners = origin.inheritColor ? rowCorners(element, target) : triggerCorners(element, target)
+  shell.style.setProperty("--morph-radius-start", corners.radius)
+  shell.style.setProperty("--morph-clip-start", corners.clip)
+  shell.style.setProperty("--morph-shape-start", corners.shape)
   const color = surfaceColor(element, origin.inheritColor)
   if (color) shell.style.setProperty("--morph-color-start", color)
   else shell.style.removeProperty("--morph-color-start")
@@ -696,6 +715,8 @@ function applyMorph(shell: HTMLElement, origin: MorphOrigin | null | undefined) 
 function holdMorphInPlace(shell: HTMLElement) {
   for (const side of ["top", "right", "bottom", "left"]) shell.style.setProperty(`--morph-${side}`, "0px")
   shell.style.setProperty("--morph-radius-start", "var(--morph-radius-end)")
+  shell.style.removeProperty("--morph-clip-start")
+  shell.style.setProperty("--morph-shape-start", "squircle")
   shell.style.removeProperty("--morph-color-start")
   shell.dataset.held = ""
 }

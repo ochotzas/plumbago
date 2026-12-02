@@ -200,8 +200,8 @@ export function SelectContent({ side = "bottom", align, sideOffset = 6, classNam
         className={cn(
           morphFromTrigger,
           "z-50 outline-none",
-          variant === "field" && "[--morph-radius-start:14px]",
-          variant === "row" && "[--morph-radius-start:8px]",
+          variant === "field" && "[--morph-radius-start:var(--pb-radius-md)] [--morph-shape-start:squircle]",
+          variant === "row" && "[--morph-radius-start:var(--pb-radius-sm)] [--morph-shape-start:squircle]",
         )}
         style={{ "--morph-gap": `${sideOffset}px` } as CSSProperties}
       >

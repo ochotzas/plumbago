@@ -156,7 +156,7 @@ export function TimePicker({
           align="start"
           sideOffset={6}
           collisionPadding={8}
-          className={cn(morphFromTrigger, "z-50 outline-none [--morph-radius-start:14px]")}
+          className={cn(morphFromTrigger, "z-50 outline-none [--morph-radius-start:var(--pb-radius-md)] [--morph-shape-start:squircle]")}
         >
           <Popover.Popup
             data-slot="time-picker-content"

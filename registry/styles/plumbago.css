@@ -65,10 +65,11 @@
   --pb-space-7: 48px;
   --pb-space-8: 64px;
   --pb-space-9: 96px;
-  --pb-radius-sm: 8px;
-  --pb-radius-md: 14px;
-  --pb-radius-lg: 22px;
-  --pb-radius-xl: 34px;
+  --pb-corner-scale: 1;
+  --pb-radius-sm: calc(8px * var(--pb-corner-scale));
+  --pb-radius-md: calc(14px * var(--pb-corner-scale));
+  --pb-radius-lg: calc(22px * var(--pb-corner-scale));
+  --pb-radius-xl: calc(34px * var(--pb-corner-scale));
   --pb-radius-full: 999px;
   --pb-shadow-float: 0 1px 2px rgba(47, 51, 60, 0.06), 0 12px 32px rgba(47, 51, 60, 0.12);
   --pb-scrim: rgba(15, 15, 17, 0.36);
@@ -605,4 +606,41 @@
       opacity: 0;
     }
   }
+}
+
+@supports (corner-shape: squircle) {
+  :root {
+    --pb-corner-scale: 1.82;
+  }
+}
+
+@utility rounded-sm {
+  corner-shape: squircle;
+}
+@utility rounded-md {
+  corner-shape: squircle;
+}
+@utility rounded-lg {
+  corner-shape: squircle;
+}
+@utility rounded-xl {
+  corner-shape: squircle;
+}
+@utility rounded-t-md {
+  corner-shape: squircle;
+}
+@utility rounded-t-lg {
+  corner-shape: squircle;
+}
+@utility rounded-t-xl {
+  corner-shape: squircle;
+}
+@utility rounded-b-md {
+  corner-shape: squircle;
+}
+@utility rounded-b-lg {
+  corner-shape: squircle;
+}
+@utility rounded-b-xl {
+  corner-shape: squircle;
 }

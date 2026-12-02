@@ -38,7 +38,7 @@ export function PopoverContent({
         sideOffset={sideOffset}
         alignOffset={alignOffset}
         collisionPadding={8}
-        className={cn(morphFromTrigger, "z-50 outline-none [--morph-radius-end:22px]")}
+        className={cn(morphFromTrigger, "z-50 outline-none [--morph-radius-end:var(--pb-radius-lg)]")}
         style={{ "--morph-gap": `${sideOffset}px` } as CSSProperties}
       >
         <BasePopover.Popup

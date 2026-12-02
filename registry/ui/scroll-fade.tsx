@@ -104,7 +104,7 @@ export function ScrollFade({
       className={cn(
         "group/fade relative min-h-0 [--fade-bg:var(--pb-bg)] in-[.on-surface]:[--fade-bg:var(--pb-surface)]",
         "[--fade-x-end:0px] [--fade-x-start:0px] [--fade-y-end:0px] [--fade-y-start:0px] data-overflow-x-end:[--fade-x-end:calc(var(--pb-fade-size)_-_12px)] data-overflow-x-start:[--fade-x-start:calc(var(--pb-fade-size)_-_12px)] data-overflow-y-end:[--fade-y-end:calc(var(--pb-fade-size)_-_12px)] data-overflow-y-start:[--fade-y-start:calc(var(--pb-fade-size)_-_12px)]",
-        "after:pointer-events-none after:absolute after:inset-0 after:z-4 after:rounded-[inherit] after:content-[''] has-[[data-slot=scroll-fade-viewport]:focus-visible]:after:inset-ring-2 has-[[data-slot=scroll-fade-viewport]:focus-visible]:after:inset-ring-accent",
+        "after:pointer-events-none after:absolute after:inset-0 after:z-4 after:rounded-[inherit] after:[corner-shape:inherit] after:content-[''] has-[[data-slot=scroll-fade-viewport]:focus-visible]:after:inset-ring-2 has-[[data-slot=scroll-fade-viewport]:focus-visible]:after:inset-ring-accent",
         className,
       )}
       {...props}
@@ -113,7 +113,7 @@ export function ScrollFade({
         ref={setViewport}
         data-slot="scroll-fade-viewport"
         className={cn(
-          "size-full rounded-[inherit] outline-none focus-visible:outline-none",
+          "size-full rounded-[inherit] [corner-shape:inherit] outline-none focus-visible:outline-none",
           orientation === "both" ? "overscroll-contain" : horizontal ? "overscroll-x-contain" : "overscroll-y-contain",
           viewportClassName,
         )}
