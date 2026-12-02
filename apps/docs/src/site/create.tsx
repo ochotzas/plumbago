@@ -1,5 +1,6 @@
 import { BlurSwap } from "@plumbago/lib/blur-swap"
 import { Button } from "@plumbago/ui/button"
+import { TextField } from "@plumbago/ui/input"
 import { Island, IslandLabel, ListRow, ListRowSubtitle, ListRowText, ListRowTitle } from "@plumbago/ui/island"
 import { Radio, RadioGroup } from "@plumbago/ui/radio-group"
 import { SegmentedControl, SegmentedControlItem } from "@plumbago/ui/segmented-control"
@@ -9,12 +10,16 @@ import {
   accents,
   colorTokens,
   corners,
+  customAccent,
   decodePreset,
   defaultPreset,
+  densities,
   describePreset,
   encodePreset,
   fontImport,
   fonts,
+  headings,
+  menus,
   type Preset,
   type ThemeMode,
   tones,
@@ -83,18 +88,59 @@ function ControlGroup({ label, children }: { label: string; children: ReactNode 
 
 type Option = { id: string; label: string; description?: string }
 
+const customOption: Option = { id: "custom", label: "Custom", description: "Any color; adjusted so text stays readable" }
+
+const fallbackHex = "#d9622b"
+
+function ControlSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-5">
+      <h2 className="text-headline font-bold">{title}</h2>
+      {children}
+    </div>
+  )
+}
+
+function DescribedSegments({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string
+  options: { id: string; label: string; description: string }[]
+  value: string
+  onChange: (id: string) => void
+}) {
+  const current = options.find((option) => option.id === value)
+  return (
+    <ControlGroup label={label}>
+      <SegmentedControl aria-label={label} value={value} onValueChange={(id) => onChange(String(id))} className="w-full">
+        {options.map((option) => (
+          <SegmentedControlItem key={option.id} value={option.id}>
+            {option.label}
+          </SegmentedControlItem>
+        ))}
+      </SegmentedControl>
+      <BlurSwap text={current?.description ?? ""} className="mt-2 ml-1 text-footnote text-ink-2" />
+    </ControlGroup>
+  )
+}
+
 function OptionRows({
   label,
   options,
   value,
   onChange,
   swatch,
+  face,
 }: {
   label: string
   options: Option[]
   value: string
   onChange: (id: string) => void
   swatch: (option: Option) => ReactNode
+  face?: (option: Option) => string | undefined
 }) {
   return (
     <Island variant="list">
@@ -104,7 +150,11 @@ function OptionRows({
             {swatch(option)}
             <ListRowText>
               <ListRowTitle>
-                <label htmlFor={`${label}-${option.id}`} className="cursor-pointer after:absolute after:inset-0 after:content-['']">
+                <label
+                  htmlFor={`${label}-${option.id}`}
+                  style={{ fontFamily: face?.(option) }}
+                  className="cursor-pointer after:absolute after:inset-0 after:content-['']"
+                >
                   {option.label}
                 </label>
               </ListRowTitle>
@@ -118,10 +168,65 @@ function OptionRows({
   )
 }
 
-function AccentSwatch({ preset, id, mode }: { preset: Preset; id: string; mode: ThemeMode }) {
+function AccentSwatch({ preset, id, mode, customHex }: { preset: Preset; id: string; mode: ThemeMode; customHex: string }) {
   const accent = accents.find((item) => item.id === id) ?? preset.accent
-  const color = colorTokens({ ...preset, accent }, mode).accent
+  const color = id === "custom" ? (customAccent(customHex)?.hex ?? fallbackHex) : colorTokens({ ...preset, accent }, mode).accent
   return <span aria-hidden="true" className="size-7 shrink-0 rounded-full ring-1 ring-line ring-inset" style={{ background: color }} />
+}
+
+function HeadingSwatch({ id }: { id: string }) {
+  const heading = headings.find((item) => item.id === id)
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-9 shrink-0 items-center justify-center rounded-sm bg-fill-secondary text-headline font-bold ring-1 ring-line ring-inset"
+      style={{ fontFamily: heading?.stack ?? undefined }}
+    >
+      Aa
+    </span>
+  )
+}
+
+function CustomAccentPanel({ open, hexText, onHexText, preset }: { open: boolean; hexText: string; onHexText: (text: string) => void; preset: Preset }) {
+  const parsed = customAccent(hexText)
+  const picked = parsed?.hex ?? fallbackHex
+  const adjusted = (["light", "dark"] as const)
+    .map((mode) => ({ mode, color: colorTokens({ ...preset, accent: customAccent(picked) ?? preset.accent }, mode).accent }))
+    .filter((item) => item.color !== picked)
+  const note =
+    !preset.accent.hex || adjusted.length === 0
+      ? "Used as picked in light and dark"
+      : `Adjusted to ${adjusted.map((item) => `${item.color} in ${item.mode}`).join(" and ")} so text stays readable`
+  return (
+    <div
+      inert={!open}
+      className={`grid transition-[grid-template-rows,opacity,filter] duration-spring ease-spring ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 motion-safe:blur-[6px]"}`}
+    >
+      <div className="min-h-0 overflow-hidden">
+        <div className="flex flex-col gap-3 pt-4">
+          <div className="flex items-end gap-3">
+            <input
+              type="color"
+              aria-label="Pick a color"
+              value={picked}
+              onChange={(event) => onHexText(event.target.value)}
+              className="size-11 shrink-0 cursor-pointer appearance-none rounded-md bg-transparent p-0 ring-1 ring-line ring-inset focus-visible:outline-2 focus-visible:outline-accent [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-md"
+            />
+            <TextField
+              label="Hex"
+              value={hexText}
+              onChange={(event) => onHexText(event.target.value)}
+              error={parsed ? undefined : "Use six hex digits, like #ffcc00"}
+              spellCheck={false}
+              autoComplete="off"
+              className="min-w-0 flex-1"
+            />
+          </div>
+          <BlurSwap text={note} className="ml-1 text-footnote text-ink-2" />
+        </div>
+      </div>
+    </div>
+  )
 }
 
 function ToneSwatch({ preset, id, mode }: { preset: Preset; id: string; mode: ThemeMode }) {
@@ -141,6 +246,7 @@ export function CreatePage() {
   const [mode, setMode] = useState<ThemeMode>(siteMode)
   const shellRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
+  const [hexText, setHexText] = useState(() => preset.accent.hex ?? fallbackHex)
   const code = encodePreset(preset)
 
   useEffect(() => {
@@ -149,6 +255,8 @@ export function CreatePage() {
 
   useEffect(() => {
     for (const font of fonts) loadFont({ ...defaultPreset, font })
+    const system = fonts.find((font) => font.googleFamily === null) ?? defaultPreset.font
+    for (const heading of headings) loadFont({ ...defaultPreset, font: system, heading })
   }, [])
 
   useEffect(() => {
@@ -158,6 +266,15 @@ export function CreatePage() {
   }, [code])
 
   const change = (next: Partial<Preset>) => transitionPreview(shellRef.current, () => setPreset((current) => ({ ...current, ...next })))
+  const editHex = (text: string) => {
+    setHexText(text)
+    const custom = customAccent(text)
+    if (custom) change({ accent: custom })
+  }
+  const chooseAccent = (id: string) => {
+    if (id === "custom") change({ accent: customAccent(hexText) ?? customAccent(fallbackHex) ?? preset.accent })
+    else change({ accent: pick(accents, id) ?? preset.accent })
+  }
   const pick = <T extends { id: string }>(list: T[], id: string) => list.find((item) => item.id === id)
 
   return (
@@ -167,7 +284,7 @@ export function CreatePage() {
         <p className="max-w-read text-headline font-normal text-ink-2 text-pretty">{description}</p>
       </header>
       <div className="grid items-start gap-8 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-10">
-        <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-8">
           <div className="flex items-center justify-between gap-3">
             <SegmentedControl
               aria-label="Preview appearance"
@@ -182,52 +299,76 @@ export function CreatePage() {
               Reset to Graphite
             </Button>
           </div>
-          <ControlGroup label="Accent">
-            <OptionRows
-              label="Accent"
-              options={accents}
-              value={preset.accent.id}
-              onChange={(id) => change({ accent: pick(accents, id) ?? preset.accent })}
-              swatch={(option) => <AccentSwatch preset={preset} id={option.id} mode={mode} />}
+          <ControlSection title="Color">
+            <ControlGroup label="Accent">
+              <OptionRows
+                label="Accent"
+                options={[...accents, customOption]}
+                value={preset.accent.id}
+                onChange={chooseAccent}
+                swatch={(option) => <AccentSwatch preset={preset} id={option.id} mode={mode} customHex={hexText} />}
+              />
+              <CustomAccentPanel open={preset.accent.id === "custom"} hexText={hexText} onHexText={editHex} preset={preset} />
+            </ControlGroup>
+            <ControlGroup label="Grays">
+              <OptionRows
+                label="Grays"
+                options={tones}
+                value={preset.tone.id}
+                onChange={(id) => change({ tone: pick(tones, id) ?? preset.tone })}
+                swatch={(option) => <ToneSwatch preset={preset} id={option.id} mode={mode} />}
+              />
+            </ControlGroup>
+          </ControlSection>
+          <ControlSection title="Shape">
+            <ControlGroup label="Corners">
+              <SegmentedControl
+                aria-label="Corners"
+                value={preset.corner.id}
+                onValueChange={(id) => change({ corner: pick(corners, String(id)) ?? preset.corner })}
+                className="w-full"
+              >
+                {corners.map((corner) => (
+                  <SegmentedControlItem key={corner.id} value={corner.id}>
+                    {corner.label}
+                  </SegmentedControlItem>
+                ))}
+              </SegmentedControl>
+            </ControlGroup>
+            <DescribedSegments
+              label="Density"
+              options={densities}
+              value={preset.density.id}
+              onChange={(id) => change({ density: pick(densities, id) ?? preset.density })}
             />
-          </ControlGroup>
-          <ControlGroup label="Grays">
-            <OptionRows
-              label="Grays"
-              options={tones}
-              value={preset.tone.id}
-              onChange={(id) => change({ tone: pick(tones, id) ?? preset.tone })}
-              swatch={(option) => <ToneSwatch preset={preset} id={option.id} mode={mode} />}
-            />
-          </ControlGroup>
-          <ControlGroup label="Corners">
-            <SegmentedControl
-              aria-label="Corners"
-              value={preset.corner.id}
-              onValueChange={(id) => change({ corner: pick(corners, String(id)) ?? preset.corner })}
-              className="w-full"
-            >
-              {corners.map((corner) => (
-                <SegmentedControlItem key={corner.id} value={corner.id}>
-                  {corner.label}
-                </SegmentedControlItem>
-              ))}
-            </SegmentedControl>
-          </ControlGroup>
-          <ControlGroup label="Font">
-            <SegmentedControl
-              aria-label="Font"
-              value={preset.font.id}
-              onValueChange={(id) => change({ font: pick(fonts, String(id)) ?? preset.font })}
-              className="w-full"
-            >
-              {fonts.map((font) => (
-                <SegmentedControlItem key={font.id} value={font.id} style={{ fontFamily: font.stack }}>
-                  {font.label}
-                </SegmentedControlItem>
-              ))}
-            </SegmentedControl>
-          </ControlGroup>
+            <DescribedSegments label="Menus" options={menus} value={preset.menu.id} onChange={(id) => change({ menu: pick(menus, id) ?? preset.menu })} />
+          </ControlSection>
+          <ControlSection title="Type">
+            <ControlGroup label="Font">
+              <SegmentedControl
+                aria-label="Font"
+                value={preset.font.id}
+                onValueChange={(id) => change({ font: pick(fonts, String(id)) ?? preset.font })}
+                className="w-full"
+              >
+                {fonts.map((font) => (
+                  <SegmentedControlItem key={font.id} value={font.id} style={{ fontFamily: font.stack }}>
+                    {font.label}
+                  </SegmentedControlItem>
+                ))}
+              </SegmentedControl>
+            </ControlGroup>
+            <ControlGroup label="Headings">
+              <OptionRows
+                label="Headings"
+                options={headings}
+                value={preset.heading.id}
+                onChange={(id) => change({ heading: pick(headings, id) ?? preset.heading })}
+                swatch={(option) => <HeadingSwatch id={option.id} />}
+                face={(option) => headings.find((item) => item.id === option.id)?.stack ?? undefined}
+              />
+            </ControlGroup>
+          </ControlSection>
           <section aria-label="Your preset" className="flex flex-col gap-4 pt-2">
             <Island className="flex flex-col gap-2">
               <span className="text-caption font-semibold text-ink-2">Preset code</span>
