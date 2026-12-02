@@ -1,4 +1,5 @@
 import { Popover } from "@base-ui/react/popover"
+import { BlurSwap } from "@plumbago/lib/blur-swap"
 import { cn } from "@plumbago/lib/cn"
 import { morphColor, morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
 import { Button } from "@plumbago/ui/button"
@@ -7,6 +8,9 @@ import { type ComponentProps, type KeyboardEvent, type ReactNode, useEffect, use
 const ROW = 40
 const DAY = 24 * 60
 const TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/
+const LOOP_ROWS_EACH_SIDE = 40
+const MOUSE_NOTCH_DELTA = 50
+const NOTCH_INTERVAL_MS = 60
 
 type WheelItem = { label: string; disabled: boolean }
 
@@ -134,8 +138,12 @@ export function TimePicker({
         )}
         {...props}
       >
-        <span data-slot="time-picker-value" className={cn("min-w-0 flex-1 truncate", display === null && "text-ink-3")}>
-          {display ?? placeholder}
+        <span data-slot="time-picker-value" className="min-w-0 flex-1 truncate">
+          {display === null && typeof placeholder !== "string" ? (
+            <span className="text-ink-3">{placeholder}</span>
+          ) : (
+            <BlurSwap text={display ?? String(placeholder)} muted={display === null} />
+          )}
         </span>
         <ClockIcon />
       </Popover.Trigger>
@@ -157,11 +165,11 @@ export function TimePicker({
           >
             <div className="relative grid items-center" style={{ gridTemplateColumns: twelveHours ? "1fr auto 1fr 1fr" : "1fr auto 1fr" }}>
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/2 -mt-5 h-10 rounded-sm bg-press" />
-              <Wheel label="Hour" items={hourItems} index={twelveHours ? hour24 % 12 : hour24} onIndexChange={chooseHour} onEnter={finish} />
+              <Wheel loop label="Hour" items={hourItems} index={twelveHours ? hour24 % 12 : hour24} onIndexChange={chooseHour} onEnter={finish} />
               <span aria-hidden="true" className="relative px-1 pb-0.5 text-[20px] font-semibold text-ink">
                 :
               </span>
-              <Wheel label="Minutes" items={minuteItems} index={minuteIndex} onIndexChange={chooseMinute} onEnter={finish} />
+              <Wheel loop label="Minutes" items={minuteItems} index={minuteIndex} onIndexChange={chooseMinute} onEnter={finish} />
               {twelveHours && <Wheel label="AM or PM" items={periodItems} index={period} onIndexChange={choosePeriod} onEnter={finish} />}
             </div>
             <div className={cn("mt-2 flex items-center gap-2 px-1 pt-2 shadow-[inset_0_1px_0_var(--pb-line)]", footnote ? "justify-between" : "justify-end")}>
@@ -186,71 +194,124 @@ type WheelProps = {
   label: string
   items: WheelItem[]
   index: number
+  loop?: boolean
   onIndexChange: (index: number) => void
   onEnter: () => void
 }
 
-function nearestEnabled(items: WheelItem[], target: number) {
-  const clamped = Math.max(0, Math.min(items.length - 1, target))
+function wrap(value: number, length: number) {
+  return ((value % length) + length) % length
+}
+
+function distance(from: number, to: number, length: number, loop: boolean) {
+  const direct = Math.abs(from - to)
+  return loop ? Math.min(direct, length - direct) : direct
+}
+
+function nearestEnabled(items: WheelItem[], target: number, loop: boolean) {
+  const length = items.length
+  const anchor = loop ? wrap(target, length) : Math.max(0, Math.min(length - 1, target))
   const enabled = items.map((item, i) => (item.disabled ? -1 : i)).filter((i) => i >= 0)
-  return enabled.length === 0 ? clamped : nearest(clamped, enabled)
+  if (enabled.length === 0) return anchor
+  return enabled.reduce((best, i) => (distance(i, anchor, length, loop) < distance(best, anchor, length, loop) ? i : best), enabled[0] ?? anchor)
 }
 
-function scrollToIndex(wheel: HTMLElement | null, target: number, smooth: boolean) {
-  if (!wheel || Math.abs(wheel.scrollTop - target * ROW) < 1) return
+function copiesFor(length: number, loop: boolean) {
+  return loop ? 2 * Math.ceil(LOOP_ROWS_EACH_SIDE / Math.max(1, length)) + 1 : 1
+}
+
+function rowFor(index: number, length: number, copies: number, fromRow: number) {
+  const middle = Math.floor(copies / 2) * length + index
+  if (copies === 1) return index
+  const lap = Math.round((fromRow - middle) / length)
+  return Math.max(index, Math.min((copies - 1) * length + index, middle + lap * length))
+}
+
+function scrollToRow(wheel: HTMLElement | null, row: number, smooth: boolean) {
+  if (!wheel || Math.abs(wheel.scrollTop - row * ROW) < 1) return
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  wheel.scrollTo({ top: target * ROW, behavior: smooth && !reduced ? "smooth" : "auto" })
+  wheel.scrollTo({ top: row * ROW, behavior: smooth && !reduced ? "smooth" : "auto" })
 }
 
-function Wheel({ label, items, index, onIndexChange, onEnter }: WheelProps) {
+function Wheel({ label, items, index, loop = false, onIndexChange, onEnter }: WheelProps) {
   const ref = useRef<HTMLDivElement>(null)
   const mounted = useRef(false)
-  const latest = useRef({ items, index, onIndexChange })
-  latest.current = { items, index, onIndexChange }
+  const copies = copiesFor(items.length, loop)
+  const latest = useRef({ items, index, loop, copies, onIndexChange })
+  latest.current = { items, index, loop, copies, onIndexChange }
+
+  const step = (from: number, direction: 1 | -1) => {
+    const length = items.length
+    for (let offset = 1; offset < length; offset++) {
+      const candidate = from + direction * offset
+      if (!loop && (candidate < 0 || candidate >= length)) break
+      const wrapped = wrap(candidate, length)
+      if (!items[wrapped]?.disabled) return wrapped
+    }
+    return from
+  }
+  const stepRef = useRef(step)
+  stepRef.current = step
 
   useLayoutEffect(() => {
-    scrollToIndex(ref.current, index, mounted.current)
+    const wheel = ref.current
+    if (!wheel) return
+    const fromRow = mounted.current ? Math.round(wheel.scrollTop / ROW) : Math.floor(copies / 2) * items.length + index
+    scrollToRow(wheel, rowFor(index, items.length, copies, fromRow), mounted.current)
     mounted.current = true
-  }, [index])
+  }, [index, items.length, copies])
 
   useEffect(() => {
     const wheel = ref.current
     if (!wheel) return
     let timer = 0
+    let lastNotch = 0
     const settle = () => {
       window.clearTimeout(timer)
-      const { items: currentItems, index: currentIndex, onIndexChange: change } = latest.current
-      const target = nearestEnabled(currentItems, Math.round(wheel.scrollTop / ROW))
-      scrollToIndex(wheel, target, true)
+      const { items: currentItems, index: currentIndex, loop: looping, copies: currentCopies, onIndexChange: change } = latest.current
+      const length = currentItems.length
+      const row = Math.round(wheel.scrollTop / ROW)
+      const target = nearestEnabled(currentItems, row, looping)
+      const settledRow = rowFor(target, length, currentCopies, row)
+      const middleRow = rowFor(target, length, currentCopies, Math.floor(currentCopies / 2) * length + target)
+      if (settledRow === row && settledRow !== middleRow && looping) scrollToRow(wheel, middleRow, false)
+      else scrollToRow(wheel, settledRow, true)
       if (target !== currentIndex) change(target)
     }
     const schedule = () => {
       window.clearTimeout(timer)
       timer = window.setTimeout(settle, 120)
     }
+    const onWheel = (event: WheelEvent) => {
+      const notched = event.deltaMode === WheelEvent.DOM_DELTA_LINE || Math.abs(event.deltaY) >= MOUSE_NOTCH_DELTA
+      if (!notched || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
+      event.preventDefault()
+      if (event.timeStamp - lastNotch < NOTCH_INTERVAL_MS) return
+      lastNotch = event.timeStamp
+      const { index: currentIndex, onIndexChange: change } = latest.current
+      const next = stepRef.current(currentIndex, event.deltaY > 0 ? 1 : -1)
+      if (next !== currentIndex) change(next)
+    }
     wheel.addEventListener("scroll", schedule, { passive: true })
     wheel.addEventListener("scrollend", settle)
+    wheel.addEventListener("wheel", onWheel, { passive: false })
     return () => {
       window.clearTimeout(timer)
       wheel.removeEventListener("scroll", schedule)
       wheel.removeEventListener("scrollend", settle)
+      wheel.removeEventListener("wheel", onWheel)
     }
   }, [])
-
-  const step = (from: number, direction: 1 | -1) => {
-    for (let i = from + direction; i >= 0 && i < items.length; i += direction) if (!items[i]?.disabled) return i
-    return from
-  }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const last = items.length - 1
     const targets: Record<string, number> = {
       ArrowDown: step(index, 1),
       ArrowUp: step(index, -1),
-      PageDown: nearestEnabled(items, index + 4),
-      PageUp: nearestEnabled(items, index - 4),
-      Home: nearestEnabled(items, 0),
-      End: nearestEnabled(items, last),
+      PageDown: nearestEnabled(items, index + 4, loop),
+      PageUp: nearestEnabled(items, index - 4, loop),
+      Home: nearestEnabled(items, 0, false),
+      End: nearestEnabled(items, last, false),
     }
     if (event.key in targets) {
       event.preventDefault()
@@ -267,6 +328,8 @@ function Wheel({ label, items, index, onIndexChange, onEnter }: WheelProps) {
       }
     }
   }
+
+  const rows = Array.from({ length: copies }, (_, copy) => items.map((item, i) => ({ item, i, key: `${copy}-${item.label}` }))).flat()
 
   return (
     <div
@@ -285,9 +348,9 @@ function Wheel({ label, items, index, onIndexChange, onEnter }: WheelProps) {
         "[-webkit-mask-image:linear-gradient(transparent,#000_32%,#000_68%,transparent)] [mask-image:linear-gradient(transparent,#000_32%,#000_68%,transparent)]",
       )}
     >
-      {items.map((item, i) => (
+      {rows.map(({ item, i, key }) => (
         <div
-          key={item.label}
+          key={key}
           aria-hidden="true"
           data-selected={i === index || undefined}
           data-disabled={item.disabled || undefined}
