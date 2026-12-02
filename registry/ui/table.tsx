@@ -18,7 +18,7 @@ export type TableProps = PartProps<"table">
 export function Table({ className, children, ...props }: TableProps) {
   return (
     <div data-slot="table-island" className={cn("on-surface overflow-hidden rounded-lg bg-surface", className)}>
-      <ScrollFade orientation="horizontal" className="@container">
+      <ScrollFade orientation="horizontal" sidewaysWheel={false} className="@container">
         <table data-slot="table" className="w-max min-w-[max(100cqw,22rem)] border-collapse text-body text-ink" {...props}>
           {children}
         </table>

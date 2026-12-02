@@ -37,6 +37,7 @@ export function CodeBlock({ code, language = "tsx", fileName, collapsible = fals
         <div className="group/code-scroll relative flex items-start">
           <ScrollFade
             orientation="horizontal"
+            sidewaysWheel={false}
             className="min-w-0 flex-1"
             viewportRef={viewportRef}
             viewportClassName={collapsed ? "max-h-[340px] overflow-hidden!" : "max-h-[640px]"}

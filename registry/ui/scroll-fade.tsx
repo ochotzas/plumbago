@@ -71,14 +71,24 @@ export type ScrollFadeProps = Omit<ComponentProps<typeof ScrollArea.Root>, "clas
   className?: string
   orientation?: "vertical" | "horizontal" | "both"
   scrollbar?: boolean
+  sidewaysWheel?: boolean
   viewportClassName?: string
   viewportRef?: Ref<HTMLDivElement>
 }
 
-export function ScrollFade({ orientation = "vertical", scrollbar = true, className, viewportClassName, viewportRef, children, ...props }: ScrollFadeProps) {
+export function ScrollFade({
+  orientation = "vertical",
+  scrollbar = true,
+  sidewaysWheel = orientation === "horizontal",
+  className,
+  viewportClassName,
+  viewportRef,
+  children,
+  ...props
+}: ScrollFadeProps) {
   const vertical = orientation !== "horizontal"
   const horizontal = orientation !== "vertical"
-  const sideways = useWheelSideways(orientation === "horizontal")
+  const sideways = useWheelSideways(sidewaysWheel && orientation === "horizontal")
   const setViewport = useCallback(
     (node: HTMLDivElement | null) => {
       sideways.current = node
