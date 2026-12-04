@@ -3,22 +3,33 @@ import { ScrollFade } from "@plumbago/ui/scroll-fade"
 import { Sheet, SheetContent } from "@plumbago/ui/sheet"
 import { ChevronRight, Menu, Search } from "lucide-react"
 import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react"
+import { flushSync } from "react-dom"
 import { createItem, navGroups } from "./nav.ts"
 import { Link, usePath } from "./router.tsx"
-import { SearchButton, SearchDialog, useSearchShortcut } from "./search.tsx"
+import { MobileSearch, SidebarSearch, useSearchShortcut } from "./search.tsx"
 import { ThemeToggle } from "./theme-toggle.tsx"
 
 export function Layout({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const openSearch = useCallback(() => setSearchOpen(true), [])
+  const sidebarInputRef = useRef<HTMLInputElement>(null)
+  const mobileInputRef = useRef<HTMLInputElement>(null)
+  const searchIconRef = useRef<HTMLButtonElement>(null)
+  const openSearch = useCallback(() => {
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      sidebarInputRef.current?.focus()
+      return
+    }
+    flushSync(() => setSearchOpen(true))
+    mobileInputRef.current?.focus()
+  }, [])
   useSearchShortcut(openSearch)
 
   return (
     <div className="mx-auto grid max-w-[2000px] px-gutter lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-x-12 2xl:gap-x-16">
       <aside className="sticky top-0 hidden h-dvh flex-col gap-5 py-8 lg:flex">
         <Logo />
-        <SearchButton onClick={openSearch} />
+        <SidebarSearch inputRef={sidebarInputRef} />
         <ScrollFade className="-mx-1 min-h-0 flex-1">
           <SidebarNav className="px-1 pb-4" />
         </ScrollFade>
@@ -28,27 +39,32 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <div className="min-w-0">
-        <header className="sticky top-0 z-40 -mx-gutter flex h-16 items-center gap-2 bg-bg/85 px-gutter backdrop-blur-xl lg:hidden">
-          <Logo />
-          <div className="ml-auto flex items-center gap-2">
-            <Button variant="secondary" size="icon" aria-label="Search" onClick={openSearch}>
-              <Search strokeWidth={1.75} aria-hidden="true" />
-            </Button>
-            <ThemeToggle />
-            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-              <Button variant="secondary" size="icon" aria-label="Open navigation" onClick={() => setMenuOpen(true)}>
-                <Menu strokeWidth={1.75} aria-hidden="true" />
+        <header className="sticky top-0 z-40 -mx-gutter h-16 bg-bg/85 backdrop-blur-xl lg:hidden">
+          <div
+            inert={searchOpen}
+            className={`flex h-full items-center gap-2 px-gutter transition-[opacity,filter] duration-spring ease-spring ${searchOpen ? "opacity-0 motion-safe:blur-[6px]" : ""}`}
+          >
+            <Logo />
+            <div className="ml-auto flex items-center gap-2">
+              <Button ref={searchIconRef} variant="secondary" size="icon" aria-label="Search" onClick={openSearch}>
+                <Search strokeWidth={1.75} aria-hidden="true" />
               </Button>
-              <SheetContent title="Plumbago">
-                <SidebarNav onNavigate={() => setMenuOpen(false)} />
-                <CreateLink onNavigate={() => setMenuOpen(false)} className="mt-6" />
-              </SheetContent>
-            </Sheet>
+              <ThemeToggle />
+              <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+                <Button variant="secondary" size="icon" aria-label="Open navigation" onClick={() => setMenuOpen(true)}>
+                  <Menu strokeWidth={1.75} aria-hidden="true" />
+                </Button>
+                <SheetContent title="Plumbago">
+                  <SidebarNav onNavigate={() => setMenuOpen(false)} />
+                  <CreateLink onNavigate={() => setMenuOpen(false)} className="mt-6" />
+                </SheetContent>
+              </Sheet>
+            </div>
           </div>
+          <MobileSearch open={searchOpen} onOpenChange={setSearchOpen} iconRef={searchIconRef} inputRef={mobileInputRef} />
         </header>
         {children}
       </div>
-      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
     </div>
   )
 }

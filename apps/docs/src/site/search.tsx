@@ -1,113 +1,339 @@
 import { Autocomplete } from "@base-ui/react/autocomplete"
-import { Dialog } from "@base-ui/react/dialog"
-import { CornerDownLeft, Search } from "lucide-react"
-import { useEffect } from "react"
-import { searchGroups as groups, type NavItem } from "./nav.ts"
+import { cn } from "@plumbago/lib/cn"
+import { morphColor, morphPanel, morphUnfold } from "@plumbago/lib/morph"
+import { CornerDownLeft, Search, X } from "lucide-react"
+import { type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { createPortal } from "react-dom"
+import { type NavItem, searchGroups } from "./nav.ts"
 import { navigate } from "./router.tsx"
 
-type SearchDialogProps = {
-  open: boolean
-  onOpenChange: (open: boolean) => void
+const pages: NavItem[] = searchGroups.flatMap((group) => group.items)
+
+const words = (text: string) =>
+  text
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+
+const levelOf = (text: string, token: string, startsWith: number) => {
+  const lower = text.toLowerCase()
+  if (lower.startsWith(token)) return startsWith
+  if (words(text).some((word) => word.startsWith(token))) return startsWith + 1
+  if (lower.includes(token)) return startsWith + 2
+  return null
 }
 
-type SearchGroup = { value: string; items: NavItem[] }
+const bestLevel = (item: NavItem, token: string) => {
+  const levels = [levelOf(item.title, token, 0), ...(item.keywords ?? []).map((keyword) => levelOf(keyword, token, 3))]
+  const found = levels.filter((level): level is number => level !== null)
+  return found.length ? Math.min(...found) : null
+}
 
-const searchGroups: SearchGroup[] = groups.map((group) => ({ value: group.title, items: group.items }))
+export function rankPages(query: string): NavItem[] {
+  const tokens = words(query)
+  if (!tokens.length) return []
+  const ranked = pages
+    .map((item, order) => {
+      const levels = tokens.map((token) => bestLevel(item, token))
+      if (levels.some((level) => level === null)) return null
+      return { item, order, level: Math.max(...(levels as number[])) }
+    })
+    .filter((entry) => entry !== null)
+    .sort((a, b) => a.level - b.level || a.order - b.order)
+  if (ranked.length) return ranked.map((entry) => entry.item)
+  return pages.filter((item) => tokens.every((token) => item.description.toLowerCase().includes(token)))
+}
 
-export function useSearchShortcut(open: () => void) {
+export function useSearchShortcut(focus: () => void) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const typing = event.target instanceof HTMLElement && event.target.closest("input, textarea, [contenteditable]")
       if ((event.key === "k" && (event.metaKey || event.ctrlKey)) || (event.key === "/" && !typing)) {
         event.preventDefault()
-        open()
+        focus()
       }
     }
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [open])
+  }, [focus])
 }
 
-export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
+const fadeIn =
+  "motion-safe:starting:translate-y-1.5 motion-safe:starting:scale-98 motion-safe:starting:blur-[8px] starting:opacity-0 transition-[opacity,filter,scale,translate] duration-spring ease-spring"
+
+function ResultRow({ item, onChoose }: { item: NavItem; onChoose: (item: NavItem) => void }) {
+  return (
+    <Autocomplete.Item
+      value={item}
+      onClick={() => onChoose(item)}
+      className={cn(
+        "group flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-[15px] text-ink-2 outline-none select-none data-highlighted:bg-press data-highlighted:text-ink",
+        fadeIn,
+      )}
+    >
+      <item.icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      <span className="min-w-0 flex-1 truncate font-medium text-ink">{item.title}</span>
+      <CornerDownLeft
+        className="size-4 shrink-0 text-ink-3 opacity-0 transition-opacity duration-fast group-data-highlighted:opacity-100"
+        strokeWidth={1.75}
+        aria-hidden="true"
+      />
+    </Autocomplete.Item>
+  )
+}
+
+function EmptyMessage({ query, className }: { query: string; className?: string }) {
+  return (
+    <Autocomplete.Empty className={cn("empty:hidden", className)}>
+      <p className={cn("px-3 py-6 text-center text-ink-2", fadeIn)}>No pages match “{query.trim()}”.</p>
+    </Autocomplete.Empty>
+  )
+}
+
+const itemToString = (item: NavItem) => item.title
+
+export function SidebarSearch({ inputRef }: { inputRef: RefObject<HTMLInputElement | null> }) {
+  const [query, setQuery] = useState("")
+  const [focused, setFocused] = useState(false)
+  const fieldRef = useRef<HTMLDivElement>(null)
+  const results = useMemo(() => rankPages(query), [query])
+  const hasQuery = query.trim().length > 0
+
+  const finish = () => {
+    setQuery("")
+    inputRef.current?.blur()
+  }
+
   const choose = (item: NavItem) => {
+    finish()
+    navigate(item.path)
+  }
+
+  return (
+    <Autocomplete.Root
+      items={results}
+      filter={null}
+      value={query}
+      onValueChange={(value, details) => {
+        if (details.reason !== "item-press") setQuery(value)
+      }}
+      open={focused && hasQuery}
+      itemToStringValue={itemToString}
+      autoHighlight="always"
+    >
+      <div
+        ref={fieldRef}
+        className="relative flex h-11 w-full items-center gap-3 rounded-full bg-surface pr-2 pl-4 text-ink-2 transition-colors duration-fast focus-within:text-ink"
+      >
+        <Search className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <Autocomplete.Input
+          ref={inputRef}
+          aria-label="Search the docs"
+          placeholder="Search"
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.preventDefault()
+              finish()
+            }
+          }}
+          className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-2"
+        />
+        <kbd
+          className={cn(
+            "absolute right-2 rounded-full bg-press px-2.5 py-0.5 font-sans text-caption font-semibold text-ink-2 transition-[opacity,filter] duration-spring ease-spring",
+            (hasQuery || focused) && "pointer-events-none opacity-0 motion-safe:blur-[3px]",
+          )}
+        >
+          ⌘K
+        </kbd>
+        <button
+          type="button"
+          aria-label="Clear"
+          tabIndex={-1}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            setQuery("")
+            inputRef.current?.focus()
+          }}
+          className={cn(
+            "absolute right-2 flex size-7 cursor-pointer items-center justify-center rounded-full bg-press text-ink-2 transition-[opacity,filter,scale] duration-spring ease-spring after:absolute after:-inset-2 after:content-[''] hover:text-ink active:scale-press",
+            !hasQuery && "pointer-events-none opacity-0 motion-safe:blur-[3px] motion-safe:scale-90",
+          )}
+        >
+          <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      </div>
+      <Autocomplete.Portal>
+        <Autocomplete.Positioner
+          ref={morphColor}
+          anchor={fieldRef}
+          side="bottom"
+          align="start"
+          sideOffset={6}
+          collisionPadding={8}
+          className={cn(morphUnfold, "z-50 outline-none")}
+        >
+          <Autocomplete.Popup
+            onMouseDown={(event) => event.preventDefault()}
+            className={cn(
+              "flex max-h-[min(var(--available-height),26rem)] w-(--anchor-width) min-w-72 max-w-(--available-width) flex-col overflow-hidden rounded-md text-ink",
+              morphPanel,
+            )}
+          >
+            <EmptyMessage query={query} />
+            <Autocomplete.List className="flex min-h-0 flex-col overflow-y-auto overscroll-contain p-1.5 outline-none [scroll-padding-block:6px] empty:hidden">
+              {(item: NavItem) => <ResultRow key={item.path} item={item} onChoose={choose} />}
+            </Autocomplete.List>
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+    </Autocomplete.Root>
+  )
+}
+
+type MobileSearchProps = {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  iconRef: RefObject<HTMLElement | null>
+  inputRef: RefObject<HTMLInputElement | null>
+}
+
+export function MobileSearch({ open, onOpenChange, iconRef, inputRef }: MobileSearchProps) {
+  const [query, setQuery] = useState("")
+  const rowRef = useRef<HTMLDivElement>(null)
+  const navigated = useRef(false)
+  const results = useMemo(() => rankPages(query), [query])
+  const hasQuery = query.trim().length > 0
+
+  const measure = useCallback(() => {
+    const row = rowRef.current
+    const icon = iconRef.current
+    if (!row || !icon) return
+    const rowBox = row.getBoundingClientRect()
+    const iconBox = icon.getBoundingClientRect()
+    row.style.setProperty("--from-left", `${iconBox.left - rowBox.left}px`)
+    row.style.setProperty("--from-right", `${rowBox.right - iconBox.right}px`)
+  }, [iconRef])
+
+  useLayoutEffect(() => {
+    if (open) return
+    measure()
+    window.addEventListener("resize", measure)
+    return () => window.removeEventListener("resize", measure)
+  }, [open, measure])
+
+  const wasOpen = useRef(false)
+  useEffect(() => {
+    if (wasOpen.current && !open && !navigated.current) iconRef.current?.focus()
+    wasOpen.current = open
+    navigated.current = false
+  }, [open, iconRef])
+
+  useEffect(() => {
+    if (!open) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [open])
+
+  const close = () => {
+    setQuery("")
+    onOpenChange(false)
+  }
+
+  const choose = (item: NavItem) => {
+    navigated.current = true
+    setQuery("")
     onOpenChange(false)
     navigate(item.path)
   }
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-scrim backdrop-blur-[6px] transition-opacity duration-base ease-out data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <Dialog.Viewport className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[max(16px,12vh)] pb-4">
-          <Dialog.Popup
-            aria-label="Search the docs"
-            className="on-surface flex max-h-[min(560px,calc(100dvh-32px))] w-full max-w-[600px] origin-top flex-col overflow-hidden rounded-xl bg-surface text-ink shadow-float outline-none transition-[scale,opacity] duration-spring ease-spring data-ending-style:scale-96 data-ending-style:opacity-0 data-ending-style:duration-fast data-ending-style:ease-in data-starting-style:scale-96 data-starting-style:opacity-0"
-          >
-            <Autocomplete.Root
-              open
-              inline
-              items={searchGroups}
-              itemToStringValue={(item: NavItem) => [item.title, ...(item.keywords ?? []), item.description].join(" ")}
-              autoHighlight="always"
-              keepHighlight
-            >
-              <Autocomplete.InputGroup className="flex h-14 shrink-0 cursor-text items-center gap-3 border-b border-line px-5">
-                <Search className="size-5 shrink-0 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
-                <Autocomplete.Input
-                  aria-label="Search components and guides"
-                  placeholder="Search components and guides"
-                  className="h-full min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-3"
-                />
-                <Dialog.Close className="hidden h-7 cursor-pointer rounded-full bg-press px-2.5 text-caption font-semibold text-ink-2 sm:block">
-                  Esc
-                </Dialog.Close>
-              </Autocomplete.InputGroup>
-              <div className="min-h-0 overflow-y-auto overscroll-contain p-2 [scroll-padding-block:8px]">
-                <Autocomplete.Empty>
-                  <p className="px-3 py-8 text-center text-ink-2">No pages match that.</p>
-                </Autocomplete.Empty>
-                <Autocomplete.List className="flex flex-col gap-2">
-                  {(group: SearchGroup) => (
-                    <Autocomplete.Group key={group.value} items={group.items} className="flex flex-col">
-                      <Autocomplete.GroupLabel className="px-3 pt-2 pb-1 text-footnote font-medium text-ink-2 select-none">
-                        {group.value}
-                      </Autocomplete.GroupLabel>
-                      <Autocomplete.Collection>
-                        {(item: NavItem) => (
-                          <Autocomplete.Item
-                            key={item.path}
-                            value={item}
-                            onClick={() => choose(item)}
-                            className="group flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-ink-2 outline-none select-none data-highlighted:bg-press data-highlighted:text-ink"
-                          >
-                            <item.icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                            <span className="min-w-0 flex-1 truncate font-medium text-ink">{item.title}</span>
-                            <CornerDownLeft className="hidden size-4 shrink-0 text-ink-3 group-data-highlighted:block" strokeWidth={1.75} aria-hidden="true" />
-                          </Autocomplete.Item>
-                        )}
-                      </Autocomplete.Collection>
-                    </Autocomplete.Group>
-                  )}
-                </Autocomplete.List>
-              </div>
-            </Autocomplete.Root>
-          </Dialog.Popup>
-        </Dialog.Viewport>
-      </Dialog.Portal>
-    </Dialog.Root>
-  )
-}
-
-export function SearchButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex h-11 w-full items-center gap-3 rounded-full bg-surface pr-2 pl-4 text-ink-2 transition-[scale,color] duration-spring ease-spring hover:text-ink active:scale-press"
+    <Autocomplete.Root
+      items={results}
+      filter={null}
+      value={query}
+      onValueChange={(value, details) => {
+        if (details.reason !== "item-press") setQuery(value)
+      }}
+      open
+      inline
+      itemToStringValue={itemToString}
+      autoHighlight="always"
     >
-      <Search className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-      <span className="flex-1 text-left text-[15px]">Search</span>
-      <kbd className="rounded-full bg-press px-2.5 py-0.5 font-sans text-caption font-semibold text-ink-2">⌘K</kbd>
-    </button>
+      <div className="pointer-events-none absolute inset-0 flex items-center px-gutter">
+        <div
+          ref={rowRef}
+          inert={!open}
+          className={cn(
+            "flex h-11 w-full items-center gap-1 transition-[clip-path,opacity,filter] duration-spring ease-spring",
+            open
+              ? "pointer-events-auto [clip-path:inset(0_0_0_0_round_999px)] opacity-100"
+              : "[clip-path:inset(0_var(--from-right,0px)_0_var(--from-left,0px)_round_999px)] opacity-0 motion-safe:blur-[6px]",
+          )}
+        >
+          <div className="flex h-full min-w-0 flex-1 items-center gap-3 rounded-full bg-surface pr-2 pl-4 text-ink-2">
+            <Search className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Autocomplete.Input
+              ref={inputRef}
+              aria-label="Search the docs"
+              placeholder="Search"
+              enterKeyHint="go"
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.preventDefault()
+                  close()
+                }
+              }}
+              className="h-full min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-2"
+            />
+            <button
+              type="button"
+              aria-label="Clear"
+              tabIndex={-1}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                setQuery("")
+                inputRef.current?.focus()
+              }}
+              className={cn(
+                "relative flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-press text-ink-2 transition-[opacity,filter,scale] duration-spring ease-spring after:absolute after:-inset-2 after:content-['']",
+                !hasQuery && "pointer-events-none opacity-0 motion-safe:blur-[3px] motion-safe:scale-90",
+              )}
+            >
+              <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={close}
+            className="h-11 shrink-0 cursor-pointer rounded-full px-3 text-[15px] font-medium text-ink transition-[scale] duration-spring ease-spring active:scale-press"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+      {createPortal(
+        <div
+          inert={!open}
+          className={cn(
+            "fixed inset-x-0 top-16 z-30 h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-bg px-gutter pb-[env(keyboard-inset-height,0px)] [scroll-padding-block:8px] transition-[opacity,filter,translate] duration-base ease-in",
+            open && hasQuery
+              ? "pointer-events-auto opacity-100 duration-spring ease-spring"
+              : "pointer-events-none opacity-0 motion-safe:-translate-y-1 motion-safe:blur-[8px]",
+          )}
+        >
+          <EmptyMessage query={query} className="pt-6" />
+          <Autocomplete.List className="flex flex-col gap-0.5 pt-1 pb-6 outline-none empty:hidden">
+            {(item: NavItem) => <ResultRow key={item.path} item={item} onChoose={choose} />}
+          </Autocomplete.List>
+        </div>,
+        document.body,
+      )}
+    </Autocomplete.Root>
   )
 }
