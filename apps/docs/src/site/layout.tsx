@@ -2,10 +2,10 @@ import { Popover } from "@base-ui/react/popover"
 import { morphColor, morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
 import { Button } from "@plumbago/ui/button"
 import { ScrollFade } from "@plumbago/ui/scroll-fade"
-import { ChevronRight, Search, X } from "lucide-react"
+import { ChevronDown, ChevronRight, Search, X } from "lucide-react"
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
-import { createItem, navGroups } from "./nav.ts"
+import { createItem, navGroups, searchGroups } from "./nav.ts"
 import { Link, usePath } from "./router.tsx"
 import { MobileSearch, SidebarSearch, useSearchShortcut } from "./search.tsx"
 import { ThemeToggle } from "./theme-toggle.tsx"
@@ -66,12 +66,33 @@ const overTrigger = ({ anchor }: OffsetData) => -anchor.height
 
 const stayBelow = { side: "shift", align: "shift", fallbackAxisSide: "none" } as const
 
+const fullscreenMorph = [
+  "max-sm:fixed! max-sm:inset-0! max-sm:[transform:none]! max-sm:[--morph-radius-end:0px] max-sm:before:shadow-none",
+  "max-sm:data-[side=bottom]:[--morph-top:var(--pill-top)] max-sm:data-[side=bottom]:[--morph-bottom:calc(100%_-_var(--pill-top)_-_var(--anchor-height))]",
+  "max-sm:data-[align=end]:[--morph-right:var(--pill-right)] max-sm:data-[align=end]:[--morph-left:calc(100%_-_var(--pill-right)_-_var(--anchor-width))]",
+].join(" ")
+
+const pagesByPath = new Map(searchGroups.flatMap((group) => group.items).map((item) => [item.path, item]))
+
 function MobileMenu() {
+  const path = usePath()
+  const current = pagesByPath.get(path)
   const [open, setOpen] = useState(false)
+  const [pill, setPill] = useState({ top: 0, right: 0 })
+  const pillRef = useRef<HTMLButtonElement>(null)
   const close = useCallback(() => setOpen(false), [])
+  const changeOpen = useCallback((next: boolean) => {
+    const rect = pillRef.current?.getBoundingClientRect()
+    if (next && rect) setPill({ top: rect.top, right: window.innerWidth - rect.right })
+    setOpen(next)
+  }, [])
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger render={<Button variant="secondary" size="sm" />}>Menu</Popover.Trigger>
+    <Popover.Root open={open} onOpenChange={changeOpen} modal>
+      <Popover.Trigger ref={pillRef} render={<Button variant="secondary" size="sm" className="max-w-48 gap-1.5 pr-3 pl-3.5" />}>
+        {current && <current.icon className="size-4! text-ink-2" strokeWidth={1.75} aria-hidden="true" />}
+        <span className="truncate">{current?.title ?? "Pages"}</span>
+        <ChevronDown className="size-4! text-ink-3" strokeWidth={2} aria-hidden="true" />
+      </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner
           ref={morphColor}
@@ -80,15 +101,17 @@ function MobileMenu() {
           sideOffset={overTrigger}
           collisionPadding={8}
           collisionAvoidance={stayBelow}
-          className={`${morphFromTrigger} z-50 outline-none [--morph-gap:calc(-1_*_var(--anchor-height))] [--morph-radius-end:var(--pb-radius-lg)] [--morph-color-end:var(--pb-surface)] before:backdrop-blur-none`}
+          style={{ "--pill-top": `${pill.top}px`, "--pill-right": `${pill.right}px` } as CSSProperties}
+          className={`${morphFromTrigger} z-50 outline-none [--morph-gap:calc(-1_*_var(--anchor-height))] [--morph-radius-end:var(--pb-radius-lg)] [--morph-color-end:var(--pb-surface)] before:backdrop-blur-none ${fullscreenMorph}`}
         >
           <Popover.Popup
             data-slot="docs-menu"
+            aria-label="Pages"
             initialFocus={currentNavLink}
-            className={`on-surface flex h-[min(var(--available-height),calc(100dvh-22px))] w-[min(420px,calc(100vw-16px))] flex-col rounded-lg text-ink outline-none ${morphPanel}`}
+            className={`on-surface flex h-[min(var(--available-height),calc(100dvh-22px))] w-[min(420px,calc(100vw-16px))] flex-col rounded-lg text-ink outline-none max-sm:h-dvh max-sm:w-screen max-sm:rounded-none ${morphPanel}`}
           >
-            <div className="flex shrink-0 items-center justify-between py-2 pr-2 pl-5">
-              <Popover.Title className="text-headline font-semibold">Menu</Popover.Title>
+            <div className="flex h-16 shrink-0 items-center justify-between px-gutter sm:h-auto sm:py-2 sm:pr-2 sm:pl-3">
+              <Logo className="-ml-2 sm:ml-0" onNavigate={close} />
               <Popover.Close render={<Button variant="plain" size="icon-sm" aria-label="Close menu" />}>
                 <X strokeWidth={1.75} aria-hidden="true" />
               </Popover.Close>
@@ -121,9 +144,9 @@ function CreateLink({ fill = "bg-surface", onNavigate }: { fill?: string; onNavi
   )
 }
 
-function Logo({ className = "" }: { className?: string }) {
+function Logo({ className = "", onNavigate }: { className?: string; onNavigate?: () => void }) {
   return (
-    <Link href="/" className={`flex h-11 items-center gap-2.5 px-2 text-headline font-semibold ${className}`}>
+    <Link href="/" onClick={onNavigate} className={`flex h-11 items-center gap-2.5 px-2 text-headline font-semibold ${className}`}>
       <LogoMark className="size-7 fill-ink stroke-ink" />
       Plumbago
     </Link>
@@ -247,7 +270,7 @@ function MobileNav({ onNavigate }: { onNavigate: () => void }) {
         <ScrollEdge side="top" visible={edges.top} />
         <ScrollEdge side="bottom" visible={edges.bottom} />
       </div>
-      <div className="flex shrink-0 items-center gap-2 p-3 pt-2">
+      <div className="flex shrink-0 items-center gap-2 p-3 pt-2 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <CreateLink onNavigate={onNavigate} fill="bg-fill-secondary" />
         <ThemeToggle fill="bg-fill-secondary" />
       </div>
