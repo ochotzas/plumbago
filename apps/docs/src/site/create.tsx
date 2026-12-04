@@ -503,7 +503,7 @@ export function CreatePage() {
             </div>
           </section>
         </div>
-        <div className="sticky top-16 z-30 order-first -mx-gutter flex min-w-0 flex-col gap-2 bg-bg px-gutter pt-1 pb-2 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-bg after:to-transparent after:content-[''] lg:top-8 lg:order-none lg:mx-0 lg:gap-3 lg:bg-transparent lg:p-0 lg:after:hidden">
+        <div className="sticky top-16 z-30 order-first -mx-gutter flex min-w-0 flex-col gap-2 bg-bg px-gutter pt-6 pb-2 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-bg after:to-transparent after:content-[''] lg:top-8 lg:order-none lg:mx-0 lg:gap-3 lg:bg-transparent lg:p-0 lg:after:hidden">
           <PresetBar
             code={code}
             mode={mode}
