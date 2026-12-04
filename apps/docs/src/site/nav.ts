@@ -12,7 +12,7 @@ export const guides: NavItem[] = [
     title: "Create",
     path: "/create",
     icon: SlidersHorizontal,
-    description: "Pick an accent, grays, corners and font, see them on a real screen, and copy one command.",
+    description: "Pick an accent, grays, corners, density, menus and fonts, see them on a real screen, and copy one command.",
     keywords: ["preset", "theme", "customize"],
   },
   { title: "CLI", path: "/cli", icon: SquareTerminal, description: "Every plumbago command and option." },

@@ -387,9 +387,12 @@ export function CreatePage() {
             </div>
           </section>
         </div>
-        <PreviewShell shellRef={shellRef}>
-          <CreatePreview preset={preset} mode={mode} frameRef={frameRef} />
-        </PreviewShell>
+        <div className="order-first flex min-w-0 flex-col gap-3 lg:sticky lg:top-8 lg:order-none">
+          <PresetBar code={code} />
+          <PreviewShell shellRef={shellRef}>
+            <CreatePreview preset={preset} mode={mode} frameRef={frameRef} />
+          </PreviewShell>
+        </div>
       </div>
     </div>
   )
@@ -400,9 +403,35 @@ function PreviewShell({ shellRef, children }: { shellRef: RefObject<HTMLDivEleme
     <section
       ref={shellRef}
       aria-label="Live preview"
-      className="min-w-0 overflow-hidden rounded-xl ring-1 ring-line flex flex-col lg:sticky lg:top-8 lg:max-h-[calc(100dvh-4rem)]"
+      className="flex min-w-0 flex-col overflow-hidden rounded-xl ring-1 ring-line lg:max-h-[calc(100dvh-4rem-64px)]"
     >
       {children}
     </section>
+  )
+}
+
+function PresetBar({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  const copy = async () => {
+    await navigator.clipboard.writeText(`npx plumbago init --preset ${code}`).catch(() => undefined)
+    setCopied(true)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setCopied(false), 1600)
+  }
+
+  return (
+    <div className="on-surface flex min-h-13 items-center justify-between gap-3 rounded-lg bg-surface py-2 pr-2 pl-4">
+      <div className="flex min-w-0 items-baseline gap-2">
+        <span className="text-footnote text-ink-2">Preset</span>
+        <BlurSwap text={code} className="font-mono text-headline font-semibold tabular-nums" />
+      </div>
+      <Button variant="secondary" size="sm" onClick={copy}>
+        <BlurSwap text={copied ? "Copied" : "Copy init command"} align="center" />
+      </Button>
+    </div>
   )
 }
