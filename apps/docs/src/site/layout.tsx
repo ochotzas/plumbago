@@ -75,54 +75,34 @@ export function Layout({ children }: { children: ReactNode }) {
 
 const footerLink = "relative text-ink underline-offset-4 after:absolute after:-inset-x-1.5 after:-inset-y-3.5 hover:underline"
 
-const footerChip =
-  "relative flex h-9 items-center rounded-full bg-fill-secondary px-4 text-footnote font-medium text-ink transition-[scale] duration-spring ease-spring after:absolute after:-inset-y-1 after:inset-x-0 active:scale-press"
-
-const footerPages = [
-  { title: "Installation", path: "/installation" },
-  { title: "CLI", path: "/cli" },
-  { title: "Changelog", path: "/changelog" },
-]
-
 function SiteFooter() {
   return (
-    <footer className="mt-auto flex flex-col items-center gap-6 pt-20 pb-[max(3rem,calc(env(safe-area-inset-bottom)+1.5rem))] text-center text-footnote text-ink-2">
-      <div className="flex flex-col items-center gap-1">
-        <Link href="/" className="flex h-11 items-center gap-2.5 text-headline font-semibold text-ink">
-          <LogoMark className="size-7 fill-ink stroke-ink" />
-          Plumbago
-        </Link>
-        <p className="text-pretty">
-          The{" "}
-          <Link href="/theming" className={footerLink}>
-            Graphite
-          </Link>{" "}
-          design system for React
-        </p>
-      </div>
-      <nav aria-label="Footer" className="flex flex-wrap justify-center gap-2">
-        {footerPages.map((page) => (
-          <Link key={page.path} href={page.path} className={footerChip}>
-            {page.title}
-          </Link>
-        ))}
-      </nav>
-      <div className="flex flex-col items-center gap-1.5">
-        <p className="flex items-center gap-1.5">
-          <Heart strokeWidth={1.75} aria-hidden="true" className="size-3.5 shrink-0 fill-current text-cat-rose-text" />
-          <span>
-            Built with love by{" "}
-            <a href="https://ochotzas.com" target="_blank" rel="noreferrer" className={footerLink}>
-              ochotzas
-            </a>{" "}
-            and{" "}
-            <a href="https://claude.ai" target="_blank" rel="noreferrer" className={footerLink}>
-              Claude
-            </a>
-          </span>
-        </p>
-        <p className="text-ink-3">Apache 2.0 · Version {cliPackage.version}</p>
-      </div>
+    <footer className="mt-auto flex flex-col items-center pt-20 pb-[max(3rem,calc(env(safe-area-inset-bottom)+1.5rem))] text-center text-footnote text-ink-2 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-12 lg:gap-y-1 lg:border-t lg:border-line lg:pt-8 lg:text-left">
+      <Link href="/" className="flex h-11 items-center gap-2.5 text-headline font-semibold text-ink lg:col-start-1 lg:row-start-1 lg:-ml-0.5 lg:w-fit">
+        <LogoMark className="size-7 fill-ink stroke-ink" />
+        Plumbago
+      </Link>
+      <p className="mt-1 text-pretty lg:col-start-1 lg:row-start-2 lg:mt-0">
+        The{" "}
+        <Link href="/theming" className={footerLink}>
+          Graphite
+        </Link>{" "}
+        design system for React<span className="hidden lg:inline"> · Apache 2.0 · Version {cliPackage.version}</span>
+      </p>
+      <p className="mt-6 flex items-center gap-1.5 lg:col-start-2 lg:row-start-2 lg:mt-0 lg:justify-self-end">
+        <Heart strokeWidth={1.75} aria-hidden="true" className="size-3.5 shrink-0 fill-current text-cat-rose-text" />
+        <span>
+          Built with love by{" "}
+          <a href="https://ochotzas.com" target="_blank" rel="noreferrer" className={footerLink}>
+            ochotzas
+          </a>{" "}
+          and{" "}
+          <a href="https://claude.ai" target="_blank" rel="noreferrer" className={footerLink}>
+            Claude
+          </a>
+        </span>
+      </p>
+      <p className="mt-1.5 text-ink-3 lg:hidden">Apache 2.0 · Version {cliPackage.version}</p>
     </footer>
   )
 }
