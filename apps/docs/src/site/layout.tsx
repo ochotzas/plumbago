@@ -82,10 +82,11 @@ function SiteFooter() {
           Plumbago
         </Link>
         <p>
-          Apache-2.0 · CLI {cliPackage.version} · Styled with{" "}
+          The{" "}
           <Link href="/theming" className="text-ink underline-offset-4 hover:underline">
             Graphite
-          </Link>
+          </Link>{" "}
+          design system for React. Open source under Apache 2.0, version {cliPackage.version}.
         </p>
       </div>
       <p className="flex items-center gap-1.5">
@@ -95,7 +96,10 @@ function SiteFooter() {
           <a href="https://ochotzas.com" target="_blank" rel="noreferrer" className="text-ink underline-offset-4 hover:underline">
             ochotzas
           </a>{" "}
-          and Claude
+          and{" "}
+          <a href="https://claude.ai" target="_blank" rel="noreferrer" className="text-ink underline-offset-4 hover:underline">
+            Claude
+          </a>
         </span>
       </p>
     </footer>
