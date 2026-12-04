@@ -22,7 +22,7 @@ export function Layout({ children }: { children: ReactNode }) {
       return
     }
     flushSync(() => setSearchOpen(true))
-    mobileInputRef.current?.focus()
+    mobileInputRef.current?.focus({ preventScroll: true })
   }, [])
   useSearchShortcut(openSearch)
 

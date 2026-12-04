@@ -242,8 +242,14 @@ export function MobileSearch({ open, onOpenChange, iconRef, inputRef }: MobileSe
   useEffect(() => {
     if (!open) return
     const previous = document.body.style.overflow
+    const heldY = window.scrollY
+    const holdScroll = () => {
+      if (window.scrollY !== heldY) window.scrollTo(0, heldY)
+    }
     document.body.style.overflow = "hidden"
+    window.addEventListener("scroll", holdScroll)
     return () => {
+      window.removeEventListener("scroll", holdScroll)
       document.body.style.overflow = previous
     }
   }, [open])
@@ -306,7 +312,7 @@ export function MobileSearch({ open, onOpenChange, iconRef, inputRef }: MobileSe
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => {
                 setQuery("")
-                inputRef.current?.focus()
+                inputRef.current?.focus({ preventScroll: true })
               }}
               className={cn(
                 "relative flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-press text-ink-2 transition-[opacity,filter,scale] duration-spring ease-spring after:absolute after:-inset-2 after:content-['']",
