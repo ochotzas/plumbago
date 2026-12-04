@@ -31,6 +31,7 @@ const mobilePanelClasses = cn(
   "max-sm:cursor-grab max-sm:touch-none max-sm:data-scrollable:touch-pan-y max-sm:data-dragging:cursor-grabbing max-sm:data-dragging:select-none",
   "max-sm:group-data-[morph=fade]/morph:fixed max-sm:group-data-[morph=fade]/morph:z-50 max-sm:group-data-[morph=fade]/morph:inset-x-0 max-sm:group-data-[morph=fade]/morph:bottom-0",
   "max-sm:group-data-[morph=grow]/morph:relative",
+  "max-sm:group-data-[morph=fade]/morph:shadow-[0_var(--sheet-lift,0px)_0_0_var(--pb-bg),var(--pb-shadow-float)]",
   "max-sm:group-data-[morph=fade]/morph:data-starting-style:translate-y-[105%] max-sm:group-data-[morph=fade]/morph:data-ending-style:translate-y-[105%] max-sm:group-data-[morph=fade]/morph:data-ending-style:duration-[250ms] max-sm:group-data-[morph=fade]/morph:data-ending-style:ease-in",
   "max-sm:group-data-[morph=fade]/morph:motion-reduce:data-starting-style:translate-y-0 max-sm:group-data-[morph=fade]/morph:motion-reduce:data-starting-style:opacity-0 max-sm:group-data-[morph=fade]/morph:motion-reduce:data-ending-style:translate-y-0 max-sm:group-data-[morph=fade]/morph:motion-reduce:data-ending-style:opacity-0",
 )
@@ -146,7 +147,10 @@ export function SheetContent({ title, description, showClose = true, className, 
   return (
     <Dialog.Portal>
       <Dialog.Backdrop ref={scrimRef} data-slot="sheet-scrim" className={scrimClasses} />
-      <DialogShell findOrigin={(compact) => sheetOrigin(context, compact)} className="sm:w-[min(440px,calc(100%-48px))] [--morph-color-end:var(--pb-bg)]">
+      <DialogShell
+        findOrigin={(compact) => sheetOrigin(context, compact)}
+        className="sm:w-[min(440px,calc(100%-48px))] [--morph-color-end:var(--pb-bg)] max-sm:data-[morph=grow]:before:shadow-[0_var(--sheet-lift,0px)_0_0_var(--morph-color-end),var(--pb-shadow-float)]"
+      >
         <Dialog.Popup
           {...props}
           ref={panelRef}
@@ -768,7 +772,9 @@ function useDragToDismiss(context: SheetContextValue | null) {
 
     const paint = (y: number) => {
       const progress = Math.min(1, Math.max(0, y / height))
-      mover().style.translate = `0 ${y}px`
+      const moving = mover()
+      moving.style.translate = `0 ${y}px`
+      moving.style.setProperty("--sheet-lift", `${Math.max(0, -y)}px`)
       if (scrim.current) scrim.current.style.opacity = String(1 - progress)
       writePushBack(pushBack, 1 - progress)
     }
@@ -803,6 +809,7 @@ function useDragToDismiss(context: SheetContextValue | null) {
       const moving = mover()
       moving.style.transition = ""
       moving.style.translate = ""
+      moving.style.removeProperty("--sheet-lift")
       releaseLayer(moving)
       if (scrim.current) {
         scrim.current.style.transition = ""
