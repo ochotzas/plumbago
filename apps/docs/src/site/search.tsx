@@ -2,7 +2,7 @@ import { Autocomplete } from "@base-ui/react/autocomplete"
 import { Dialog } from "@base-ui/react/dialog"
 import { CornerDownLeft, Search } from "lucide-react"
 import { useEffect } from "react"
-import { type NavItem, navGroups } from "./nav.ts"
+import { searchGroups as groups, type NavItem } from "./nav.ts"
 import { navigate } from "./router.tsx"
 
 type SearchDialogProps = {
@@ -12,7 +12,7 @@ type SearchDialogProps = {
 
 type SearchGroup = { value: string; items: NavItem[] }
 
-const searchGroups: SearchGroup[] = navGroups.map((group) => ({ value: group.title, items: group.items }))
+const searchGroups: SearchGroup[] = groups.map((group) => ({ value: group.title, items: group.items }))
 
 export function useSearchShortcut(open: () => void) {
   useEffect(() => {

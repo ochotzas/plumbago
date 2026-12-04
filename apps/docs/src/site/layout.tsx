@@ -1,9 +1,9 @@
 import { Button } from "@plumbago/ui/button"
 import { ScrollFade } from "@plumbago/ui/scroll-fade"
 import { Sheet, SheetContent } from "@plumbago/ui/sheet"
-import { Menu, Search, SlidersHorizontal } from "lucide-react"
+import { ChevronRight, Menu, Search } from "lucide-react"
 import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react"
-import { navGroups } from "./nav.ts"
+import { createItem, navGroups } from "./nav.ts"
 import { Link, usePath } from "./router.tsx"
 import { SearchButton, SearchDialog, useSearchShortcut } from "./search.tsx"
 import { ThemeToggle } from "./theme-toggle.tsx"
@@ -22,12 +22,9 @@ export function Layout({ children }: { children: ReactNode }) {
         <ScrollFade className="-mx-1 min-h-0 flex-1">
           <SidebarNav className="px-1 pb-4" />
         </ScrollFade>
-        <div className="flex items-center gap-2 px-1">
+        <div className="flex items-center gap-2">
+          <CreateLink />
           <ThemeToggle />
-          <Button variant="secondary" nativeButton={false} render={<Link href="/create" />}>
-            <SlidersHorizontal strokeWidth={1.75} aria-hidden="true" />
-            Create
-          </Button>
         </div>
       </aside>
       <div className="min-w-0">
@@ -44,6 +41,7 @@ export function Layout({ children }: { children: ReactNode }) {
               </Button>
               <SheetContent title="Plumbago">
                 <SidebarNav onNavigate={() => setMenuOpen(false)} />
+                <CreateLink onNavigate={() => setMenuOpen(false)} className="mt-6" />
               </SheetContent>
             </Sheet>
           </div>
@@ -52,6 +50,26 @@ export function Layout({ children }: { children: ReactNode }) {
       </div>
       <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
     </div>
+  )
+}
+
+function CreateLink({ className = "", onNavigate }: { className?: string; onNavigate?: () => void }) {
+  const path = usePath()
+  return (
+    <Link
+      href={createItem.path}
+      onClick={onNavigate}
+      aria-current={path === createItem.path ? "page" : undefined}
+      className={`group/create flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full bg-surface pr-3 pl-3 text-[15px] font-medium text-ink transition-[scale] duration-spring ease-spring active:scale-press aria-[current=page]:font-semibold ${className}`}
+    >
+      <createItem.icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      <span className="truncate">{createItem.title}</span>
+      <ChevronRight
+        className="ml-auto size-4 shrink-0 text-ink-3 transition-transform duration-spring ease-spring group-hover/create:translate-x-0.5"
+        strokeWidth={1.75}
+        aria-hidden="true"
+      />
+    </Link>
   )
 }
 

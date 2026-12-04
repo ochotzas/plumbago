@@ -33,7 +33,7 @@ import {
 } from "../../../../packages/cli/src/presets.ts"
 import { CodeBlock } from "./code-block.tsx"
 import { CreatePreview } from "./create-preview.tsx"
-import { guides } from "./nav.ts"
+import { createItem } from "./nav.ts"
 
 type TransitionHost = { startViewTransition?: (update: () => void) => { ready: Promise<unknown>; finished: Promise<unknown> } }
 
@@ -361,7 +361,7 @@ function CustomAccentPanel({ open, hexText, onHexText, preset }: { open: boolean
 }
 
 export function CreatePage() {
-  const { title, description } = guides.find((item) => item.path === "/create") ?? { title: "Create", description: "" }
+  const { title, description } = createItem
   const [preset, setPreset] = useState<Preset>(presetFromUrl)
   const [mode, setMode] = useState<ThemeMode>(siteMode)
   const shellRef = useRef<HTMLDivElement>(null)
@@ -370,8 +370,8 @@ export function CreatePage() {
   const code = encodePreset(preset)
 
   useEffect(() => {
-    document.title = `${title} · Plumbago`
-  }, [title])
+    document.title = `${createItem.title} · Plumbago`
+  }, [])
 
   useEffect(() => {
     for (const font of fonts) loadFont({ ...defaultPreset, font })

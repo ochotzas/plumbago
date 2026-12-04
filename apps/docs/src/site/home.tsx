@@ -50,9 +50,6 @@ function Hero() {
         <Button size="lg" variant="secondary" nativeButton={false} render={<Link href="#components" />}>
           Browse components
         </Button>
-        <Button size="lg" variant="plain" nativeButton={false} render={<Link href="/create" />}>
-          Make your theme
-        </Button>
       </div>
     </header>
   )
