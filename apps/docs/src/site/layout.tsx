@@ -87,12 +87,13 @@ const footerPages = [
 function SiteFooter() {
   return (
     <footer className="mt-auto flex flex-col items-center gap-6 pt-20 pb-[max(3rem,calc(env(safe-area-inset-bottom)+1.5rem))] text-center text-footnote text-ink-2">
-      <div className="flex flex-col items-center gap-3">
-        <Link href="/" aria-label="Plumbago home" className="grid size-11 place-items-center">
-          <LogoMark className="size-8 fill-ink stroke-ink" />
+      <div className="flex flex-col items-center gap-1">
+        <Link href="/" className="flex h-11 items-center gap-2.5 text-headline font-semibold text-ink">
+          <LogoMark className="size-7 fill-ink stroke-ink" />
+          Plumbago
         </Link>
         <p className="text-pretty">
-          <span className="font-semibold text-ink">Plumbago</span>, the{" "}
+          The{" "}
           <Link href="/theming" className={footerLink}>
             Graphite
           </Link>{" "}
