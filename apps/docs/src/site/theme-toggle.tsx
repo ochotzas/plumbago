@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react"
+import { SegmentedControl, SegmentedControlItem } from "@plumbago/ui/segmented-control"
+import { useSyncExternalStore } from "react"
 
 type Theme = "light" | "dark"
 
@@ -13,24 +14,32 @@ const storedTheme = (): Theme | null => {
   }
 }
 
+let currentTheme: Theme = storedTheme() ?? systemTheme()
+document.documentElement.dataset.theme = currentTheme
+const listeners = new Set<() => void>()
+
+const setTheme = (next: Theme) => {
+  currentTheme = next
+  document.documentElement.dataset.theme = next
+  try {
+    localStorage.setItem("plumbago-theme", next)
+  } catch {}
+  for (const listener of listeners) listener()
+}
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+const useTheme = () => useSyncExternalStore(subscribe, () => currentTheme)
+
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>(() => storedTheme() ?? systemTheme())
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-  }, [theme])
-  const flip = () => {
-    const next = theme === "dark" ? "light" : "dark"
-    setTheme(next)
-    try {
-      localStorage.setItem("plumbago-theme", next)
-    } catch {
-      return
-    }
-  }
+  const theme = useTheme()
   return (
     <button
       type="button"
-      onClick={flip}
+      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
       aria-label={theme === "dark" ? "Use light appearance" : "Use dark appearance"}
       className="grid size-11 place-items-center rounded-full bg-surface text-ink transition-[scale] duration-spring ease-spring active:scale-press"
     >
@@ -45,5 +54,15 @@ export function ThemeToggle() {
         )}
       </svg>
     </button>
+  )
+}
+
+export function ThemePicker({ className }: { className?: string }) {
+  const theme = useTheme()
+  return (
+    <SegmentedControl aria-label="Appearance" value={theme} onValueChange={(value) => setTheme(value === "dark" ? "dark" : "light")} className={className}>
+      <SegmentedControlItem value="light">Light</SegmentedControlItem>
+      <SegmentedControlItem value="dark">Dark</SegmentedControlItem>
+    </SegmentedControl>
   )
 }

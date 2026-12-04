@@ -1,13 +1,13 @@
 import { Button } from "@plumbago/ui/button"
 import { ScrollFade } from "@plumbago/ui/scroll-fade"
 import { Sheet, SheetContent } from "@plumbago/ui/sheet"
-import { ChevronRight, Menu, Search } from "lucide-react"
+import { Check, ChevronRight, Menu, Search, SunMoon } from "lucide-react"
 import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
-import { createItem, navGroups } from "./nav.ts"
+import { createItem, type NavItem, navGroups } from "./nav.ts"
 import { Link, usePath } from "./router.tsx"
 import { MobileSearch, SidebarSearch, useSearchShortcut } from "./search.tsx"
-import { ThemeToggle } from "./theme-toggle.tsx"
+import { ThemePicker, ThemeToggle } from "./theme-toggle.tsx"
 
 export function Layout({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false)
@@ -44,19 +44,17 @@ export function Layout({ children }: { children: ReactNode }) {
             inert={searchOpen}
             className={`flex h-full items-center gap-2 px-gutter transition-[opacity,filter] duration-spring ease-spring ${searchOpen ? "opacity-0 motion-safe:blur-[6px]" : ""}`}
           >
-            <Logo />
-            <div className="ml-auto flex items-center gap-2">
-              <Button ref={searchIconRef} variant="secondary" size="icon" aria-label="Search" onClick={openSearch}>
+            <Logo className="-ml-2" />
+            <div className="-mr-2.5 ml-auto flex items-center">
+              <Button ref={searchIconRef} variant="plain" size="icon" aria-label="Search" onClick={openSearch}>
                 <Search strokeWidth={1.75} aria-hidden="true" />
               </Button>
-              <ThemeToggle />
               <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-                <Button variant="secondary" size="icon" aria-label="Open navigation" onClick={() => setMenuOpen(true)}>
+                <Button variant="plain" size="icon" aria-label="Open navigation" onClick={() => setMenuOpen(true)}>
                   <Menu strokeWidth={1.75} aria-hidden="true" />
                 </Button>
-                <SheetContent title="Plumbago">
-                  <SidebarNav onNavigate={() => setMenuOpen(false)} />
-                  <CreateLink onNavigate={() => setMenuOpen(false)} className="mt-6" />
+                <SheetContent title="Docs" initialFocus={currentNavLink}>
+                  <MobileNav onNavigate={() => setMenuOpen(false)} />
                 </SheetContent>
               </Sheet>
             </div>
@@ -89,9 +87,9 @@ function CreateLink({ className = "", onNavigate }: { className?: string; onNavi
   )
 }
 
-function Logo() {
+function Logo({ className = "" }: { className?: string }) {
   return (
-    <Link href="/" className="flex h-11 items-center gap-2.5 px-2 text-headline font-semibold">
+    <Link href="/" className={`flex h-11 items-center gap-2.5 px-2 text-headline font-semibold ${className}`}>
       <LogoMark className="size-7 fill-ink stroke-ink" />
       Plumbago
     </Link>
@@ -145,5 +143,62 @@ function SidebarNav({ className = "", onNavigate }: { className?: string; onNavi
         </div>
       ))}
     </nav>
+  )
+}
+
+const currentNavLink = () => document.querySelector<HTMLElement>('[data-slot="sheet"] [aria-current="page"]') ?? true
+
+function MobileNav({ onNavigate }: { onNavigate: () => void }) {
+  const path = usePath()
+  const navRef = useRef<HTMLElement>(null)
+
+  useLayoutEffect(() => {
+    const active = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]')
+    const sheet = active?.closest<HTMLElement>('[data-slot="sheet"]')
+    if (!active || !sheet) return
+    const offset = active.getBoundingClientRect().top - sheet.getBoundingClientRect().top
+    sheet.scrollTop += offset - (sheet.clientHeight - active.offsetHeight) / 2
+  }, [])
+
+  return (
+    <nav ref={navRef} aria-label="Docs" className="flex flex-col gap-6 pb-2">
+      {navGroups.map((group) => (
+        <section key={group.title} className="flex flex-col gap-2">
+          <h2 className="px-4 text-footnote font-medium text-ink-2">{group.title}</h2>
+          <div className="overflow-hidden rounded-lg bg-surface">
+            {group.items.map((item) => (
+              <MobileNavRow key={item.path} item={item} current={path === item.path} onNavigate={onNavigate} />
+            ))}
+          </div>
+        </section>
+      ))}
+      <div className="flex flex-col overflow-hidden rounded-lg bg-surface">
+        <MobileNavRow item={createItem} current={path === createItem.path} onNavigate={onNavigate} />
+        <div className="relative flex min-h-13 items-center gap-3 px-4 py-1.5 before:absolute before:top-0 before:right-0 before:left-13 before:h-px before:bg-line">
+          <SunMoon className="size-6 shrink-0 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
+          <span className="text-body font-medium">Appearance</span>
+          <ThemePicker className="ml-auto" />
+        </div>
+      </div>
+    </nav>
+  )
+}
+
+function MobileNavRow({ item, current, onNavigate }: { item: NavItem; current: boolean; onNavigate: () => void }) {
+  return (
+    <Link
+      href={item.path}
+      onClick={onNavigate}
+      aria-current={current ? "page" : undefined}
+      className="relative flex min-h-13 items-center gap-3 px-4 text-body font-medium text-ink transition-colors duration-fast hover:bg-press active:bg-line [&+&]:before:absolute [&+&]:before:top-0 [&+&]:before:right-0 [&+&]:before:left-13 [&+&]:before:h-px [&+&]:before:bg-line"
+    >
+      <item.icon className="size-6 shrink-0 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
+      <span className="min-w-0 flex-1 truncate">{item.title}</span>
+      {current ? (
+        <Check className="size-5 shrink-0 text-ink" strokeWidth={2} aria-hidden="true" />
+      ) : (
+        <ChevronRight className="size-4 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden="true" />
+      )}
+    </Link>
   )
 }
