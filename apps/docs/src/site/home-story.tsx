@@ -2,7 +2,7 @@ import { Button } from "@plumbago/ui/button"
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react"
 import { accents } from "../../../../packages/cli/src/presets.ts"
 import { CodeBlock } from "./code-block.tsx"
-import { type IncomingPosts, Phone, type PhoneAccent } from "./home-phone.tsx"
+import { accentClasses, accentStyle, type IncomingPosts, Phone, type PhoneAccent } from "./home-phone.tsx"
 import { Link } from "./router.tsx"
 
 const customAccent: PhoneAccent = { light: "#b24404", dark: "#fe9970", tintLight: "#f6dccb", tintDark: "#3a2519" }
@@ -141,6 +141,20 @@ function useStageScale(areaRef: React.RefObject<HTMLElement | null>) {
   return scale
 }
 
+function AccentButton({ accent }: { accent: PhoneAccent | null }) {
+  return (
+    <span style={accentStyle(accent)} className={accent ? accentClasses : undefined}>
+      <Button
+        nativeButton={false}
+        render={<Link href="/create" />}
+        className={`transition-[background-color,color,scale] duration-base ease-out ${accent ? "bg-accent text-on-ink" : ""}`}
+      >
+        Create a theme
+      </Button>
+    </span>
+  )
+}
+
 function AccentDots({ value, onChange, compact = false }: { value: PhoneAccent | null; onChange: (accent: PhoneAccent) => void; compact?: boolean }) {
   return (
     <ul className={`flex items-center ${compact ? "shrink-0" : "flex-wrap gap-1"}`} aria-label="Accent colors">
@@ -155,7 +169,7 @@ function AccentDots({ value, onChange, compact = false }: { value: PhoneAccent |
             className={`relative grid h-11 place-items-center rounded-full outline-none after:absolute after:-inset-x-0.5 after:inset-y-0 focus-visible:ring-2 focus-visible:ring-ring ${compact ? "w-9" : "w-11"}`}
           >
             <span
-              className={`${compact ? "size-6" : "size-7"} rounded-full bg-(--dot-light) ring-offset-2 ring-offset-bg transition-[box-shadow] duration-fast dark:bg-(--dot-dark) ${value?.light === accent.light ? "ring-2 ring-ink" : "ring-1 ring-line ring-inset"}`}
+              className={`${compact ? "size-6" : "size-7"} rounded-full bg-(--dot-light) ring-offset-2 ring-offset-bg transition-[box-shadow] duration-fast dark:bg-(--dot-dark) ${value?.light === accent.light ? "ring-2 ring-(--dot-light) dark:ring-(--dot-dark)" : "ring-1 ring-line ring-inset"}`}
             />
           </button>
         </li>
@@ -206,9 +220,7 @@ function Caption({
       {index === lastStep && (
         <div className="flex items-center gap-2">
           <AccentDots value={accent} onChange={onAccent} compact />
-          <Button nativeButton={false} render={<Link href="/create" />}>
-            Create a theme
-          </Button>
+          <AccentButton accent={accent} />
         </div>
       )}
     </div>
@@ -256,9 +268,7 @@ function StepText({
         <div className="flex flex-col items-start gap-4 text-ink">
           <AccentDots value={accent} onChange={onAccent} />
           <CodeBlock code="npx plumbago init --preset bz000000d9622b" language="shell" className="w-full max-w-lg max-lg:hidden" />
-          <Button nativeButton={false} render={<Link href="/create" />}>
-            Create a theme
-          </Button>
+          <AccentButton accent={accent} />
         </div>
       )}
     </article>
@@ -319,7 +329,7 @@ export function Story() {
       </ol>
       <div
         ref={stageRef}
-        className="sticky top-16 z-10 flex h-[calc(100svh-4rem)] flex-col items-center gap-4 pb-4 max-lg:order-first lg:col-start-2 lg:row-start-1 lg:top-0 lg:h-dvh lg:justify-center lg:p-0"
+        className="sticky top-16 z-10 flex h-[calc(100svh-4rem)] flex-col items-center gap-4 pb-4 max-lg:order-first max-lg:pt-6 lg:col-start-2 lg:row-start-1 lg:top-0 lg:h-dvh lg:justify-center lg:p-0"
       >
         <div ref={areaRef} className="flex min-h-0 w-full flex-1 items-center justify-center lg:w-auto lg:flex-none">
           <div style={scale === null ? undefined : { width: phoneWidth * scale, height: phoneHeight * scale }}>

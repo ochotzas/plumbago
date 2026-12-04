@@ -126,7 +126,7 @@ const allIds = feed.map((post) => post.id)
 const dismissDistance = 80
 const flingSpeed = 700
 
-function accentStyle(accent: PhoneAccent | null): CSSProperties | undefined {
+export function accentStyle(accent: PhoneAccent | null): CSSProperties | undefined {
   if (!accent) return undefined
   return {
     "--phone-accent-light": accent.light,
@@ -136,7 +136,7 @@ function accentStyle(accent: PhoneAccent | null): CSSProperties | undefined {
   } as CSSProperties
 }
 
-const accentClasses =
+export const accentClasses =
   "[--pb-accent:var(--phone-accent-light)] [--pb-accent-tint:var(--phone-tint-light)] dark:[--pb-accent:var(--phone-accent-dark)] dark:[--pb-accent-tint:var(--phone-tint-dark)]"
 
 const tabClasses = "h-7 px-2.5 text-footnote after:-inset-y-2 data-active:text-accent"
@@ -305,8 +305,8 @@ function PostItem({
       inert={!shown}
       className={`grid transition-[grid-template-rows,opacity,filter,translate,scale] ${shown ? itemShown : itemHidden}`}
     >
-      <div className="min-h-0 overflow-hidden border-b border-line">
-        <SwipeRow onDelete={onHide} deleteLabel="Hide">
+      <div className="min-h-0 overflow-hidden">
+        <SwipeRow onDelete={onHide} deleteLabel="Hide" className="border-b border-line">
           <div className="flex w-full min-w-0 items-start gap-3">
             <Avatar size="md" name={post.name} src={post.photo} />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
