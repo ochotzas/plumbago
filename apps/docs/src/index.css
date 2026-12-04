@@ -3,6 +3,15 @@
 @import "../../../registry/styles/plumbago.css";
 @source "../../../registry";
 
+:root {
+  --pb-radius-sm: calc(10px * var(--pb-corner-scale));
+  --pb-radius-md: calc(18px * var(--pb-corner-scale));
+  --pb-radius-lg: calc(28px * var(--pb-corner-scale));
+  --pb-radius-xl: calc(42px * var(--pb-corner-scale));
+  --pb-popup-fill: color-mix(in srgb, var(--pb-surface) 68%, transparent);
+  --pb-popup-blur: 24px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
