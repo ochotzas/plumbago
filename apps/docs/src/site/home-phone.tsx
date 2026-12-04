@@ -109,6 +109,17 @@ const feed: Post[] = [
     reposts: 14,
     likes: 267,
   },
+  {
+    id: "ana-water",
+    name: "Ana Lima",
+    handle: "analima",
+    time: "9h",
+    photo: "/people/ana-lima.webp",
+    text: "Reminder to drink some water. That's the whole post.",
+    replies: 3,
+    reposts: 5,
+    likes: 98,
+  },
 ]
 
 const allIds = feed.map((post) => post.id)
@@ -128,16 +139,19 @@ function accentStyle(accent: PhoneAccent | null): CSSProperties | undefined {
 const accentClasses =
   "[--pb-accent:var(--phone-accent-light)] [--pb-accent-tint:var(--phone-tint-light)] dark:[--pb-accent:var(--phone-accent-dark)] dark:[--pb-accent-tint:var(--phone-tint-dark)]"
 
+const tabClasses = "h-7 px-2.5 text-footnote after:-inset-y-2 data-active:text-accent"
+
 const firstName = (post: Post) => post.name.split(" ")[0]
 
 function SheetPanel({ open, onOpenChange, post }: { open: boolean; onOpenChange: (open: boolean) => void; post: Post }) {
-  const drag = useRef<{ startY: number; tracker: ReturnType<typeof createVelocityTracker>; offset: number } | null>(null)
+  const drag = useRef<{ startY: number; tracker: ReturnType<typeof createVelocityTracker>; offset: number; scale: number } | null>(null)
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (!event.isPrimary || (event.target as HTMLElement).closest("button")) return
     const tracker = createVelocityTracker()
     tracker.add(event.clientY)
-    drag.current = { startY: event.clientY, tracker, offset: 0 }
+    const box = event.currentTarget
+    drag.current = { startY: event.clientY, tracker, offset: 0, scale: box.getBoundingClientRect().height / box.offsetHeight || 1 }
     event.currentTarget.setPointerCapture(event.pointerId)
     event.currentTarget.style.transitionDuration = "0s"
   }
@@ -147,7 +161,7 @@ function SheetPanel({ open, onOpenChange, post }: { open: boolean; onOpenChange:
     if (!current) return
     current.tracker.add(event.clientY)
     const raw = event.clientY - current.startY
-    current.offset = raw < 0 ? raw * 0.2 : raw
+    current.offset = (raw < 0 ? raw * 0.2 : raw) / current.scale
     event.currentTarget.style.translate = `0 ${current.offset}px`
   }
 
@@ -158,7 +172,7 @@ function SheetPanel({ open, onOpenChange, post }: { open: boolean; onOpenChange:
     const panel = event.currentTarget
     panel.style.transitionDuration = ""
     panel.style.translate = ""
-    if (current.offset > dismissDistance || current.tracker.velocity() > flingSpeed) onOpenChange(false)
+    if (current.offset * current.scale > dismissDistance || current.tracker.velocity() > flingSpeed) onOpenChange(false)
   }
 
   return (
@@ -176,7 +190,7 @@ function SheetPanel({ open, onOpenChange, post }: { open: boolean; onOpenChange:
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
-        className={`absolute inset-x-0 bottom-0 z-30 flex cursor-grab touch-none flex-col gap-3 rounded-t-xl bg-bg px-3 pt-2.5 pb-8 shadow-float transition-[translate,opacity] duration-spring ease-spring select-none active:cursor-grabbing ${
+        className={`absolute inset-x-0 bottom-0 z-30 flex cursor-grab touch-none flex-col gap-3 rounded-t-xl bg-bg px-3 pt-2.5 pb-8 shadow-[0_200px_0_0_var(--pb-bg),var(--pb-shadow-float)] transition-[translate,opacity] duration-spring ease-spring select-none active:cursor-grabbing ${
           open ? "translate-y-0" : "translate-y-[105%] motion-reduce:translate-y-0 motion-reduce:opacity-0"
         }`}
       >
@@ -299,8 +313,7 @@ function PostItem({
               <div className="flex min-w-0 items-center gap-1.5 text-footnote">
                 <span className="shrink-0 font-semibold">{post.name}</span>
                 <span className="truncate text-ink-2">
-                  <span className="max-lg:hidden">@{post.handle} · </span>
-                  {post.time}
+                  @{post.handle} · {post.time}
                 </span>
                 {post.suggestFollow && <FollowButton />}
               </div>
@@ -340,14 +353,14 @@ function Wordmark() {
           <rect x="13" y="7" width="2" height="2" rx="1" />
         </svg>
       </span>
-      <span className="text-headline font-bold tracking-tight max-lg:sr-only">Chorus</span>
+      <span className="text-headline font-bold tracking-tight">Chorus</span>
     </div>
   )
 }
 
 function StatusBar() {
   return (
-    <div aria-hidden="true" className="relative flex h-11 shrink-0 items-center justify-between px-7 pt-1 text-ink max-lg:h-10 max-lg:px-5">
+    <div aria-hidden="true" className="relative flex h-11 shrink-0 items-center justify-between px-7 pt-1 text-ink">
       <span className="text-footnote font-semibold tabular-nums">9:41</span>
       <div className="flex items-center gap-1.5">
         <svg aria-hidden="true" viewBox="0 0 18 12" className="h-3 w-[18px] fill-current">
@@ -379,10 +392,10 @@ function Frame({ children }: { children: ReactNode }) {
       <span aria-hidden="true" className={`${sideButton} top-40 -left-[3px] h-11 rounded-l-sm`} />
       <span aria-hidden="true" className={`${sideButton} top-56 -left-[3px] h-11 rounded-l-sm`} />
       <span aria-hidden="true" className={`${sideButton} top-44 -right-[3px] h-[72px] rounded-r-sm`} />
-      <div className="h-full rounded-[46px] bg-ink-3 p-[3px] shadow-float ring-1 ring-ink/10 lg:rounded-[52px]">
-        <div className="h-full rounded-[43px] bg-black p-[9px] lg:rounded-[49px]">
-          <div className="relative isolate flex h-full flex-col overflow-hidden rounded-[34px] bg-bg lg:rounded-[40px]">
-            <span aria-hidden="true" className="absolute top-2.5 left-1/2 z-40 h-6 w-[72px] -translate-x-1/2 rounded-full bg-black lg:h-[26px] lg:w-[92px]" />
+      <div className="h-full rounded-[52px] bg-ink-3 p-[3px] shadow-float ring-1 ring-ink/10">
+        <div className="h-full rounded-[49px] bg-black p-[9px]">
+          <div className="relative isolate flex h-full flex-col overflow-hidden rounded-[40px] bg-bg">
+            <span aria-hidden="true" className="absolute top-2.5 left-1/2 z-40 h-[26px] w-[92px] -translate-x-1/2 rounded-full bg-black" />
             <span aria-hidden="true" className="absolute bottom-2 left-1/2 z-40 h-1 w-28 -translate-x-1/2 rounded-full bg-ink" />
             {children}
           </div>
@@ -456,17 +469,17 @@ export function Phone({ sheetOpen, onSheetOpenChange, nudge, topLiked, incoming,
     <section
       aria-label="A sample social feed called Chorus. You can touch it."
       style={accentStyle(accent)}
-      className={`relative isolate h-[430px] w-[min(100%,300px)] shrink-0 lg:h-[min(680px,calc(100dvh-120px))] lg:w-[340px] ${accent ? accentClasses : ""}`}
+      className={`relative isolate h-[736px] w-[340px] shrink-0 lg:h-[min(680px,calc(100dvh-120px))] ${accent ? accentClasses : ""}`}
     >
       <Frame>
         <StatusBar />
         <div className="flex shrink-0 items-center justify-between gap-2 px-3 pb-2.5">
           <Wordmark />
-          <SegmentedControl aria-label="Feed" value={tab} onValueChange={setTab} className="ml-auto">
-            <SegmentedControlItem value="for-you" className="data-active:text-accent">
+          <SegmentedControl aria-label="Feed" value={tab} onValueChange={setTab} className="ml-auto p-0.5">
+            <SegmentedControlItem value="for-you" className={tabClasses}>
               For you
             </SegmentedControlItem>
-            <SegmentedControlItem value="following" className="data-active:text-accent">
+            <SegmentedControlItem value="following" className={tabClasses}>
               Following
             </SegmentedControlItem>
           </SegmentedControl>

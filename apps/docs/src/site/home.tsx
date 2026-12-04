@@ -17,7 +17,7 @@ export function HomePage() {
     document.title = "Plumbago"
   }, [])
   return (
-    <div className="relative isolate flex flex-col gap-24 pt-6 pb-24 lg:gap-32 lg:pt-10">
+    <div className="relative isolate flex flex-col gap-12 pt-6 pb-24 lg:gap-32 lg:pt-10">
       <HomeBackdrop />
       <Toaster />
       <Hero />
@@ -29,9 +29,9 @@ export function HomePage() {
 
 function Hero() {
   return (
-    <header className="mx-auto grid w-full min-w-0 max-w-5xl items-center gap-4 lg:min-h-[min(640px,calc(100dvh-120px))] lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-16">
-      <HeroMark className="mx-auto aspect-[4/3] w-full max-w-72 lg:order-last lg:aspect-square lg:max-w-none" />
-      <div className="flex min-w-0 flex-col items-center gap-8 text-center lg:items-start lg:text-left">
+    <header className="mx-auto grid w-full min-w-0 max-w-5xl items-center gap-2 lg:min-h-[min(640px,calc(100dvh-120px))] lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-16">
+      <HeroMark className="mx-auto mt-4 aspect-[4/3] w-full max-w-60 lg:order-last lg:mt-0 lg:aspect-square lg:max-w-none" />
+      <div className="flex min-w-0 flex-col items-center gap-6 text-center lg:items-start lg:text-left">
         <div className="flex flex-col items-center gap-5 lg:items-start md:gap-6">
           <h1 className="text-title1 font-bold text-balance md:text-display">Components that move like iOS</h1>
           <p className="max-w-read text-headline font-normal text-ink-2 text-balance lg:text-pretty">
