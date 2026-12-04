@@ -1,5 +1,5 @@
 import { Button } from "@plumbago/ui/button"
-import { Island, ListRow, ListRowChevron, ListRowIcon, ListRowSubtitle, ListRowText, ListRowTitle } from "@plumbago/ui/island"
+import { Island, ListRowSubtitle, ListRowText, ListRowTitle } from "@plumbago/ui/island"
 import { Sheet, SheetClose, SheetContent, SheetFooter, SheetTrigger } from "@plumbago/ui/sheet"
 import { Skeleton } from "@plumbago/ui/skeleton"
 import { Stat, StatLabel, StatValue } from "@plumbago/ui/stat"
@@ -11,6 +11,7 @@ import { type ComponentType, type ReactNode, Suspense, useEffect, useState } fro
 import { CodeBlock } from "./code-block.tsx"
 import { components, previewComponent } from "./content.ts"
 import { useScrollToHash } from "./doc-page.tsx"
+import { HomeBackdrop } from "./home-backdrop.tsx"
 import { componentItems } from "./nav.ts"
 import { Link } from "./router.tsx"
 
@@ -20,7 +21,8 @@ export function HomePage() {
     document.title = "Plumbago"
   }, [])
   return (
-    <div className="flex flex-col gap-16 pt-6 pb-24 lg:gap-24 lg:pt-14">
+    <div className="relative isolate flex flex-col gap-16 pt-6 pb-24 lg:gap-24 lg:pt-14">
+      <HomeBackdrop />
       <Toaster />
       <Hero />
       <FeelIt />
@@ -49,7 +51,6 @@ function Hero() {
           Browse components
         </Button>
       </div>
-      <p className="text-footnote font-medium text-ink-3">{components.length} components · Base UI · Tailwind CSS v4 · Graphite</p>
     </header>
   )
 }
@@ -108,59 +109,30 @@ function RollingStage() {
 
 function SheetStage() {
   return (
-    <Island variant="list" className="w-full max-w-sm">
-      <ListRow>
-        <ListRowText>
-          <ListRowTitle>Mushroom risotto</ListRowTitle>
-          <ListRowSubtitle>Mains · €16</ListRowSubtitle>
-        </ListRowText>
-        <Sheet>
-          <SheetTrigger render={<Button size="sm" variant="secondary" />}>Edit dish</SheetTrigger>
-          <SheetContent title="Edit dish" description="Changes show on the menu right away.">
-            <SheetFooter>
-              <SheetClose render={<Button size="lg" />}>Save</SheetClose>
-            </SheetFooter>
-          </SheetContent>
-        </Sheet>
-      </ListRow>
-    </Island>
-  )
-}
-
-function MorphStage() {
-  return (
-    <Island className="flex w-full max-w-xs flex-col gap-4">
-      <div className="flex flex-col gap-0.5">
-        <h4 className="text-headline font-semibold">Autumn menu</h4>
-        <p className="text-footnote font-medium text-ink-2">14 dishes · Draft</p>
-      </div>
-      <Preview name="morph-button" />
-    </Island>
+    <Sheet>
+      <SheetTrigger render={<Button variant="secondary" />}>Edit dish</SheetTrigger>
+      <SheetContent title="Edit dish" description="Changes show on the menu right away.">
+        <SheetFooter>
+          <SheetClose render={<Button size="lg" />}>Save</SheetClose>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   )
 }
 
 function ToastStage() {
   return (
-    <Island variant="list" className="w-full max-w-xs">
-      <ListRow>
-        <ListRowText>
-          <ListRowTitle>Weekend menu</ListRowTitle>
-          <ListRowSubtitle>9 dishes · Edited just now</ListRowSubtitle>
-        </ListRowText>
-        <Button
-          size="sm"
-          variant="secondary"
-          onClick={() =>
-            toast({
-              title: "Menu saved",
-              action: { label: "Undo", onClick: () => toast("Change undone") },
-            })
-          }
-        >
-          Save
-        </Button>
-      </ListRow>
-    </Island>
+    <Button
+      variant="secondary"
+      onClick={() =>
+        toast({
+          title: "Menu saved",
+          action: { label: "Undo", onClick: () => toast("Change undone") },
+        })
+      }
+    >
+      Save menu
+    </Button>
   )
 }
 
@@ -195,7 +167,7 @@ const effects: Effect[] = [
     name: "Morphing button",
     line: "Press it. It shrinks to a ring, then shows the result.",
     link: { title: "Morph button", path: "/components/morph-button" },
-    stage: <MorphStage />,
+    stage: <Preview name="morph-button" />,
   },
   {
     name: "Toast",
@@ -217,7 +189,7 @@ function FeelIt() {
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
         {effects.map((effect) => (
           <article key={effect.name} className="flex min-w-0 flex-col gap-4 rounded-lg bg-surface p-3">
-            <div className="on-bg flex h-60 items-center justify-center overflow-hidden rounded-md bg-bg p-4">{effect.stage}</div>
+            <div className="on-bg flex h-[220px] items-center justify-center overflow-hidden rounded-md bg-bg p-4 md:h-60">{effect.stage}</div>
             <div className="flex min-w-0 flex-1 flex-col gap-1 px-2 pb-2">
               <h3 className="text-headline font-semibold">{effect.name}</h3>
               <p className="text-footnote text-ink-2">{effect.line}</p>
@@ -244,15 +216,15 @@ function WhatYouGet() {
       <h2 id="what-you-get" className="text-title2 font-bold">
         What you get
       </h2>
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="on-surface grid divide-y divide-line overflow-hidden rounded-lg bg-surface lg:grid-cols-3 lg:divide-x lg:divide-y-0">
         {benefits.map((item) => (
-          <Island key={item.title} className="flex min-w-0 flex-col gap-4 p-6">
-            <item.icon className="size-6 text-ink" strokeWidth={1.75} aria-hidden="true" />
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <h3 className="text-headline font-semibold">{item.title}</h3>
-              <p className="max-w-read text-body text-ink-2">{item.body}</p>
+          <div key={item.title} className="flex items-start gap-4 px-6 py-5">
+            <item.icon className="mt-0.5 size-5 shrink-0 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
+            <div className="flex min-w-0 flex-col gap-1">
+              <h3 className="font-semibold">{item.title}</h3>
+              <p className="text-footnote text-ink-2">{item.body}</p>
             </div>
-          </Island>
+          </div>
         ))}
       </div>
     </section>
@@ -296,26 +268,27 @@ function AllComponents() {
         </h2>
         <p className="text-footnote text-ink-2">{components.length} components in six groups.</p>
       </div>
-      <div className="columns-1 gap-x-3 md:columns-2 2xl:columns-3">
+      <div className="columns-2 gap-x-4 md:gap-x-6 lg:columns-3">
         {groups.map((group) => (
-          <div key={group.title} className="mb-6 flex min-w-0 break-inside-avoid flex-col gap-2">
-            <h3 className="px-4 text-footnote font-semibold text-ink-2">{group.title}</h3>
-            <Island variant="list">
+          <div key={group.title} className="mb-8 flex min-w-0 break-inside-avoid flex-col gap-1">
+            <h3 className="px-3 pb-1 text-footnote font-semibold text-ink-2">{group.title}</h3>
+            <ul className="flex flex-col">
               {group.names.map((name) => {
                 const item = itemNamed(name)
                 if (!item) return null
                 return (
-                  <ListRow key={name} render={<Link href={item.path} />}>
-                    <ListRowIcon>
-                      <item.icon strokeWidth={1.75} aria-hidden="true" />
-                    </ListRowIcon>
-                    <span className="min-w-0 flex-1 truncate text-body font-medium sm:w-36 sm:flex-none sm:shrink-0">{item.title}</span>
-                    <span className="hidden min-w-0 flex-1 truncate text-footnote text-ink-2 sm:block">{item.description}</span>
-                    <ListRowChevron />
-                  </ListRow>
+                  <li key={name}>
+                    <Link
+                      href={item.path}
+                      className="relative flex min-h-11 items-center gap-2.5 rounded-md px-2 py-1.5 text-[15px] leading-tight text-ink md:gap-3 md:px-3 outline-none transition-colors duration-fast hover:bg-press focus-visible:ring-2 focus-visible:ring-ring md:min-h-10"
+                    >
+                      <item.icon className="size-[18px] shrink-0 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
+                      <span className="min-w-0">{item.title}</span>
+                    </Link>
+                  </li>
                 )
               })}
-            </Island>
+            </ul>
           </div>
         ))}
       </div>
