@@ -1,11 +1,12 @@
 import { Popover } from "@base-ui/react/popover"
+import { BlurSwap } from "@plumbago/lib/blur-swap"
 import { morphColor, morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
 import { Button } from "@plumbago/ui/button"
 import { ScrollFade } from "@plumbago/ui/scroll-fade"
 import { ChevronDown, ChevronRight, Search, X } from "lucide-react"
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { type CSSProperties, type ReactNode, type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
-import { createItem, navGroups, searchGroups } from "./nav.ts"
+import { createItem, type NavItem, navGroups, searchGroups } from "./nav.ts"
 import { Link, usePath } from "./router.tsx"
 import { MobileSearch, SidebarSearch, useSearchShortcut } from "./search.tsx"
 import { ThemeToggle } from "./theme-toggle.tsx"
@@ -72,6 +73,74 @@ const fullscreenMorph = [
   "max-sm:data-[align=end]:[--morph-right:var(--pill-right)] max-sm:data-[align=end]:[--morph-left:calc(100%_-_var(--pill-right)_-_var(--anchor-width))]",
 ].join(" ")
 
+function useWidthSpring(ref: RefObject<HTMLElement | null>, key: string) {
+  const lastWidth = useRef(0)
+  useLayoutEffect(() => {
+    const element = ref.current
+    if (!element || !key) return
+    element.style.width = ""
+    element.style.transition = ""
+    const from = lastWidth.current
+    const to = element.offsetWidth
+    lastWidth.current = to
+    if (!from || from === to || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    element.style.width = `${from}px`
+    element.getBoundingClientRect()
+    element.style.transition = "width var(--pb-dur-spring) var(--pb-spring), scale var(--pb-dur-spring) var(--pb-spring)"
+    element.style.width = `${to}px`
+    const settle = (event: TransitionEvent) => {
+      if (event.target !== element || event.propertyName !== "width") return
+      element.style.width = ""
+      element.style.transition = ""
+      element.removeEventListener("transitionend", settle)
+    }
+    element.addEventListener("transitionend", settle)
+    return () => element.removeEventListener("transitionend", settle)
+  }, [ref, key])
+}
+
+type IconSwapEntry = { item?: NavItem; key: number; leaving: boolean }
+
+function IconSwap({ item }: { item?: NavItem }) {
+  const [state, setState] = useState<{ item?: NavItem; nextKey: number; entries: IconSwapEntry[] }>({
+    item,
+    nextKey: 1,
+    entries: [{ item, key: 0, leaving: false }],
+  })
+
+  if (item !== state.item) {
+    setState({
+      item,
+      nextKey: state.nextKey + 1,
+      entries: [...state.entries.map((entry) => ({ ...entry, leaving: true })), { item, key: state.nextKey, leaving: false }],
+    })
+  }
+
+  useEffect(() => {
+    if (!state.entries.some((entry) => entry.leaving)) return
+    const timeout = setTimeout(() => setState((current) => ({ ...current, entries: current.entries.filter((entry) => !entry.leaving) })), 260)
+    return () => clearTimeout(timeout)
+  }, [state.entries])
+
+  return (
+    <span className="grid shrink-0 empty:hidden">
+      {state.entries.map(
+        ({ item: entry, key, leaving }) =>
+          entry && (
+            <entry.icon
+              key={key}
+              data-fresh={key > 0 ? "" : undefined}
+              data-leaving={leaving ? "" : undefined}
+              className="col-start-1 row-start-1 size-4! text-ink-2 transition-[opacity,scale,filter] duration-spring ease-spring data-fresh:not-data-leaving:delay-100 starting:data-fresh:opacity-0 motion-safe:starting:data-fresh:scale-75 motion-safe:starting:data-fresh:blur-[3px] data-leaving:opacity-0 data-leaving:duration-[180ms] data-leaving:ease-in motion-safe:data-leaving:scale-75 motion-safe:data-leaving:blur-[3px]"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+          ),
+      )}
+    </span>
+  )
+}
+
 const pagesByPath = new Map(searchGroups.flatMap((group) => group.items).map((item) => [item.path, item]))
 
 function MobileMenu() {
@@ -81,6 +150,7 @@ function MobileMenu() {
   const [pill, setPill] = useState({ top: 0, right: 0 })
   const pillRef = useRef<HTMLButtonElement>(null)
   const close = useCallback(() => setOpen(false), [])
+  useWidthSpring(pillRef, path)
   const changeOpen = useCallback((next: boolean) => {
     const rect = pillRef.current?.getBoundingClientRect()
     if (next && rect) setPill({ top: rect.top, right: window.innerWidth - rect.right })
@@ -89,8 +159,8 @@ function MobileMenu() {
   return (
     <Popover.Root open={open} onOpenChange={changeOpen} modal>
       <Popover.Trigger ref={pillRef} render={<Button variant="secondary" size="sm" className="max-w-48 gap-1.5 pr-3 pl-3.5" />}>
-        {current && <current.icon className="size-4! text-ink-2" strokeWidth={1.75} aria-hidden="true" />}
-        <span className="truncate">{current?.title ?? "Pages"}</span>
+        <IconSwap item={current} />
+        <BlurSwap text={current?.title ?? "Pages"} className="min-w-0" />
         <ChevronDown className="size-4! text-ink-3" strokeWidth={2} aria-hidden="true" />
       </Popover.Trigger>
       <Popover.Portal>
