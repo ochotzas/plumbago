@@ -1,49 +1,117 @@
+import { BlurSwap } from "@plumbago/lib/blur-swap"
 import { createVelocityTracker, springEasing } from "@plumbago/lib/spring"
+import { Avatar } from "@plumbago/ui/avatar"
 import { Button } from "@plumbago/ui/button"
-import { Island, ListRow, ListRowSubtitle, ListRowText, ListRowTitle, ListRowValue } from "@plumbago/ui/island"
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "@plumbago/ui/menu"
-import { Stat, StatLabel, StatValue } from "@plumbago/ui/stat"
-import { Stepper } from "@plumbago/ui/stepper"
+import { Island } from "@plumbago/ui/island"
+import { SegmentedControl, SegmentedControlItem } from "@plumbago/ui/segmented-control"
+import { StatValue } from "@plumbago/ui/stat"
 import { SwipeRow } from "@plumbago/ui/swipe-row"
-import { TabBarContent, TabBarItem, TabBarList, TabBarPanel, TabBarRoot } from "@plumbago/ui/tab-bar"
-import { Tag } from "@plumbago/ui/tag"
 import { toast } from "@plumbago/ui/toast"
-import { ArrowDownUp, ClipboardList, Clock, Ellipsis, EyeOff, LayoutGrid, Soup } from "lucide-react"
-import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react"
+import { ArrowUp, Heart, MessageCircle, Repeat2 } from "lucide-react"
+import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react"
 
 export type PhoneAccent = { light: string; dark: string; tintLight: string; tintDark: string }
+
+export type IncomingPosts = "none" | "pill" | "shown"
 
 export type PhoneProps = {
   sheetOpen: boolean
   onSheetOpenChange: (open: boolean) => void
-  guests: number | null
-  onGuestsChange: (guests: number | null) => void
-  menuOpen: boolean
-  onMenuOpenChange: (open: boolean) => void
   nudge: number
+  topLiked: boolean
+  incoming: IncomingPosts
   accent: PhoneAccent | null
 }
 
-const startingOrders = [
-  { dish: "Burrata with figs", detail: "Table 4 · 2 plates", price: "€28" },
-  { dish: "Tagliatelle ragù", detail: "Table 7 · 1 plate", price: "€17" },
-  { dish: "Tiramisu", detail: "Table 2 · 3 plates", price: "€24" },
-  { dish: "Risotto ai funghi", detail: "Table 9 · 2 plates", price: "€32" },
-  { dish: "Espresso", detail: "Table 4 · 4 cups", price: "€8" },
+type Post = {
+  id: string
+  name: string
+  handle: string
+  time: string
+  photo: string
+  text: string
+  replies: number
+  reposts: number
+  likes: number
+  suggestFollow?: boolean
+  fresh?: boolean
+}
+
+const firstPost: Post = {
+  id: "ana-focaccia",
+  name: "Ana Lima",
+  handle: "analima",
+  time: "2h",
+  photo: "/people/ana-lima.webp",
+  text: "Slow Sunday: no-knead focaccia with rosemary and sea salt. The crust is still crackling on the counter.",
+  replies: 24,
+  reposts: 18,
+  likes: 1283,
+}
+
+const feed: Post[] = [
+  {
+    id: "tom-harbour",
+    name: "Tom Okafor",
+    handle: "tomokafor",
+    time: "now",
+    photo: "/people/tom-okafor.webp",
+    text: "Sunrise run on Saturday? I'll bring the thermos and the good route along the river.",
+    replies: 3,
+    reposts: 1,
+    likes: 24,
+    fresh: true,
+  },
+  {
+    id: "marta-book",
+    name: "Marta Rossi",
+    handle: "martarossi",
+    time: "1m",
+    photo: "/people/marta-rossi.webp",
+    text: "Finished a book I'll be thinking about all week. No spoilers, just go read it.",
+    replies: 6,
+    reposts: 2,
+    likes: 58,
+    fresh: true,
+  },
+  firstPost,
+  {
+    id: "jonas-tip",
+    name: "Jonas Weber",
+    handle: "jonasw",
+    time: "4h",
+    photo: "/people/jonas-weber.webp",
+    text: "Design tip: if a screen needs three buttons, one of them is probably a link.",
+    replies: 41,
+    reposts: 96,
+    likes: 842,
+    suggestFollow: true,
+  },
+  {
+    id: "marta-run",
+    name: "Marta Rossi",
+    handle: "martarossi",
+    time: "5h",
+    photo: "/people/marta-rossi.webp",
+    text: "First 10k before breakfast. My legs say no, the sunrise says come back tomorrow.",
+    replies: 12,
+    reposts: 7,
+    likes: 410,
+  },
+  {
+    id: "tom-walk",
+    name: "Tom Okafor",
+    handle: "tomokafor",
+    time: "7h",
+    photo: "/people/tom-okafor.webp",
+    text: "Photo walk through the old harbour. The light on wet cobblestones is hard to beat.",
+    replies: 9,
+    reposts: 14,
+    likes: 267,
+  },
 ]
 
-const dishes = [
-  { dish: "Grilled sea bass", detail: "Lemon, capers", price: "€26" },
-  { dish: "Gnocchi al forno", detail: "Sage butter", price: "€16" },
-  { dish: "Panna cotta", detail: "Wild berries", price: "€9" },
-]
-
-const tables = [
-  ["Table 2", "Rossi, 3 guests"],
-  ["Table 4", "Costa, seated 19:40"],
-  ["Table 7", "Ferrari, 2 guests"],
-]
-
+const allIds = feed.map((post) => post.id)
 const dismissDistance = 80
 const flingSpeed = 700
 
@@ -60,8 +128,9 @@ function accentStyle(accent: PhoneAccent | null): CSSProperties | undefined {
 const accentClasses =
   "[--pb-accent:var(--phone-accent-light)] [--pb-accent-tint:var(--phone-tint-light)] dark:[--pb-accent:var(--phone-accent-dark)] dark:[--pb-accent-tint:var(--phone-tint-dark)]"
 
-function SheetPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const panelRef = useRef<HTMLDivElement>(null)
+const firstName = (post: Post) => post.name.split(" ")[0]
+
+function SheetPanel({ open, onOpenChange, post }: { open: boolean; onOpenChange: (open: boolean) => void; post: Post }) {
   const drag = useRef<{ startY: number; tracker: ReturnType<typeof createVelocityTracker>; offset: number } | null>(null)
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -100,140 +169,232 @@ function SheetPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open
         className={`absolute inset-0 z-20 bg-scrim transition-opacity duration-base ease-out ${open ? "" : "pointer-events-none opacity-0"}`}
       />
       <div
-        ref={panelRef}
         role="dialog"
-        aria-label="Add a dish to table 4"
+        aria-label={`Reply to ${firstName(post)}`}
         inert={!open}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
-        className={`absolute inset-x-0 bottom-0 z-30 flex cursor-grab touch-none flex-col gap-3 rounded-t-xl bg-bg px-3 pt-2.5 pb-4 shadow-float transition-[translate,opacity] duration-spring ease-spring select-none active:cursor-grabbing ${
+        className={`absolute inset-x-0 bottom-0 z-30 flex cursor-grab touch-none flex-col gap-3 rounded-t-xl bg-bg px-3 pt-2.5 pb-8 shadow-float transition-[translate,opacity] duration-spring ease-spring select-none active:cursor-grabbing ${
           open ? "translate-y-0" : "translate-y-[105%] motion-reduce:translate-y-0 motion-reduce:opacity-0"
         }`}
       >
         <div aria-hidden="true" className="mx-auto h-1 w-9 rounded-full bg-line" />
-        <div className="flex flex-col gap-0.5 px-1">
-          <h3 className="text-headline font-bold">Add to table 4</h3>
-          <p className="text-footnote text-ink-2">Pick what the Costa party ordered.</p>
-        </div>
-        <Island variant="list">
-          {dishes.map((item) => (
-            <ListRow key={item.dish}>
-              <ListRowText>
-                <ListRowTitle>{item.dish}</ListRowTitle>
-                <ListRowSubtitle>{item.detail}</ListRowSubtitle>
-              </ListRowText>
-              <ListRowValue>{item.price}</ListRowValue>
-            </ListRow>
-          ))}
+        <h3 className="px-1 text-headline font-bold">Reply to {firstName(post)}</h3>
+        <Island className="flex flex-col gap-3 p-3">
+          <div className="flex items-start gap-2.5">
+            <Avatar size="sm" name={post.name} src={post.photo} />
+            <div className="flex min-w-0 flex-col">
+              <p className="text-footnote font-semibold">{post.name}</p>
+              <p className="line-clamp-2 text-footnote text-ink-2">{post.text}</p>
+            </div>
+          </div>
+          <div className="rounded-md bg-fill-field px-3 py-2.5 text-footnote text-pretty">That crust looks great. Which flour do you use?</div>
         </Island>
         <Button
           size="lg"
+          className="bg-accent text-on-ink"
           onClick={() => {
             onOpenChange(false)
-            toast({ title: "Added to table 4" })
+            toast({ title: "Reply posted" })
           }}
         >
-          Add 3 dishes
+          Post
         </Button>
       </div>
     </>
   )
 }
 
-function OrdersScreen({
-  guests,
-  onGuestsChange,
-  menuOpen,
-  onMenuOpenChange,
-  onAdd,
-  rowsRef,
-}: Pick<PhoneProps, "guests" | "onGuestsChange" | "menuOpen" | "onMenuOpenChange"> & {
-  onAdd: () => void
-  rowsRef: React.RefObject<HTMLDivElement | null>
+function ActionButton({
+  label,
+  count,
+  active,
+  onClick,
+  children,
+}: {
+  label: string
+  count: number
+  active?: boolean
+  onClick: () => void
+  children: ReactNode
 }) {
-  const [orders, setOrders] = useState(startingOrders)
-
-  useEffect(() => {
-    if (orders.length > 0) return
-    const timer = window.setTimeout(() => setOrders(startingOrders), 1200)
-    return () => window.clearTimeout(timer)
-  }, [orders.length])
-
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-3 pt-3">
-      <div className="flex items-start justify-between gap-3 px-1">
-        <div className="flex flex-col">
-          <h2 className="text-title2 font-bold">Tonight</h2>
-          <p className="text-footnote text-ink-2">Osteria Verde · Friday</p>
-        </div>
-        <Menu open={menuOpen} onOpenChange={onMenuOpenChange} modal={false}>
-          <MenuTrigger render={<Button size="icon" variant="secondary" aria-label="Order options" />}>
-            <Ellipsis strokeWidth={1.75} aria-hidden="true" />
-          </MenuTrigger>
-          <MenuContent align="end" finalFocus={false}>
-            <MenuItem icon={<ArrowDownUp strokeWidth={1.75} aria-hidden="true" />}>Sort by table</MenuItem>
-            <MenuItem icon={<Clock strokeWidth={1.75} aria-hidden="true" />}>Sort by time</MenuItem>
-            <MenuItem icon={<EyeOff strokeWidth={1.75} aria-hidden="true" />}>Hide served</MenuItem>
-          </MenuContent>
-        </Menu>
-      </div>
-      <Island className="flex items-center justify-between gap-3 p-4">
-        <Stat>
-          <StatValue className="text-accent transition-colors duration-base">{guests ?? 0}</StatValue>
-          <StatLabel>guests</StatLabel>
-        </Stat>
-        <Stepper label="Guests" value={guests} onValueChange={onGuestsChange} min={0} max={20} />
-      </Island>
-      <div ref={rowsRef} className="min-h-0">
-        <Island variant="list">
-          {orders.map((order, index) => (
-            <SwipeRow
-              key={order.dish}
-              className={index > 1 ? "max-lg:hidden" : undefined}
-              onDelete={() => setOrders((current) => current.filter((item) => item.dish !== order.dish))}
-            >
-              <ListRowText>
-                <ListRowTitle>{order.dish}</ListRowTitle>
-                <ListRowSubtitle>{order.detail}</ListRowSubtitle>
-              </ListRowText>
-              <ListRowValue>{order.price}</ListRowValue>
-            </SwipeRow>
-          ))}
-        </Island>
-      </div>
-      <div className="flex items-center justify-between gap-3 px-1">
-        <Tag variant="info">2 new orders</Tag>
-        <Button size="md" onClick={onAdd}>
-          Add dish
-        </Button>
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={active}
+      onClick={onClick}
+      className={`relative inline-flex h-8 cursor-pointer items-center gap-1 text-caption font-medium outline-none transition-colors duration-base ease-out after:absolute after:-inset-x-2 after:-inset-y-1.5 after:content-[''] focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px] ${active ? "text-accent" : "text-ink-2"}`}
+    >
+      {children}
+      <StatValue className="text-caption font-medium text-inherit">{count.toLocaleString("en-US")}</StatValue>
+    </button>
+  )
+}
+
+function LikeIcon({ liked }: { liked: boolean }) {
+  return (
+    <span aria-hidden="true" className="relative grid size-[18px] place-items-center">
+      <Heart strokeWidth={1.75} className="col-start-1 row-start-1" />
+      <Heart
+        strokeWidth={1.75}
+        className={`col-start-1 row-start-1 fill-accent transition-[opacity,filter,scale] duration-spring ease-spring ${
+          liked ? "opacity-100" : "opacity-0 motion-safe:scale-50 motion-safe:blur-[3px]"
+        }`}
+      />
+    </span>
+  )
+}
+
+function FollowButton() {
+  const [followed, setFollowed] = useState(false)
+  return (
+    <Button
+      size="sm"
+      aria-pressed={followed}
+      onClick={() => setFollowed(!followed)}
+      className={`ml-auto h-7 px-3 text-caption after:-inset-x-2 after:-inset-y-[18px] ${followed ? "bg-fill-secondary text-ink" : "bg-accent text-on-ink"}`}
+    >
+      <BlurSwap text={followed ? "Following" : "Follow"} align="center" />
+    </Button>
+  )
+}
+
+const itemShown = "grid-rows-[1fr] opacity-100 duration-spring ease-spring"
+const itemHidden = "pointer-events-none grid-rows-[0fr] opacity-0 duration-base ease-in motion-safe:translate-y-1.5 motion-safe:scale-98 motion-safe:blur-[8px]"
+
+function PostItem({
+  post,
+  shown,
+  liked,
+  reposted,
+  onLike,
+  onRepost,
+  onReply,
+  onHide,
+}: {
+  post: Post
+  shown: boolean
+  liked: boolean
+  reposted: boolean
+  onLike: () => void
+  onRepost: () => void
+  onReply: () => void
+  onHide: () => void
+}) {
+  return (
+    <div
+      data-slot="feed-item"
+      data-shown={shown ? "" : undefined}
+      inert={!shown}
+      className={`grid transition-[grid-template-rows,opacity,filter,translate,scale] ${shown ? itemShown : itemHidden}`}
+    >
+      <div className="min-h-0 overflow-hidden border-b border-line">
+        <SwipeRow onDelete={onHide} deleteLabel="Hide">
+          <div className="flex w-full min-w-0 items-start gap-3">
+            <Avatar size="md" name={post.name} src={post.photo} />
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="flex min-w-0 items-center gap-1.5 text-footnote">
+                <span className="shrink-0 font-semibold">{post.name}</span>
+                <span className="truncate text-ink-2">
+                  <span className="max-lg:hidden">@{post.handle} · </span>
+                  {post.time}
+                </span>
+                {post.suggestFollow && <FollowButton />}
+              </div>
+              <p className="text-footnote text-pretty">{post.text}</p>
+              <div className="-mb-1.5 mt-1 flex items-center gap-5">
+                <ActionButton label={`Reply to ${firstName(post)}`} count={post.replies} onClick={onReply}>
+                  <MessageCircle strokeWidth={1.75} aria-hidden="true" />
+                </ActionButton>
+                <ActionButton label="Repost" count={post.reposts + (reposted ? 1 : 0)} active={reposted} onClick={onRepost}>
+                  <Repeat2 strokeWidth={1.75} aria-hidden="true" />
+                </ActionButton>
+                <ActionButton label="Like" count={post.likes + (liked ? 1 : 0)} active={liked} onClick={onLike}>
+                  <LikeIcon liked={liked} />
+                </ActionButton>
+              </div>
+            </div>
+          </div>
+        </SwipeRow>
       </div>
     </div>
   )
 }
 
-function SimpleScreen({ title, rows }: { title: string; rows: string[][] }) {
+function toggled(list: string[], id: string, on: boolean) {
+  const without = list.filter((item) => item !== id)
+  return on ? [...without, id] : without
+}
+
+function Wordmark() {
   return (
-    <div className="flex flex-col gap-3 px-3 pt-3">
-      <h2 className="px-1 text-title2 font-bold">{title}</h2>
-      <Island variant="list">
-        {rows.map(([name, detail]) => (
-          <ListRow key={name}>
-            <ListRowText>
-              <ListRowTitle>{name}</ListRowTitle>
-              <ListRowSubtitle>{detail}</ListRowSubtitle>
-            </ListRowText>
-          </ListRow>
-        ))}
-      </Island>
+    <div className="flex items-center gap-2">
+      <span aria-hidden="true" className="grid size-7 place-items-center rounded-full bg-ink text-on-ink">
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 fill-current">
+          <rect x="1.5" y="6" width="2.5" height="4" rx="1.25" />
+          <rect x="5.5" y="3" width="2.5" height="10" rx="1.25" />
+          <rect x="9.5" y="5" width="2.5" height="6" rx="1.25" />
+          <rect x="13" y="7" width="2" height="2" rx="1" />
+        </svg>
+      </span>
+      <span className="text-headline font-bold tracking-tight max-lg:sr-only">Chorus</span>
     </div>
+  )
+}
+
+function StatusBar() {
+  return (
+    <div aria-hidden="true" className="relative flex h-11 shrink-0 items-center justify-between px-7 pt-1 text-ink max-lg:h-10 max-lg:px-5">
+      <span className="text-footnote font-semibold tabular-nums">9:41</span>
+      <div className="flex items-center gap-1.5">
+        <svg aria-hidden="true" viewBox="0 0 18 12" className="h-3 w-[18px] fill-current">
+          <rect x="0" y="8" width="3" height="4" rx="1" />
+          <rect x="5" y="5.5" width="3" height="6.5" rx="1" />
+          <rect x="10" y="3" width="3" height="9" rx="1" />
+          <rect x="15" y="0" width="3" height="12" rx="1" />
+        </svg>
+        <svg aria-hidden="true" viewBox="0 0 16 12" className="h-3 w-4 fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round">
+          <path d="M1.2 4.2a9.6 9.6 0 0 1 13.6 0" />
+          <path d="M3.9 7a5.8 5.8 0 0 1 8.2 0" />
+          <circle cx="8" cy="10" r="1.1" className="fill-current stroke-none" />
+        </svg>
+        <svg aria-hidden="true" viewBox="0 0 27 12" className="h-3 w-[27px]">
+          <rect x="0.5" y="0.5" width="22" height="11" rx="3.5" className="fill-none stroke-current opacity-45" />
+          <rect x="2" y="2" width="16" height="8" rx="2" className="fill-current" />
+          <rect x="24" y="4" width="2" height="4" rx="1" className="fill-current opacity-45" />
+        </svg>
+      </div>
+    </div>
+  )
+}
+
+function Frame({ children }: { children: ReactNode }) {
+  const sideButton = "absolute -z-10 w-[3px] bg-ink-3"
+  return (
+    <>
+      <span aria-hidden="true" className={`${sideButton} top-24 -left-[3px] h-7 rounded-l-sm`} />
+      <span aria-hidden="true" className={`${sideButton} top-40 -left-[3px] h-11 rounded-l-sm`} />
+      <span aria-hidden="true" className={`${sideButton} top-56 -left-[3px] h-11 rounded-l-sm`} />
+      <span aria-hidden="true" className={`${sideButton} top-44 -right-[3px] h-[72px] rounded-r-sm`} />
+      <div className="h-full rounded-[46px] bg-ink-3 p-[3px] shadow-float ring-1 ring-ink/10 lg:rounded-[52px]">
+        <div className="h-full rounded-[43px] bg-black p-[9px] lg:rounded-[49px]">
+          <div className="relative isolate flex h-full flex-col overflow-hidden rounded-[34px] bg-bg lg:rounded-[40px]">
+            <span aria-hidden="true" className="absolute top-2.5 left-1/2 z-40 h-6 w-[72px] -translate-x-1/2 rounded-full bg-black lg:h-[26px] lg:w-[92px]" />
+            <span aria-hidden="true" className="absolute bottom-2 left-1/2 z-40 h-1 w-28 -translate-x-1/2 rounded-full bg-ink" />
+            {children}
+          </div>
+        </div>
+      </div>
+    </>
   )
 }
 
 function useSwipeNudge(nudge: number, rowsRef: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
-    const row = rowsRef.current?.querySelector<HTMLElement>("[data-slot=swipe-row]")
+    const row = rowsRef.current?.querySelector<HTMLElement>("[data-shown] [data-slot=swipe-row]")
     const front = row?.querySelector<HTMLElement>("[data-slot=swipe-row-front]")
     if (nudge === 0 || !row || !front || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const easing = springEasing(row)
@@ -262,50 +423,90 @@ function useSwipeNudge(nudge: number, rowsRef: React.RefObject<HTMLDivElement | 
   }, [nudge, rowsRef])
 }
 
-export function Phone({ sheetOpen, onSheetOpenChange, guests, onGuestsChange, menuOpen, onMenuOpenChange, nudge, accent }: PhoneProps) {
+export function Phone({ sheetOpen, onSheetOpenChange, nudge, topLiked, incoming, accent }: PhoneProps) {
   const rowsRef = useRef<HTMLDivElement>(null)
+  const [ids, setIds] = useState(allIds)
+  const [liked, setLiked] = useState<string[]>([])
+  const [reposted, setReposted] = useState<string[]>([])
+  const [replyId, setReplyId] = useState(firstPost.id)
+  const [revealed, setRevealed] = useState(false)
+  const [tab, setTab] = useState("for-you")
   useSwipeNudge(nudge, rowsRef)
+
+  const newShown = incoming === "shown" || revealed
+  const pillShown = incoming === "pill" && !revealed
+  const visibleCount = feed.filter((post) => ids.includes(post.id) && (!post.fresh || newShown)).length
+  const replyPost = feed.find((post) => post.id === replyId) ?? firstPost
+
+  useEffect(() => {
+    setLiked((current) => toggled(current, firstPost.id, topLiked))
+  }, [topLiked])
+
+  useEffect(() => {
+    if (incoming === "none") setRevealed(false)
+  }, [incoming])
+
+  useEffect(() => {
+    if (visibleCount > 0) return
+    const timer = window.setTimeout(() => setIds(allIds), 1200)
+    return () => window.clearTimeout(timer)
+  }, [visibleCount])
 
   return (
     <section
-      aria-label="A sample restaurant app. You can touch it."
+      aria-label="A sample social feed called Chorus. You can touch it."
       style={accentStyle(accent)}
-      className={`relative h-[400px] w-[min(100%,300px)] shrink-0 rounded-[44px] bg-surface p-2.5 shadow-float ring-1 ring-line lg:h-[min(680px,calc(100dvh-120px))] lg:w-[340px] ${accent ? accentClasses : ""}`}
+      className={`relative isolate h-[430px] w-[min(100%,300px)] shrink-0 lg:h-[min(680px,calc(100dvh-120px))] lg:w-[340px] ${accent ? accentClasses : ""}`}
     >
-      <div className="relative isolate h-full overflow-hidden rounded-[34px] bg-bg">
-        <TabBarRoot defaultValue="orders" className="h-full">
-          <TabBarContent>
-            <TabBarPanel value="orders">
-              <OrdersScreen
-                guests={guests}
-                onGuestsChange={onGuestsChange}
-                menuOpen={menuOpen}
-                onMenuOpenChange={onMenuOpenChange}
-                onAdd={() => onSheetOpenChange(true)}
-                rowsRef={rowsRef}
-              />
-            </TabBarPanel>
-            <TabBarPanel value="tables">
-              <SimpleScreen title="Tables" rows={tables} />
-            </TabBarPanel>
-            <TabBarPanel value="dishes">
-              <SimpleScreen title="Dishes" rows={dishes.map((item) => [item.dish, `${item.detail} · ${item.price}`])} />
-            </TabBarPanel>
-          </TabBarContent>
-          <TabBarList aria-label="Sections" className="pb-3 max-lg:hidden">
-            <TabBarItem value="orders" icon={<ClipboardList strokeWidth={1.75} />}>
-              Orders
-            </TabBarItem>
-            <TabBarItem value="tables" icon={<LayoutGrid strokeWidth={1.75} />}>
-              Tables
-            </TabBarItem>
-            <TabBarItem value="dishes" icon={<Soup strokeWidth={1.75} />}>
-              Dishes
-            </TabBarItem>
-          </TabBarList>
-        </TabBarRoot>
-        <SheetPanel open={sheetOpen} onOpenChange={onSheetOpenChange} />
-      </div>
+      <Frame>
+        <StatusBar />
+        <div className="flex shrink-0 items-center justify-between gap-2 px-3 pb-2.5">
+          <Wordmark />
+          <SegmentedControl aria-label="Feed" value={tab} onValueChange={setTab} className="ml-auto">
+            <SegmentedControlItem value="for-you" className="data-active:text-accent">
+              For you
+            </SegmentedControlItem>
+            <SegmentedControlItem value="following" className="data-active:text-accent">
+              Following
+            </SegmentedControlItem>
+          </SegmentedControl>
+        </div>
+        <div ref={rowsRef} className="relative min-h-0 flex-1 overflow-hidden px-2.5">
+          <Island variant="list">
+            {feed
+              .filter((post) => ids.includes(post.id))
+              .map((post) => (
+                <PostItem
+                  key={post.id}
+                  post={post}
+                  shown={!post.fresh || newShown}
+                  liked={liked.includes(post.id)}
+                  reposted={reposted.includes(post.id)}
+                  onLike={() => setLiked((current) => toggled(current, post.id, !current.includes(post.id)))}
+                  onRepost={() => setReposted((current) => toggled(current, post.id, !current.includes(post.id)))}
+                  onReply={() => {
+                    setReplyId(post.id)
+                    onSheetOpenChange(true)
+                  }}
+                  onHide={() => setIds((current) => current.filter((id) => id !== post.id))}
+                />
+              ))}
+          </Island>
+          <div
+            inert={!pillShown}
+            className={`pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center transition-[opacity,filter,translate,scale] ${
+              pillShown
+                ? "opacity-100 duration-spring ease-spring"
+                : "opacity-0 duration-base ease-in motion-safe:translate-y-1.5 motion-safe:scale-98 motion-safe:blur-[8px]"
+            }`}
+          >
+            <Button size="sm" className="pointer-events-auto bg-accent text-on-ink shadow-float" onClick={() => setRevealed(true)}>
+              <ArrowUp strokeWidth={1.75} aria-hidden="true" />2 new posts
+            </Button>
+          </div>
+        </div>
+        <SheetPanel open={sheetOpen} onOpenChange={onSheetOpenChange} post={replyPost} />
+      </Frame>
     </section>
   )
 }

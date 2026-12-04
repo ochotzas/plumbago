@@ -2,7 +2,7 @@ import { Button } from "@plumbago/ui/button"
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react"
 import { accents } from "../../../../packages/cli/src/presets.ts"
 import { CodeBlock } from "./code-block.tsx"
-import { Phone, type PhoneAccent } from "./home-phone.tsx"
+import { type IncomingPosts, Phone, type PhoneAccent } from "./home-phone.tsx"
 import { Link } from "./router.tsx"
 
 const customAccent: PhoneAccent = { light: "#b24404", dark: "#fe9970", tintLight: "#f6dccb", tintDark: "#3a2519" }
@@ -29,18 +29,18 @@ const steps: Step[] = [
   },
   {
     title: "Rows you swipe",
-    body: "Swipe a row to the left to reach its action. Pull far enough and it deletes itself.",
+    body: "Swipe a row to the left to reach its action. Pull far enough and it runs by itself.",
     link: { label: "Swipe row", path: "/components/swipe-row" },
   },
   {
     title: "Numbers that roll",
-    body: "Change the count and each digit rolls to its new place, up or down.",
-    link: { label: "Stepper", path: "/components/stepper" },
+    body: "Change a count and each digit rolls to its new place, up or down.",
+    link: { label: "Stat", path: "/components/stat" },
   },
   {
-    title: "Popups grow out of their button",
-    body: "A menu opens from the button you pressed and shrinks back into it when it closes.",
-    link: { label: "Menu", path: "/components/menu" },
+    title: "Changes fade in, never cut",
+    body: "New rows, labels and messages arrive with a soft blur and settle into place. Nothing jumps.",
+    link: { label: "Toast", path: "/components/toast" },
   },
   {
     title: "Your colors, one code",
@@ -162,8 +162,8 @@ export function Story() {
   const phoneRef = useRef<HTMLDivElement>(null)
   const step = useActiveStep(stepRefs, phoneRef)
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [guests, setGuests] = useState<number | null>(4)
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [topLiked, setTopLiked] = useState(false)
+  const [incoming, setIncoming] = useState<IncomingPosts>("none")
   const [nudge, setNudge] = useState(0)
   const [accent, setAccent] = useState<PhoneAccent | null>(null)
 
@@ -171,16 +171,16 @@ export function Story() {
     const timers: number[] = []
     const later = (delay: number, run: () => void) => timers.push(window.setTimeout(run, delay))
     setSheetOpen(false)
-    setMenuOpen(false)
-    setGuests(step >= 2 ? 6 : 4)
+    setTopLiked(step > 2)
+    setIncoming("none")
     if (step < lastStep) setAccent(null)
     if (step === 0) later(450, () => setSheetOpen(true))
-    if (step === 1) later(750, () => setNudge((count) => count + 1))
-    if (step === 2) {
-      setGuests(4)
-      later(450, () => setGuests(6))
+    if (step === 1) later(450, () => setNudge((count) => count + 1))
+    if (step === 2) later(500, () => setTopLiked(true))
+    if (step === 3) {
+      later(350, () => setIncoming("pill"))
+      later(1400, () => setIncoming("shown"))
     }
-    if (step === 3) later(400, () => setMenuOpen(true))
     if (step === lastStep) {
       for (const [index, next] of accentSequence.entries()) later(350 + index * accentStepMs, () => setAccent(next))
     }
@@ -202,16 +202,7 @@ export function Story() {
           <div className="absolute inset-x-0 top-full h-6 bg-linear-to-b from-bg/85 to-transparent" />
         </div>
         <div ref={phoneRef}>
-          <Phone
-            sheetOpen={sheetOpen}
-            onSheetOpenChange={setSheetOpen}
-            guests={guests}
-            onGuestsChange={setGuests}
-            menuOpen={menuOpen}
-            onMenuOpenChange={setMenuOpen}
-            nudge={nudge}
-            accent={accent}
-          />
+          <Phone sheetOpen={sheetOpen} onSheetOpenChange={setSheetOpen} topLiked={topLiked} incoming={incoming} nudge={nudge} accent={accent} />
         </div>
       </div>
       <div className="flex min-w-0 flex-col gap-24 lg:col-start-1 lg:row-start-1 lg:gap-0">
