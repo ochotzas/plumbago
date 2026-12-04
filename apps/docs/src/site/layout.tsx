@@ -82,14 +82,7 @@ function SiteFooter() {
         <LogoMark className="size-7 fill-ink stroke-ink" />
         Plumbago
       </Link>
-      <p className="mt-1 text-pretty lg:col-start-1 lg:row-start-2 lg:mt-0">
-        The{" "}
-        <Link href="/theming" className={footerLink}>
-          Graphite
-        </Link>{" "}
-        design system for React<span className="hidden lg:inline"> · Apache 2.0 · Version {cliPackage.version}</span>
-      </p>
-      <p className="mt-6 flex items-center gap-1.5 lg:col-start-2 lg:row-start-2 lg:mt-0 lg:justify-self-end">
+      <p className="mt-4 flex items-center gap-1.5 lg:col-start-2 lg:row-start-2 lg:mt-0 lg:justify-self-end">
         <Heart strokeWidth={1.75} aria-hidden="true" className="size-3.5 shrink-0 fill-current text-cat-rose-text" />
         <span>
           Built with love by{" "}
@@ -102,7 +95,7 @@ function SiteFooter() {
           </a>
         </span>
       </p>
-      <p className="mt-1.5 text-ink-3 lg:hidden">Apache 2.0 · Version {cliPackage.version}</p>
+      <p className="mt-1.5 text-ink-3 lg:col-start-1 lg:row-start-2 lg:mt-0">Apache 2.0 · Version {cliPackage.version}</p>
     </footer>
   )
 }
