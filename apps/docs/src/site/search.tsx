@@ -329,21 +329,14 @@ export function MobileSearch({ open, onOpenChange, iconRef, inputRef }: MobileSe
         <div
           inert={!open}
           className={cn(
-            "fixed inset-x-0 top-16 z-30 h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-[rgba(15,15,17,0.22)] px-gutter pb-[env(keyboard-inset-height,0px)] backdrop-blur-[3px] [scroll-padding-block:8px] transition-opacity duration-base ease-out lg:hidden [@media(prefers-reduced-transparency:reduce)]:bg-[rgba(15,15,17,0.4)] [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none",
+            "fixed inset-0 z-30 overflow-y-auto overscroll-contain bg-bg px-gutter pt-16 pb-[env(keyboard-inset-height,0px)] [scroll-padding-block:72px_8px] transition-opacity duration-base ease-out lg:hidden",
             open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
           )}
         >
-          <div
-            className={cn(
-              "mt-1.5 mb-6 origin-top rounded-md bg-(--pb-popup-fill) p-1.5 shadow-float backdrop-blur-(--pb-popup-blur) transition-[opacity,scale,filter,translate] duration-spring ease-spring [@media(prefers-reduced-transparency:reduce)]:bg-surface",
-              hasQuery ? "" : "pointer-events-none -translate-y-1 scale-98 opacity-0 motion-safe:blur-[4px]",
-            )}
-          >
-            {hasQuery && <EmptyMessage query={query} />}
-            <Autocomplete.List className="flex flex-col outline-none empty:hidden">
-              {(item: NavItem) => <ResultRow key={item.path} item={item} onChoose={choose} />}
-            </Autocomplete.List>
-          </div>
+          {hasQuery && <EmptyMessage query={query} className="pt-6" />}
+          <Autocomplete.List className="flex flex-col gap-0.5 pt-1 pb-6 outline-none empty:hidden">
+            {(item: NavItem) => <ResultRow key={item.path} item={item} onChoose={choose} />}
+          </Autocomplete.List>
         </div>,
         document.body,
       )}
