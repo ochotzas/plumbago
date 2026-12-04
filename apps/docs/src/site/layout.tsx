@@ -1,13 +1,13 @@
 import { Button } from "@plumbago/ui/button"
 import { ScrollFade } from "@plumbago/ui/scroll-fade"
 import { Sheet, SheetContent } from "@plumbago/ui/sheet"
-import { Check, ChevronRight, Menu, Search, SunMoon } from "lucide-react"
-import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react"
+import { ChevronRight, Menu, Search } from "lucide-react"
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
-import { createItem, type NavItem, navGroups } from "./nav.ts"
+import { createItem, navGroups } from "./nav.ts"
 import { Link, usePath } from "./router.tsx"
 import { MobileSearch, SidebarSearch, useSearchShortcut } from "./search.tsx"
-import { ThemePicker, ThemeToggle } from "./theme-toggle.tsx"
+import { ThemeToggle } from "./theme-toggle.tsx"
 
 export function Layout({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false)
@@ -53,7 +53,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 <Button variant="plain" size="icon" aria-label="Open navigation" onClick={() => setMenuOpen(true)}>
                   <Menu strokeWidth={1.75} aria-hidden="true" />
                 </Button>
-                <SheetContent title="Docs" initialFocus={currentNavLink}>
+                <SheetContent title="Docs" initialFocus={currentNavLink} className="overflow-hidden">
                   <MobileNav onNavigate={() => setMenuOpen(false)} />
                 </SheetContent>
               </Sheet>
@@ -134,7 +134,7 @@ function SidebarNav({ className = "", onNavigate }: { className?: string; onNavi
               href={item.path}
               onClick={onNavigate}
               aria-current={path === item.path ? "page" : undefined}
-              className="flex h-10 shrink-0 items-center gap-3 rounded-md px-3 text-[15px] text-ink-2 transition-colors duration-fast hover:text-ink aria-[current=page]:bg-surface aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+              className={`h-10 text-[15px] ${navRowClasses}`}
             >
               <item.icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span className="truncate">{item.title}</span>
@@ -148,57 +148,84 @@ function SidebarNav({ className = "", onNavigate }: { className?: string; onNavi
 
 const currentNavLink = () => document.querySelector<HTMLElement>('[data-slot="sheet"] [aria-current="page"]') ?? true
 
+const navRowClasses =
+  "flex shrink-0 items-center gap-3 rounded-md px-3 text-ink-2 transition-colors duration-fast hover:text-ink aria-[current=page]:bg-surface aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+
 function MobileNav({ onNavigate }: { onNavigate: () => void }) {
   const path = usePath()
-  const navRef = useRef<HTMLElement>(null)
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const [edges, setEdges] = useState({ top: false, bottom: false })
 
-  useLayoutEffect(() => {
-    const active = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]')
-    const sheet = active?.closest<HTMLElement>('[data-slot="sheet"]')
-    if (!active || !sheet) return
-    const offset = active.getBoundingClientRect().top - sheet.getBoundingClientRect().top
-    sheet.scrollTop += offset - (sheet.clientHeight - active.offsetHeight) / 2
+  const readEdges = useCallback(() => {
+    const scroller = scrollerRef.current
+    if (!scroller) return
+    const top = scroller.scrollTop > 0
+    const bottom = scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1
+    setEdges((current) => (current.top === top && current.bottom === bottom ? current : { top, bottom }))
   }, [])
 
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const scroller = scrollerRef.current
+      const active = scroller?.querySelector<HTMLElement>('[aria-current="page"]')
+      if (scroller && active) {
+        const offset = active.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+        scroller.scrollTop += offset - (scroller.clientHeight - active.offsetHeight) / 2
+      }
+      readEdges()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [readEdges])
+
   return (
-    <nav ref={navRef} aria-label="Docs" className="flex flex-col gap-6 pb-2">
-      {navGroups.map((group) => (
-        <section key={group.title} className="flex flex-col gap-2">
-          <h2 className="px-4 text-footnote font-medium text-ink-2">{group.title}</h2>
-          <div className="overflow-hidden rounded-lg bg-surface">
-            {group.items.map((item) => (
-              <MobileNavRow key={item.path} item={item} current={path === item.path} onNavigate={onNavigate} />
+    <>
+      <div className="relative -mx-gutter flex min-h-0 flex-1 flex-col">
+        <div
+          ref={scrollerRef}
+          onScroll={readEdges}
+          data-sheet-no-drag=""
+          className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-gutter py-2"
+        >
+          <nav aria-label="Docs" className="flex flex-col gap-6">
+            {navGroups.map((group) => (
+              <div key={group.title} className="flex flex-col gap-0.5">
+                <h2 className="px-3 pb-1.5 text-footnote font-medium text-ink-2">{group.title}</h2>
+                {group.items.map((item) => (
+                  <Link
+                    key={item.path}
+                    href={item.path}
+                    onClick={onNavigate}
+                    aria-current={path === item.path ? "page" : undefined}
+                    className={`h-11 text-body ${navRowClasses}`}
+                  >
+                    <item.icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span className="truncate">{item.title}</span>
+                  </Link>
+                ))}
+              </div>
             ))}
-          </div>
-        </section>
-      ))}
-      <div className="flex flex-col overflow-hidden rounded-lg bg-surface">
-        <MobileNavRow item={createItem} current={path === createItem.path} onNavigate={onNavigate} />
-        <div className="relative flex min-h-13 items-center gap-3 px-4 py-1.5 before:absolute before:top-0 before:right-0 before:left-13 before:h-px before:bg-line">
-          <SunMoon className="size-6 shrink-0 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
-          <span className="text-body font-medium">Appearance</span>
-          <ThemePicker className="ml-auto" />
+          </nav>
         </div>
+        <ScrollEdge side="top" visible={edges.top} />
+        <ScrollEdge side="bottom" visible={edges.bottom} />
       </div>
-    </nav>
+      <div className="flex shrink-0 items-center gap-2 pt-3">
+        <CreateLink onNavigate={onNavigate} />
+        <ThemeToggle />
+      </div>
+    </>
   )
 }
 
-function MobileNavRow({ item, current, onNavigate }: { item: NavItem; current: boolean; onNavigate: () => void }) {
+function ScrollEdge({ side, visible }: { side: "top" | "bottom"; visible: boolean }) {
   return (
-    <Link
-      href={item.path}
-      onClick={onNavigate}
-      aria-current={current ? "page" : undefined}
-      className="relative flex min-h-13 items-center gap-3 px-4 text-body font-medium text-ink transition-colors duration-fast hover:bg-press active:bg-line [&+&]:before:absolute [&+&]:before:top-0 [&+&]:before:right-0 [&+&]:before:left-13 [&+&]:before:h-px [&+&]:before:bg-line"
-    >
-      <item.icon className="size-6 shrink-0 text-ink-2" strokeWidth={1.75} aria-hidden="true" />
-      <span className="min-w-0 flex-1 truncate">{item.title}</span>
-      {current ? (
-        <Check className="size-5 shrink-0 text-ink" strokeWidth={2} aria-hidden="true" />
-      ) : (
-        <ChevronRight className="size-4 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden="true" />
-      )}
-    </Link>
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-x-0 h-8 backdrop-blur-[6px] transition-opacity duration-base ease-out [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none ${
+        side === "top"
+          ? "top-0 bg-linear-to-b from-bg to-transparent [mask-image:linear-gradient(black,transparent)]"
+          : "bottom-0 bg-linear-to-t from-bg to-transparent [mask-image:linear-gradient(transparent,black)]"
+      } ${visible ? "opacity-100" : "opacity-0"}`}
+    />
   )
 }

@@ -1,4 +1,3 @@
-import { SegmentedControl, SegmentedControlItem } from "@plumbago/ui/segmented-control"
 import { useSyncExternalStore } from "react"
 
 type Theme = "light" | "dark"
@@ -54,15 +53,5 @@ export function ThemeToggle() {
         )}
       </svg>
     </button>
-  )
-}
-
-export function ThemePicker({ className }: { className?: string }) {
-  const theme = useTheme()
-  return (
-    <SegmentedControl aria-label="Appearance" value={theme} onValueChange={(value) => setTheme(value === "dark" ? "dark" : "light")} className={className}>
-      <SegmentedControlItem value="light">Light</SegmentedControlItem>
-      <SegmentedControlItem value="dark">Dark</SegmentedControlItem>
-    </SegmentedControl>
   )
 }
