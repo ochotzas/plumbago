@@ -1,6 +1,6 @@
 import { Autocomplete } from "@base-ui/react/autocomplete"
 import { cn } from "@plumbago/lib/cn"
-import { morphColor, morphPanel, morphUnfold } from "@plumbago/lib/morph"
+import { morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
 import { CornerDownLeft, Search, X } from "lucide-react"
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
@@ -96,6 +96,7 @@ export function SidebarSearch({ inputRef }: { inputRef: RefObject<HTMLInputEleme
   const [query, setQuery] = useState("")
   const [focused, setFocused] = useState(false)
   const fieldRef = useRef<HTMLDivElement>(null)
+  const layerRef = useRef<HTMLDivElement>(null)
   const results = useMemo(() => rankPages(query), [query])
   const hasQuery = query.trim().length > 0
 
@@ -122,8 +123,16 @@ export function SidebarSearch({ inputRef }: { inputRef: RefObject<HTMLInputEleme
       autoHighlight="always"
     >
       <div
+        aria-hidden="true"
+        className={cn(
+          "fixed inset-0 z-10 bg-bg/35 backdrop-blur-[14px] backdrop-saturate-150 transition-opacity duration-base ease-out [@media(prefers-reduced-transparency:reduce)]:bg-bg/85 [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none",
+          focused ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+      />
+      <div ref={layerRef} />
+      <div
         ref={fieldRef}
-        className="relative flex h-11 w-full items-center gap-3 rounded-full bg-surface pr-2 pl-4 text-ink-2 transition-colors duration-fast focus-within:text-ink"
+        className="relative z-30 flex h-11 w-full items-center gap-3 rounded-full bg-surface pr-2 pl-4 text-ink-2 transition-colors duration-fast focus-within:text-ink"
       >
         <Search className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <Autocomplete.Input
@@ -165,15 +174,14 @@ export function SidebarSearch({ inputRef }: { inputRef: RefObject<HTMLInputEleme
           <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
-      <Autocomplete.Portal>
+      <Autocomplete.Portal container={layerRef}>
         <Autocomplete.Positioner
-          ref={morphColor}
           anchor={fieldRef}
           side="bottom"
           align="start"
           sideOffset={6}
           collisionPadding={8}
-          className={cn(morphUnfold, "z-50 outline-none")}
+          className={cn(morphFromTrigger, "z-20 outline-none [--morph-color-start:var(--pb-surface)] [--morph-gap:6px]")}
         >
           <Autocomplete.Popup
             onMouseDown={(event) => event.preventDefault()}
@@ -321,13 +329,11 @@ export function MobileSearch({ open, onOpenChange, iconRef, inputRef }: MobileSe
         <div
           inert={!open}
           className={cn(
-            "fixed inset-x-0 top-16 z-30 h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-bg px-gutter pb-[env(keyboard-inset-height,0px)] [scroll-padding-block:8px] transition-[opacity,filter,translate] duration-base ease-in",
-            open && hasQuery
-              ? "pointer-events-auto opacity-100 duration-spring ease-spring"
-              : "pointer-events-none opacity-0 motion-safe:-translate-y-1 motion-safe:blur-[8px]",
+            "fixed inset-x-0 top-16 z-30 h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-bg/50 px-gutter pb-[env(keyboard-inset-height,0px)] backdrop-blur-[14px] backdrop-saturate-150 [scroll-padding-block:8px] transition-opacity duration-base ease-out lg:hidden [@media(prefers-reduced-transparency:reduce)]:bg-bg [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none",
+            open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
           )}
         >
-          <EmptyMessage query={query} className="pt-6" />
+          {hasQuery && <EmptyMessage query={query} className="pt-6" />}
           <Autocomplete.List className="flex flex-col gap-0.5 pt-1 pb-6 outline-none empty:hidden">
             {(item: NavItem) => <ResultRow key={item.path} item={item} onChoose={choose} />}
           </Autocomplete.List>

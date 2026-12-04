@@ -27,7 +27,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="mx-auto grid max-w-[2000px] px-gutter lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-x-12 2xl:gap-x-16">
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-5 py-8 lg:flex">
+      <aside className="sticky top-0 z-50 hidden h-dvh flex-col gap-5 py-8 lg:flex">
         <Logo />
         <SidebarSearch inputRef={sidebarInputRef} />
         <ScrollFade className="-mx-1 min-h-0 flex-1">
