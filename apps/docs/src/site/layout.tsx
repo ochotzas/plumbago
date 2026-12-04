@@ -166,7 +166,7 @@ function MobileMenu() {
     setOpen(next)
   }, [])
   return (
-    <Popover.Root open={open} onOpenChange={changeOpen} modal>
+    <Popover.Root open={open} onOpenChange={changeOpen} modal="trap-focus">
       <Popover.Trigger ref={pillRef} render={<Button variant="secondary" size="sm" className="max-w-48 gap-1.5 pr-3 pl-3.5" />}>
         <IconSwap item={current} />
         <BlurSwap text={current?.title ?? "Pages"} className="min-w-0" />
