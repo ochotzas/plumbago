@@ -44,7 +44,11 @@ export function Layout({ children }: { children: ReactNode }) {
       </aside>
       <div className="flex min-h-dvh min-w-0 flex-col">
         <div aria-hidden="true" className="h-16 shrink-0 lg:hidden" />
-        <header className="fixed inset-x-0 top-0 z-40 h-16 bg-bg/85 backdrop-blur-xl lg:hidden">
+        <header className="fixed inset-x-0 top-0 z-40 h-16 lg:hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 -bottom-7 -z-10 bg-bg/85 backdrop-blur-xl [mask-image:linear-gradient(to_bottom,#000_calc(100%_-_2.75rem),transparent)]"
+          />
           <div inert={searchOpen} className="flex h-full items-center gap-2 px-gutter">
             <Logo className={`-ml-2 ${headerFade(searchOpen)}`} />
             <div className="ml-auto flex items-center gap-1">
