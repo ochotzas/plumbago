@@ -1,7 +1,7 @@
 import { SegmentedControlItem, SegmentedControlList, SegmentedControlPanel, SegmentedControlPanels, SegmentedControlRoot } from "@plumbago/ui/segmented-control"
 import { Skeleton } from "@plumbago/ui/skeleton"
 import { ArrowUpRight } from "lucide-react"
-import { type ReactNode, Suspense, use, useState } from "react"
+import { type ReactNode, type RefObject, Suspense, use, useLayoutEffect, useRef, useState } from "react"
 import { CodeBlock } from "./code-block.tsx"
 import { type ComponentSummary, componentNamed, type DocsComponent, type Example, loadComponent } from "./content.ts"
 import { DocPage, Prose, Section, type TocItem, useScrollToHash } from "./doc-page.tsx"
@@ -58,7 +58,9 @@ function PageSkeleton() {
 function ComponentBody({ component }: { component: ComponentSummary }) {
   const details = use(loadComponent(component))
   const [preview, ...examples] = details.loadedExamples
+  const examplesGridRef = useRef<HTMLDivElement>(null)
   useScrollToHash()
+  usePairedFrameHeights(examplesGridRef)
   return (
     <>
       {preview && <ExampleView example={preview} size="large" />}
@@ -72,7 +74,7 @@ function ComponentBody({ component }: { component: ComponentSummary }) {
       )}
       {examples.length > 0 && (
         <Section id="examples" title="Examples">
-          <div className="grid gap-x-8 gap-y-12 min-[1800px]:grid-cols-2 min-[1800px]:[&>*:last-child:nth-child(odd)]:col-span-2">
+          <div ref={examplesGridRef} className="grid gap-x-8 gap-y-12 min-[1800px]:grid-cols-2 min-[1800px]:[&>*:last-child:nth-child(odd)]:col-span-2">
             {examples.map((example) => (
               <Section key={example.slug} id={example.slug} title={example.title} level={3}>
                 <ExampleView example={example} />
@@ -88,8 +90,35 @@ function ComponentBody({ component }: { component: ComponentSummary }) {
   )
 }
 
+const pairedFramePadding = 80
+
+function usePairedFrameHeights(gridRef: RefObject<HTMLDivElement | null>) {
+  useLayoutEffect(() => {
+    const grid = gridRef.current
+    if (!grid) return
+    const contents = Array.from(grid.querySelectorAll<HTMLElement>("[data-example-content]"))
+    const frames = Array.from(grid.querySelectorAll<HTMLElement>("[data-example-frame]"))
+    const pairUp = () => {
+      const twoColumns = getComputedStyle(grid).gridTemplateColumns.split(" ").length === 2
+      const heights = contents.map((content) => content.offsetHeight)
+      frames.forEach((frame, index) => {
+        const partner = heights[index ^ 1]
+        if (!twoColumns || partner === undefined) {
+          frame.style.removeProperty("--pair-content")
+          return
+        }
+        frame.style.setProperty("--pair-content", `${Math.max(heights[index] ?? 0, partner) + pairedFramePadding}px`)
+      })
+    }
+    const observer = new ResizeObserver(pairUp)
+    observer.observe(grid)
+    for (const content of contents) observer.observe(content)
+    return () => observer.disconnect()
+  }, [gridRef])
+}
+
 function ExampleView({ example, size = "regular" }: { example: Example; size?: "regular" | "large" }) {
-  const frame = size === "large" ? "min-h-[240px] sm:min-h-[360px] sm:p-12" : "min-h-[180px] sm:min-h-[240px] sm:p-10"
+  const frame = size === "large" ? "min-h-[240px] sm:min-h-[360px] sm:p-12" : "min-h-[180px] sm:min-h-[max(240px,var(--pair-content,0px))] sm:p-10"
   const [view, setView] = useState("preview")
   return (
     <SegmentedControlRoot defaultValue="preview" onValueChange={(value) => setView(String(value))} className="min-w-0 flex-1 gap-3">
@@ -104,8 +133,11 @@ function ExampleView({ example, size = "regular" }: { example: Example; size?: "
       <SmoothHeight trigger={view}>
         <SegmentedControlPanels>
           <SegmentedControlPanel value="preview" keepMounted className="flex flex-1 flex-col data-hidden:hidden">
-            <div className={`on-bg flex min-w-0 flex-1 items-center justify-center rounded-lg bg-bg p-5 ring-1 ring-line ring-inset ${frame}`}>
-              <div className="flex w-full min-w-0 justify-center">
+            <div
+              data-example-frame
+              className={`on-bg flex min-w-0 flex-1 items-center justify-center rounded-lg bg-bg p-5 ring-1 ring-line ring-inset ${frame}`}
+            >
+              <div data-example-content className="flex w-full min-w-0 justify-center">
                 <example.Component />
               </div>
             </div>
