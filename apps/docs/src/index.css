@@ -18,26 +18,6 @@
   }
 }
 
-@theme {
-  --animate-hex-drift: hex-drift 40s ease-in-out infinite;
-}
-
-@keyframes hex-drift {
-  0%,
-  100% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate(var(--drift-x), var(--drift-y)) rotate(var(--turn));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-hex-drift {
-    animation: none !important;
-  }
-}
-
 ::view-transition-old(root) {
   display: none;
 }
