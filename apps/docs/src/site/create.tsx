@@ -334,7 +334,7 @@ function CustomAccentPanel({ open, hexText, onHexText, preset }: { open: boolean
       inert={!open}
       className={`grid transition-[grid-template-rows,opacity,filter] duration-spring ease-spring ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 motion-safe:blur-[6px]"}`}
     >
-      <div className="min-h-0 overflow-hidden">
+      <div className="-mx-3 min-h-0 overflow-hidden px-3">
         <div className="flex flex-col gap-3 pt-4">
           <div className="flex items-end gap-3">
             <input
