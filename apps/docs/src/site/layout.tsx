@@ -42,8 +42,8 @@ export function Layout({ children }: { children: ReactNode }) {
           <ThemeToggle />
         </div>
       </aside>
-      <div className="min-w-0">
-        <div aria-hidden="true" className="h-16 lg:hidden" />
+      <div className="flex min-h-dvh min-w-0 flex-col">
+        <div aria-hidden="true" className="h-16 shrink-0 lg:hidden" />
         <header className="fixed inset-x-0 top-0 z-40 h-16 bg-bg/85 backdrop-blur-xl lg:hidden">
           <div inert={searchOpen} className="flex h-full items-center gap-2 px-gutter">
             <Logo className={`-ml-2 ${headerFade(searchOpen)}`} />
@@ -75,7 +75,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
 function SiteFooter() {
   return (
-    <footer className="flex flex-col gap-5 border-t border-line pt-8 pb-10 text-footnote text-ink-2 md:flex-row md:items-end md:justify-between">
+    <footer className="mt-auto flex flex-col gap-5 border-t border-line pt-8 pb-10 text-footnote text-ink-2 md:flex-row md:items-end md:justify-between">
       <div className="flex flex-col gap-2">
         <Link href="/" className="flex w-fit items-center gap-2 text-body font-semibold text-ink">
           <LogoMark className="size-5 fill-ink stroke-ink" />
