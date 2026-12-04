@@ -6,6 +6,7 @@ import { ScrollFade } from "@plumbago/ui/scroll-fade"
 import { ChevronDown, ChevronRight, Search, X } from "lucide-react"
 import { type CSSProperties, type ReactNode, type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
+import cliPackage from "../../../../packages/cli/package.json"
 import { createItem, type NavItem, navGroups, searchGroups } from "./nav.ts"
 import { Link, usePath } from "./router.tsx"
 import { MobileSearch, SidebarSearch, useSearchShortcut } from "./search.tsx"
@@ -66,8 +67,20 @@ export function Layout({ children }: { children: ReactNode }) {
           <MobileSearch open={searchOpen} onOpenChange={setSearchOpen} iconRef={searchIconRef} inputRef={mobileInputRef} />
         </header>
         {children}
+        <SiteFooter />
       </div>
     </div>
+  )
+}
+
+function SiteFooter() {
+  return (
+    <footer className="border-t border-line py-8 text-footnote text-ink-2">
+      Plumbago · Apache-2.0 · CLI {cliPackage.version} · Styled with{" "}
+      <Link href="/theming" className="text-ink underline-offset-4 hover:underline">
+        Graphite
+      </Link>
+    </footer>
   )
 }
 
