@@ -77,12 +77,12 @@ const footerLink = "relative text-ink underline-offset-4 after:absolute after:-i
 
 function SiteFooter() {
   return (
-    <footer className="mt-auto flex flex-col items-center pt-20 pb-[max(3rem,calc(env(safe-area-inset-bottom)+1.5rem))] text-center text-footnote text-ink-2 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-12 lg:gap-y-1 lg:border-t lg:border-line lg:pt-8 lg:text-left">
-      <Link href="/" className="flex h-11 items-center gap-2.5 text-headline font-semibold text-ink lg:col-start-1 lg:row-start-1 lg:-ml-0.5 lg:w-fit">
+    <footer className="mt-auto flex flex-col items-center pt-20 pb-[max(3rem,calc(env(safe-area-inset-bottom)+1.5rem))] text-center text-footnote text-ink-2 lg:flex-row lg:gap-4 lg:border-t lg:border-line lg:pt-8 lg:text-left">
+      <Link href="/" className="flex h-11 items-center gap-2.5 text-headline font-semibold text-ink lg:-ml-0.5">
         <LogoMark className="size-7 fill-ink stroke-ink" />
         Plumbago
       </Link>
-      <p className="mt-4 flex items-center gap-1.5 lg:col-start-2 lg:row-start-2 lg:mt-0 lg:justify-self-end">
+      <p className="mt-4 flex items-center gap-1.5 lg:order-3 lg:mt-0 lg:ml-auto">
         <Heart strokeWidth={1.75} aria-hidden="true" className="size-3.5 shrink-0 fill-current text-cat-rose-text" />
         <span>
           Built with love by{" "}
@@ -95,7 +95,7 @@ function SiteFooter() {
           </a>
         </span>
       </p>
-      <p className="mt-1.5 text-ink-3 lg:col-start-1 lg:row-start-2 lg:mt-0">Apache 2.0 · Version {cliPackage.version}</p>
+      <p className="mt-1.5 text-ink-3 lg:order-2 lg:mt-0">Apache 2.0 · Version {cliPackage.version}</p>
     </footer>
   )
 }
