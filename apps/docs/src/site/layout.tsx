@@ -86,7 +86,11 @@ function SiteFooter() {
           <Link href="/theming" className="text-ink underline-offset-4 hover:underline">
             Graphite
           </Link>{" "}
-          design system for React. Open source under Apache 2.0, version {cliPackage.version}.
+          design system for React. Open source under Apache 2.0,{" "}
+          <Link href="/changelog" className="text-ink underline-offset-4 hover:underline">
+            version {cliPackage.version}
+          </Link>
+          .
         </p>
       </div>
       <p className="flex items-center gap-1.5">

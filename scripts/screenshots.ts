@@ -5,7 +5,14 @@ import { chromium } from "playwright"
 const rootDir = join(import.meta.dir, "..")
 const outDir = join(rootDir, ".tmp/shots")
 const port = 4400 + Math.floor(Math.random() * 400)
-const guidePaths: Record<string, string> = { introduction: "/", installation: "/installation", theming: "/theming", create: "/create", cli: "/cli" }
+const guidePaths: Record<string, string> = {
+  introduction: "/",
+  installation: "/installation",
+  theming: "/theming",
+  create: "/create",
+  cli: "/cli",
+  changelog: "/changelog",
+}
 const pages = process.argv.slice(2).length > 0 ? process.argv.slice(2) : ["introduction"]
 const pathOf = (page: string) => guidePaths[page] ?? `/components/${page}`
 const views = [

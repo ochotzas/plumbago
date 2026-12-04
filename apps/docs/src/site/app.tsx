@@ -1,4 +1,5 @@
 import { useEffect } from "react"
+import { ChangelogPage } from "./changelog.tsx"
 import { ComponentPage } from "./component-page.tsx"
 import { componentNamed, loadComponent } from "./content.ts"
 import { CreatePage } from "./create.tsx"
@@ -15,6 +16,7 @@ const guidePages: Record<string, () => React.JSX.Element> = {
   "/theming": ThemingPage,
   "/create": CreatePage,
   "/cli": CliPage,
+  "/changelog": ChangelogPage,
 }
 
 setPagePreparer(async (path) => {

@@ -1,4 +1,4 @@
-import { BookOpen, Download, type LucideIcon, Palette, SlidersHorizontal, SquareDashed, SquareTerminal } from "lucide-react"
+import { BookOpen, Download, History, type LucideIcon, Palette, SlidersHorizontal, SquareDashed, SquareTerminal } from "lucide-react"
 import { components } from "./content.ts"
 
 export type NavItem = { title: string; path: string; icon: LucideIcon; description: string; keywords?: string[] }
@@ -9,6 +9,7 @@ export const guides: NavItem[] = [
   { title: "Installation", path: "/installation", icon: Download, description: "Set up a React and Tailwind project, then add your first component." },
   { title: "Theming", path: "/theming", icon: Palette, description: "The Graphite tokens behind every component, in light and dark." },
   { title: "CLI", path: "/cli", icon: SquareTerminal, description: "Every plumbago command and option." },
+  { title: "Changelog", path: "/changelog", icon: History, description: "What changed in each release of Plumbago." },
 ]
 
 export const createItem: NavItem = {

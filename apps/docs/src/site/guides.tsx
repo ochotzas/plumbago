@@ -275,7 +275,11 @@ export function CliPage() {
     <DocPage
       title={title}
       description={description}
-      toc={[...commands.map((command) => ({ id: command.id, title: command.id })), { id: "options", title: "Options for every command" }]}
+      toc={[
+        ...commands.map((command) => ({ id: command.id, title: command.id })),
+        { id: "updating", title: "Updating components" },
+        { id: "options", title: "Options for every command" },
+      ]}
     >
       {commands.map((command) => (
         <Section key={command.id} id={command.id} title={command.id}>
@@ -286,6 +290,25 @@ export function CliPage() {
           {command.options.length > 0 && <Options options={command.options} />}
         </Section>
       ))}
+      <Section id="updating" title="Updating components">
+        <Prose>
+          <p>
+            Components don't have versions of their own: once they're copied, they're your files. To pick up fixes from a newer Plumbago, run add again with the
+            latest CLI.
+          </p>
+        </Prose>
+        <CodeBlock code="npx plumbago@latest add sheet" language="shell" />
+        <Prose>
+          <p>
+            Files you haven't touched are updated. Files you've changed are kept and listed, so you can compare them with the new version, or replace them with{" "}
+            <code>--overwrite</code>. The{" "}
+            <Link href="/changelog" className={inlineLink}>
+              changelog
+            </Link>{" "}
+            says what changed in each release.
+          </p>
+        </Prose>
+      </Section>
       <Section id="options" title="Options for every command">
         <Options options={sharedOptions} />
         <Prose>
