@@ -9,7 +9,6 @@ export const guides: NavItem[] = [
   { title: "Installation", path: "/installation", icon: Download, description: "Set up a React and Tailwind project, then add your first component." },
   { title: "Theming", path: "/theming", icon: Palette, description: "The Graphite tokens behind every component, in light and dark." },
   { title: "CLI", path: "/cli", icon: SquareTerminal, description: "Every plumbago command and option." },
-  { title: "Changelog", path: "/changelog", icon: History, description: "What changed in each release of Plumbago." },
 ]
 
 export const createItem: NavItem = {
@@ -18,6 +17,14 @@ export const createItem: NavItem = {
   icon: SlidersHorizontal,
   description: "Pick an accent, grays, corners, density, menus and fonts, see them on a real screen, and copy one command.",
   keywords: ["create", "preset", "theme", "customize"],
+}
+
+export const changelogItem: NavItem = {
+  title: "Changelog",
+  path: "/changelog",
+  icon: History,
+  description: "What changed in each release of Plumbago.",
+  keywords: ["version", "release", "update"],
 }
 
 export const componentItems: NavItem[] = components.map((component) => ({
@@ -34,7 +41,7 @@ export const navGroups: NavGroup[] = [
 ]
 
 export const searchGroups: NavGroup[] = [
-  { title: "Getting started", items: [...guides, createItem] },
+  { title: "Getting started", items: [...guides, createItem, changelogItem] },
   { title: "Components", items: componentItems },
 ]
 

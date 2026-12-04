@@ -1,6 +1,6 @@
 import { components } from "./content.ts"
 import { DocPage, Prose, Section } from "./doc-page.tsx"
-import { guides } from "./nav.ts"
+import { changelogItem } from "./nav.ts"
 import { Link } from "./router.tsx"
 
 type Release = { version: string; status: string; changes: string[] }
@@ -23,7 +23,7 @@ const releaseId = (version: string) => `v${version.replaceAll(".", "-")}`
 const inlineLink = "font-semibold text-ink underline decoration-ink-3 underline-offset-4 hover:decoration-ink"
 
 export function ChangelogPage() {
-  const { title, description } = guides.find((item) => item.path === "/changelog") ?? { title: "", description: "" }
+  const { title, description } = changelogItem
   return (
     <DocPage title={title} description={description} toc={releases.map((release) => ({ id: releaseId(release.version), title: release.version }))}>
       <Prose>

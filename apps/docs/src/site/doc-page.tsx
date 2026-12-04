@@ -16,6 +16,7 @@ type DocPageProps = {
 export function DocPage({ title, description, toc, actions, children }: DocPageProps) {
   const path = usePath()
   const { previous, next } = neighbours(path)
+  const inSequence = Boolean(previous || next)
   useScrollToHash()
   useEffect(() => {
     document.title = title === "Introduction" ? "Plumbago" : `${title} · Plumbago`
@@ -27,13 +28,13 @@ export function DocPage({ title, description, toc, actions, children }: DocPageP
         <header className="flex flex-col gap-4">
           <div className="flex items-start justify-between gap-6">
             <h1 className="text-title1 font-bold text-balance">{title}</h1>
-            <PagerIcons previous={previous} next={next} />
+            {inSequence && <PagerIcons previous={previous} next={next} />}
           </div>
           <p className="max-w-read text-headline font-normal text-ink-2 text-pretty">{description}</p>
           {actions && <div className="flex flex-wrap gap-2 pt-1">{actions}</div>}
         </header>
         {children}
-        <Pager previous={previous} next={next} />
+        {inSequence && <Pager previous={previous} next={next} />}
       </main>
       <OnThisPage items={toc} />
     </div>
