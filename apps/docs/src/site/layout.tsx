@@ -83,16 +83,31 @@ const fullscreenMorph = [
 ].join(" ")
 
 function useWidthSpring(ref: RefObject<HTMLElement | null>, key: string) {
-  const lastWidth = useRef(0)
+  const restWidth = useRef(0)
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const observer = new ResizeObserver(() => {
+      if (element.dataset.resizing === undefined) restWidth.current = element.offsetWidth
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [ref])
+
   useLayoutEffect(() => {
     const element = ref.current
     if (!element || !key) return
+    const from = element.dataset.resizing === undefined ? restWidth.current : element.offsetWidth
     element.style.width = ""
     element.style.transition = ""
-    const from = lastWidth.current
     const to = element.offsetWidth
-    lastWidth.current = to
-    if (!from || from === to || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    restWidth.current = to
+    if (!from || from === to || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      delete element.dataset.resizing
+      return
+    }
+    element.dataset.resizing = ""
     element.style.width = `${from}px`
     element.getBoundingClientRect()
     element.style.transition = "width var(--pb-dur-spring) var(--pb-spring), scale var(--pb-dur-spring) var(--pb-spring)"
@@ -101,6 +116,7 @@ function useWidthSpring(ref: RefObject<HTMLElement | null>, key: string) {
       if (event.target !== element || event.propertyName !== "width") return
       element.style.width = ""
       element.style.transition = ""
+      delete element.dataset.resizing
       element.removeEventListener("transitionend", settle)
     }
     element.addEventListener("transitionend", settle)
@@ -167,7 +183,10 @@ function MobileMenu() {
   }, [])
   return (
     <Popover.Root open={open} onOpenChange={changeOpen} modal="trap-focus">
-      <Popover.Trigger ref={pillRef} render={<Button variant="secondary" size="sm" className="max-w-48 gap-1.5 pr-3 pl-3.5" />}>
+      <Popover.Trigger
+        ref={pillRef}
+        render={<Button variant="secondary" size="sm" className="max-w-48 gap-1.5 pr-3 pl-3.5 data-resizing:[&_[data-slot=blur-swap]>span]:text-clip" />}
+      >
         <IconSwap item={current} />
         <BlurSwap text={current?.title ?? "Pages"} className="min-w-0" />
         <ChevronDown className="size-4! text-ink-3" strokeWidth={2} aria-hidden="true" />
