@@ -70,22 +70,36 @@ export type SegmentedControlPanelsProps = Omit<ComponentProps<"div">, "className
   className?: string
 }
 
+const panelSwapWindow = 700
+
 export function SegmentedControlPanels({ className, ...props }: SegmentedControlPanelsProps) {
   const inner = useRef<HTMLDivElement | null>(null)
   const [height, setHeight] = useState<number | null>(null)
+  const [swapping, setSwapping] = useState(false)
 
   useLayoutEffect(() => {
     const element = inner.current
     if (!element) return
-    const observer = new ResizeObserver(() => setHeight(element.offsetHeight))
+    let swapTimer: ReturnType<typeof setTimeout> | undefined
+    const observer = new ResizeObserver(() => {
+      if (element.querySelector(":scope > [data-starting-style], :scope > [data-ending-style]")) {
+        setSwapping(true)
+        clearTimeout(swapTimer)
+        swapTimer = setTimeout(() => setSwapping(false), panelSwapWindow)
+      }
+      setHeight(element.offsetHeight)
+    })
     observer.observe(element)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      clearTimeout(swapTimer)
+    }
   }, [])
 
   return (
     <div
       data-slot="segmented-control-panels"
-      className="transition-[height] duration-spring ease-spring motion-reduce:transition-none"
+      className={cn(swapping && "transition-[height] duration-spring ease-spring motion-reduce:transition-none")}
       style={height === null ? undefined : { height }}
     >
       <div ref={inner} className={cn("relative grid grid-cols-[minmax(0,1fr)]", className)} {...props} />
