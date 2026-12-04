@@ -75,29 +75,38 @@ export function Layout({ children }: { children: ReactNode }) {
 
 const footerLink = "relative text-ink underline-offset-4 after:absolute after:-inset-x-1.5 after:-inset-y-3.5 hover:underline"
 
+const footerChip =
+  "relative flex h-9 items-center rounded-full bg-fill-secondary px-4 text-footnote font-medium text-ink transition-[scale] duration-spring ease-spring after:absolute after:-inset-y-1 after:inset-x-0 active:scale-press"
+
+const footerPages = [
+  { title: "Installation", path: "/installation" },
+  { title: "CLI", path: "/cli" },
+  { title: "Changelog", path: "/changelog" },
+]
+
 function SiteFooter() {
   return (
-    <footer className="mt-auto grid gap-6 border-t border-line pt-8 pb-[max(2.5rem,env(safe-area-inset-bottom))] text-footnote text-ink-2 md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-12 md:gap-y-2">
-      <div className="flex flex-col gap-2">
-        <Link href="/" className="relative flex w-fit items-center gap-2 text-body font-semibold text-ink after:absolute after:-inset-y-2.5">
-          <LogoMark className="size-5 fill-ink stroke-ink" />
-          Plumbago
+    <footer className="mt-auto flex flex-col items-center gap-6 pt-20 pb-[max(3rem,calc(env(safe-area-inset-bottom)+1.5rem))] text-center text-footnote text-ink-2">
+      <div className="flex flex-col items-center gap-3">
+        <Link href="/" aria-label="Plumbago home" className="grid size-11 place-items-center">
+          <LogoMark className="size-8 fill-ink stroke-ink" />
         </Link>
         <p className="text-pretty">
-          The{" "}
+          <span className="font-semibold text-ink">Plumbago</span>, the{" "}
           <Link href="/theming" className={footerLink}>
             Graphite
           </Link>{" "}
-          design system for React, open source under Apache 2.0.
+          design system for React
         </p>
       </div>
-      <div className="flex flex-col gap-4 md:items-end md:justify-end md:gap-2">
-        <p>
-          Version {cliPackage.version} ·{" "}
-          <Link href="/changelog" className={footerLink}>
-            Changelog
+      <nav aria-label="Footer" className="flex flex-wrap justify-center gap-2">
+        {footerPages.map((page) => (
+          <Link key={page.path} href={page.path} className={footerChip}>
+            {page.title}
           </Link>
-        </p>
+        ))}
+      </nav>
+      <div className="flex flex-col items-center gap-1.5">
         <p className="flex items-center gap-1.5">
           <Heart strokeWidth={1.75} aria-hidden="true" className="size-3.5 shrink-0 fill-current text-cat-rose-text" />
           <span>
@@ -111,6 +120,7 @@ function SiteFooter() {
             </a>
           </span>
         </p>
+        <p className="text-ink-3">Apache 2.0 · Version {cliPackage.version}</p>
       </div>
     </footer>
   )
