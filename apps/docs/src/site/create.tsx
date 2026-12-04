@@ -5,6 +5,7 @@ import { TextField } from "@plumbago/ui/input"
 import { Island, IslandLabel } from "@plumbago/ui/island"
 import { RadioGroup } from "@plumbago/ui/radio-group"
 import { SegmentedControl, SegmentedControlItem } from "@plumbago/ui/segmented-control"
+import { Check, Copy, RotateCcw } from "lucide-react"
 import { type CSSProperties, type ReactNode, type RefObject, useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import {
@@ -502,7 +503,7 @@ export function CreatePage() {
             </div>
           </section>
         </div>
-        <div className="order-first flex min-w-0 flex-col gap-3 lg:sticky lg:top-8 lg:order-none">
+        <div className="sticky top-16 z-30 order-first -mx-gutter flex min-w-0 flex-col gap-2 bg-bg px-gutter pt-1 pb-2 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-bg after:to-transparent after:content-[''] lg:top-8 lg:order-none lg:mx-0 lg:gap-3 lg:bg-transparent lg:p-0 lg:after:hidden">
           <PresetBar
             code={code}
             mode={mode}
@@ -524,12 +525,15 @@ function PreviewShell({ shellRef, children }: { shellRef: RefObject<HTMLDivEleme
     <section
       ref={shellRef}
       aria-label="Live preview"
-      className="flex min-w-0 flex-col overflow-hidden rounded-xl ring-1 ring-line lg:max-h-[calc(100dvh-4rem-64px)]"
+      className="flex max-h-[40dvh] min-w-0 flex-col overflow-hidden rounded-xl ring-1 ring-line lg:max-h-[calc(100dvh-4rem-64px)]"
     >
       {children}
     </section>
   )
 }
+
+const iconSwap =
+  "col-start-1 row-start-1 scale-75 opacity-0 transition-[opacity,scale,filter] duration-base ease-in motion-safe:blur-[3px] data-on:scale-100 data-on:opacity-100 data-on:blur-none data-on:duration-spring data-on:ease-spring"
 
 function PresetBar({
   code,
@@ -558,21 +562,35 @@ function PresetBar({
 
   return (
     <div className="on-surface flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg bg-surface p-1.5">
-      <div className="flex min-w-0 items-center gap-4">
-        <SegmentedControl aria-label="Preview appearance" value={mode} onValueChange={(next) => onMode(next === "dark" ? "dark" : "light")} className="w-40">
+      <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+        <SegmentedControl
+          aria-label="Preview appearance"
+          value={mode}
+          onValueChange={(next) => onMode(next === "dark" ? "dark" : "light")}
+          className="w-32 sm:w-40"
+        >
           <SegmentedControlItem value="light">Light</SegmentedControlItem>
           <SegmentedControlItem value="dark">Dark</SegmentedControlItem>
         </SegmentedControl>
         <div className="flex min-w-0 items-baseline gap-2">
-          <span className="text-footnote text-ink-2">Preset</span>
+          <span className="hidden text-footnote text-ink-2 sm:inline">Preset</span>
           <BlurSwap text={code} className="font-mono text-headline font-semibold tabular-nums" />
         </div>
       </div>
       <div className="ml-auto flex items-center gap-1">
-        <Button variant="plain" disabled={!canReset} onClick={onReset}>
+        <Button variant="plain" disabled={!canReset} onClick={onReset} className="hidden sm:inline-flex">
           Reset
         </Button>
-        <Button variant="secondary" onClick={copy}>
+        <Button variant="plain" size="icon" aria-label="Reset to Graphite" disabled={!canReset} onClick={onReset} className="sm:hidden">
+          <RotateCcw strokeWidth={1.75} aria-hidden="true" />
+        </Button>
+        <Button variant="secondary" size="icon" aria-label={copied ? "Copied" : "Copy init command"} onClick={copy} className="sm:hidden">
+          <span className="grid">
+            <Copy strokeWidth={1.75} aria-hidden="true" data-on={copied ? undefined : ""} className={iconSwap} />
+            <Check strokeWidth={1.75} aria-hidden="true" data-on={copied ? "" : undefined} className={iconSwap} />
+          </span>
+        </Button>
+        <Button variant="secondary" onClick={copy} className="hidden sm:inline-flex">
           <span className="grid">
             <span aria-hidden="true" className="invisible col-start-1 row-start-1">
               Copy init command
