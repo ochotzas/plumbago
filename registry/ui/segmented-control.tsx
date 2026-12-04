@@ -29,7 +29,7 @@ export function SegmentedControlList({ activateOnFocus = true, className, childr
       <Tabs.Indicator
         data-slot="segmented-control-indicator"
         className={cn(
-          "pointer-events-none absolute inset-y-1 left-(--active-tab-left) right-(--active-tab-right) -z-10 rounded-full bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.08)]",
+          "pointer-events-none absolute top-(--active-tab-top) h-(--active-tab-height) left-(--active-tab-left) right-(--active-tab-right) -z-10 rounded-full bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.08)]",
           "data-[activation-direction=left]:[transition:var(--moving-left)] data-[activation-direction=right]:[transition:var(--moving-right)]",
           "motion-reduce:data-[activation-direction]:[transition:var(--reduced-motion)]",
         )}
