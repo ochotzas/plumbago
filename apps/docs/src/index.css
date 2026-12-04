@@ -3,6 +3,18 @@
 @import "../../../registry/styles/plumbago.css";
 @source "../../../registry";
 
+@property --edge-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --edge-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 :root {
   --pb-radius-sm: calc(10px * var(--pb-corner-scale));
   --pb-radius-md: calc(18px * var(--pb-corner-scale));

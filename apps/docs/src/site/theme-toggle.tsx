@@ -33,14 +33,14 @@ const subscribe = (listener: () => void) => {
 
 const useTheme = () => useSyncExternalStore(subscribe, () => currentTheme)
 
-export function ThemeToggle() {
+export function ThemeToggle({ fill = "bg-surface" }: { fill?: string }) {
   const theme = useTheme()
   return (
     <button
       type="button"
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
       aria-label={theme === "dark" ? "Use light appearance" : "Use dark appearance"}
-      className="grid size-11 place-items-center rounded-full bg-surface text-ink transition-[scale] duration-spring ease-spring active:scale-press"
+      className={`grid size-11 place-items-center rounded-full ${fill} text-ink transition-[scale] duration-spring ease-spring active:scale-press`}
     >
       <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-current" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {theme === "dark" ? (

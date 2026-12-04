@@ -1,8 +1,9 @@
+import { Popover } from "@base-ui/react/popover"
+import { morphColor, morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
 import { Button } from "@plumbago/ui/button"
 import { ScrollFade } from "@plumbago/ui/scroll-fade"
-import { Sheet, SheetContent } from "@plumbago/ui/sheet"
-import { ChevronRight, Search } from "lucide-react"
-import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { ChevronRight, Search, X } from "lucide-react"
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { createItem, navGroups } from "./nav.ts"
 import { Link, usePath } from "./router.tsx"
@@ -11,7 +12,6 @@ import { ThemeToggle } from "./theme-toggle.tsx"
 
 export function Layout({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
   const sidebarInputRef = useRef<HTMLInputElement>(null)
   const mobileInputRef = useRef<HTMLInputElement>(null)
   const searchIconRef = useRef<HTMLButtonElement>(null)
@@ -45,18 +45,11 @@ export function Layout({ children }: { children: ReactNode }) {
             className={`flex h-full items-center gap-2 px-gutter transition-[opacity,filter] duration-spring ease-spring ${searchOpen ? "opacity-0 motion-safe:blur-[6px]" : ""}`}
           >
             <Logo className="-ml-2" />
-            <div className="-mr-2.5 ml-auto flex items-center">
+            <div className="ml-auto flex items-center gap-1">
               <Button ref={searchIconRef} variant="plain" size="icon" aria-label="Search" onClick={openSearch}>
                 <Search strokeWidth={1.75} aria-hidden="true" />
               </Button>
-              <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-                <Button variant="plain" size="icon" aria-label="Open navigation" onClick={() => setMenuOpen(true)}>
-                  <MenuIcon />
-                </Button>
-                <SheetContent title="Docs" initialFocus={currentNavLink} className="overflow-hidden">
-                  <MobileNav onNavigate={() => setMenuOpen(false)} />
-                </SheetContent>
-              </Sheet>
+              <MobileMenu />
             </div>
           </div>
           <MobileSearch open={searchOpen} onOpenChange={setSearchOpen} iconRef={searchIconRef} inputRef={mobileInputRef} />
@@ -67,22 +60,55 @@ export function Layout({ children }: { children: ReactNode }) {
   )
 }
 
-function MenuIcon() {
+type OffsetData = { anchor: { height: number } }
+
+const overTrigger = ({ anchor }: OffsetData) => -anchor.height
+
+const stayBelow = { side: "shift", align: "shift", fallbackAxisSide: "none" } as const
+
+function MobileMenu() {
+  const [open, setOpen] = useState(false)
+  const close = useCallback(() => setOpen(false), [])
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden="true">
-      <path d="M4.5 8.5h15M4.5 15.5h15" />
-    </svg>
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger render={<Button variant="secondary" size="sm" />}>Menu</Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner
+          ref={morphColor}
+          side="bottom"
+          align="end"
+          sideOffset={overTrigger}
+          collisionPadding={8}
+          collisionAvoidance={stayBelow}
+          className={`${morphFromTrigger} z-50 outline-none [--morph-gap:calc(-1_*_var(--anchor-height))] [--morph-radius-end:var(--pb-radius-lg)] [--morph-color-end:var(--pb-surface)] before:backdrop-blur-none`}
+        >
+          <Popover.Popup
+            data-slot="docs-menu"
+            initialFocus={currentNavLink}
+            className={`on-surface flex h-[min(var(--available-height),calc(100dvh-22px))] w-[min(420px,calc(100vw-16px))] flex-col rounded-lg text-ink outline-none ${morphPanel}`}
+          >
+            <div className="flex shrink-0 items-center justify-between py-2 pr-2 pl-5">
+              <Popover.Title className="text-headline font-semibold">Menu</Popover.Title>
+              <Popover.Close render={<Button variant="plain" size="icon-sm" aria-label="Close menu" />}>
+                <X strokeWidth={1.75} aria-hidden="true" />
+              </Popover.Close>
+            </div>
+            <MobileNav onNavigate={close} />
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   )
 }
 
-function CreateLink({ className = "", onNavigate }: { className?: string; onNavigate?: () => void }) {
+function CreateLink({ fill = "bg-surface", onNavigate }: { fill?: string; onNavigate?: () => void }) {
   const path = usePath()
   return (
     <Link
       href={createItem.path}
       onClick={onNavigate}
       aria-current={path === createItem.path ? "page" : undefined}
-      className={`group/create flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full bg-surface pr-3 pl-3 text-[15px] font-medium text-ink transition-[scale] duration-spring ease-spring active:scale-press aria-[current=page]:font-semibold ${className}`}
+      className={`group/create flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full ${fill} pr-3 pl-3 text-[15px] font-medium text-ink transition-[scale] duration-spring ease-spring active:scale-press aria-[current=page]:font-semibold`}
     >
       <createItem.icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
       <span className="truncate">{createItem.title}</span>
@@ -154,10 +180,14 @@ function SidebarNav({ className = "", onNavigate }: { className?: string; onNavi
   )
 }
 
-const currentNavLink = () => document.querySelector<HTMLElement>('[data-slot="sheet"] [aria-current="page"]') ?? true
+const currentNavLink = () => document.querySelector<HTMLElement>('[data-slot="docs-menu"] [aria-current="page"]') ?? true
 
-const navRowClasses =
-  "flex shrink-0 items-center gap-3 rounded-md px-3 text-ink-2 transition-colors duration-fast hover:text-ink aria-[current=page]:bg-surface aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+const navRowBase =
+  "flex shrink-0 items-center gap-3 rounded-md px-3 text-ink-2 transition-colors duration-fast hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+
+const navRowClasses = `${navRowBase} aria-[current=page]:bg-surface`
+
+const menuRowClasses = `${navRowBase} aria-[current=page]:bg-fill-secondary`
 
 function MobileNav({ onNavigate }: { onNavigate: () => void }) {
   const path = usePath()
@@ -187,12 +217,12 @@ function MobileNav({ onNavigate }: { onNavigate: () => void }) {
 
   return (
     <>
-      <div className="relative -mx-gutter flex min-h-0 flex-1 flex-col">
+      <div className="relative flex min-h-0 flex-1 flex-col">
         <div
           ref={scrollerRef}
           onScroll={readEdges}
-          data-sheet-no-drag=""
-          className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-gutter py-2"
+          style={edgeMask(edges)}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2 [transition:--edge-top_var(--pb-dur-base)_var(--pb-ease-out),--edge-bottom_var(--pb-dur-base)_var(--pb-ease-out)]"
         >
           <nav aria-label="Docs" className="flex flex-col gap-6">
             {navGroups.map((group) => (
@@ -204,7 +234,7 @@ function MobileNav({ onNavigate }: { onNavigate: () => void }) {
                     href={item.path}
                     onClick={onNavigate}
                     aria-current={path === item.path ? "page" : undefined}
-                    className={`h-11 text-body ${navRowClasses}`}
+                    className={`h-11 text-body ${menuRowClasses}`}
                   >
                     <item.icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <span className="truncate">{item.title}</span>
@@ -217,25 +247,54 @@ function MobileNav({ onNavigate }: { onNavigate: () => void }) {
         <ScrollEdge side="top" visible={edges.top} />
         <ScrollEdge side="bottom" visible={edges.bottom} />
       </div>
-      <div className="flex shrink-0 items-center gap-2 pt-3">
-        <CreateLink onNavigate={onNavigate} />
-        <ThemeToggle />
+      <div className="flex shrink-0 items-center gap-2 p-3 pt-2">
+        <CreateLink onNavigate={onNavigate} fill="bg-fill-secondary" />
+        <ThemeToggle fill="bg-fill-secondary" />
       </div>
     </>
   )
 }
 
+const edgeSize = 40
+
+const edgeMask = (edges: { top: boolean; bottom: boolean }) => {
+  const mask = "linear-gradient(to bottom, transparent, black var(--edge-top), black calc(100% - var(--edge-bottom)), transparent)"
+  return {
+    "--edge-top": `${edges.top ? edgeSize : 0}px`,
+    "--edge-bottom": `${edges.bottom ? edgeSize : 0}px`,
+    maskImage: mask,
+    WebkitMaskImage: mask,
+  } as CSSProperties
+}
+
+const edgeBlurs = [0.5, 1, 2, 4, 8]
+
+const edgeBand = (index: number, side: "top" | "bottom") => {
+  const step = 100 / (edgeBlurs.length + 1)
+  const towardEdge = side === "top" ? "to top" : "to bottom"
+  const rise = `transparent ${index * step}%, black ${(index + 1) * step}%`
+  const fall = index < edgeBlurs.length - 1 ? `black ${(index + 2) * step}%, transparent ${(index + 3) * step}%` : "black 100%"
+  return `linear-gradient(${towardEdge}, ${rise}, ${fall})`
+}
+
 function ScrollEdge({ side, visible }: { side: "top" | "bottom"; visible: boolean }) {
-  const blur = `blur(${visible ? 6 : 0}px)`
   return (
     <div
       aria-hidden="true"
-      style={{ backdropFilter: blur, WebkitBackdropFilter: blur }}
-      className={`pointer-events-none absolute inset-x-0 h-10 transition-[opacity,backdrop-filter,-webkit-backdrop-filter] duration-base ease-out [@media(prefers-reduced-transparency:reduce)]:[backdrop-filter:none]! [@media(prefers-reduced-transparency:reduce)]:[-webkit-backdrop-filter:none]! ${
-        side === "top"
-          ? "top-0 bg-linear-to-b from-bg to-transparent [mask-image:linear-gradient(black,transparent)]"
-          : "bottom-0 bg-linear-to-t from-bg to-transparent [mask-image:linear-gradient(transparent,black)]"
-      } ${visible ? "opacity-100" : "opacity-0"}`}
-    />
+      style={{ height: edgeSize }}
+      className={`pointer-events-none absolute inset-x-0 [@media(prefers-reduced-transparency:reduce)]:hidden ${side === "top" ? "top-0" : "bottom-0"}`}
+    >
+      {edgeBlurs.map((amount, index) => {
+        const blur = `blur(${visible ? amount : 0}px)`
+        const band = edgeBand(index, side)
+        return (
+          <span
+            key={amount}
+            style={{ backdropFilter: blur, WebkitBackdropFilter: blur, maskImage: band, WebkitMaskImage: band }}
+            className="absolute inset-0 transition-[backdrop-filter,-webkit-backdrop-filter] duration-base ease-out"
+          />
+        )
+      })}
+    </div>
   )
 }
