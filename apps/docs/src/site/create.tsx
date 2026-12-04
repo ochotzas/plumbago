@@ -285,20 +285,6 @@ export function CreatePage() {
       </header>
       <div className="grid items-start gap-8 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-10">
         <div className="flex min-w-0 flex-col gap-8">
-          <div className="flex items-center justify-between gap-3">
-            <SegmentedControl
-              aria-label="Preview appearance"
-              value={mode}
-              onValueChange={(next) => transitionPreview(shellRef.current, () => setMode(next === "dark" ? "dark" : "light"))}
-              className="w-44"
-            >
-              <SegmentedControlItem value="light">Light</SegmentedControlItem>
-              <SegmentedControlItem value="dark">Dark</SegmentedControlItem>
-            </SegmentedControl>
-            <Button variant="secondary" size="sm" disabled={code === encodePreset(defaultPreset)} onClick={() => change(defaultPreset)}>
-              Reset to Graphite
-            </Button>
-          </div>
           <ControlSection title="Color">
             <ControlGroup label="Accent">
               <OptionRows
@@ -388,7 +374,13 @@ export function CreatePage() {
           </section>
         </div>
         <div className="order-first flex min-w-0 flex-col gap-3 lg:sticky lg:top-8 lg:order-none">
-          <PresetBar code={code} />
+          <PresetBar
+            code={code}
+            mode={mode}
+            onMode={(next) => transitionPreview(shellRef.current, () => setMode(next))}
+            canReset={code !== encodePreset(defaultPreset)}
+            onReset={() => change(defaultPreset)}
+          />
           <PreviewShell shellRef={shellRef}>
             <CreatePreview preset={preset} mode={mode} frameRef={frameRef} />
           </PreviewShell>
@@ -410,7 +402,19 @@ function PreviewShell({ shellRef, children }: { shellRef: RefObject<HTMLDivEleme
   )
 }
 
-function PresetBar({ code }: { code: string }) {
+function PresetBar({
+  code,
+  mode,
+  onMode,
+  canReset,
+  onReset,
+}: {
+  code: string
+  mode: ThemeMode
+  onMode: (mode: ThemeMode) => void
+  canReset: boolean
+  onReset: () => void
+}) {
   const [copied, setCopied] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
@@ -424,14 +428,30 @@ function PresetBar({ code }: { code: string }) {
   }
 
   return (
-    <div className="on-surface flex min-h-13 items-center justify-between gap-3 rounded-lg bg-surface py-2 pr-2 pl-4">
-      <div className="flex min-w-0 items-baseline gap-2">
-        <span className="text-footnote text-ink-2">Preset</span>
-        <BlurSwap text={code} className="font-mono text-headline font-semibold tabular-nums" />
+    <div className="on-surface flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg bg-surface p-1.5">
+      <div className="flex min-w-0 items-center gap-4">
+        <SegmentedControl aria-label="Preview appearance" value={mode} onValueChange={(next) => onMode(next === "dark" ? "dark" : "light")} className="w-40">
+          <SegmentedControlItem value="light">Light</SegmentedControlItem>
+          <SegmentedControlItem value="dark">Dark</SegmentedControlItem>
+        </SegmentedControl>
+        <div className="flex min-w-0 items-baseline gap-2">
+          <span className="text-footnote text-ink-2">Preset</span>
+          <BlurSwap text={code} className="font-mono text-headline font-semibold tabular-nums" />
+        </div>
       </div>
-      <Button variant="secondary" size="sm" onClick={copy}>
-        <BlurSwap text={copied ? "Copied" : "Copy init command"} align="center" />
-      </Button>
+      <div className="ml-auto flex items-center gap-1">
+        <Button variant="plain" disabled={!canReset} onClick={onReset}>
+          Reset
+        </Button>
+        <Button variant="secondary" onClick={copy}>
+          <span className="grid">
+            <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+              Copy init command
+            </span>
+            <BlurSwap text={copied ? "Copied" : "Copy init command"} align="center" className="col-start-1 row-start-1" />
+          </span>
+        </Button>
+      </div>
     </div>
   )
 }

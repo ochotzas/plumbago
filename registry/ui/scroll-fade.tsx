@@ -5,26 +5,46 @@ import { type ComponentProps, type Ref, useCallback, useEffect, useRef } from "r
 type Edge = "top" | "bottom" | "left" | "right"
 
 const edgeClasses: Record<Edge, string> = {
-  top: "inset-x-0 top-0 h-(--pb-fade-size) bg-[linear-gradient(var(--fade-bg),transparent)] before:[mask-image:linear-gradient(#000_25%,transparent)] group-data-overflow-y-start/fade:opacity-100",
-  bottom:
-    "inset-x-0 bottom-0 h-(--pb-fade-size) bg-[linear-gradient(transparent,var(--fade-bg))] before:[mask-image:linear-gradient(transparent,#000_75%)] group-data-overflow-y-end/fade:opacity-100",
-  left: "inset-y-0 left-0 w-(--pb-fade-size) bg-[linear-gradient(to_right,var(--fade-bg),transparent)] before:[mask-image:linear-gradient(to_right,#000_25%,transparent)] group-data-overflow-x-start/fade:opacity-100",
-  right:
-    "inset-y-0 right-0 w-(--pb-fade-size) bg-[linear-gradient(to_left,var(--fade-bg),transparent)] before:[mask-image:linear-gradient(to_left,#000_25%,transparent)] group-data-overflow-x-end/fade:opacity-100",
+  top: "inset-x-0 top-0 h-(--pb-fade-size) bg-[linear-gradient(var(--fade-bg),transparent)] group-data-overflow-y-start/fade:opacity-100",
+  bottom: "inset-x-0 bottom-0 h-(--pb-fade-size) bg-[linear-gradient(transparent,var(--fade-bg))] group-data-overflow-y-end/fade:opacity-100",
+  left: "inset-y-0 left-0 w-(--pb-fade-size) bg-[linear-gradient(to_right,var(--fade-bg),transparent)] group-data-overflow-x-start/fade:opacity-100",
+  right: "inset-y-0 right-0 w-(--pb-fade-size) bg-[linear-gradient(to_left,var(--fade-bg),transparent)] group-data-overflow-x-end/fade:opacity-100",
 }
 
+const layerAnchors: Record<Edge, string> = {
+  top: "inset-x-0 top-0",
+  bottom: "inset-x-0 bottom-0",
+  left: "inset-y-0 left-0",
+  right: "inset-y-0 right-0",
+}
+
+const blurLayers = [
+  { reach: "70%", share: 12 },
+  { reach: "55%", share: 6 },
+  { reach: "40%", share: 3 },
+  { reach: "25%", share: 1.5 },
+]
+
 function FadeEdge({ edge }: { edge: Edge }) {
+  const along = edge === "top" || edge === "bottom" ? "height" : "width"
   return (
     <div
       data-slot="scroll-fade-edge"
       aria-hidden="true"
-      className={cn(
-        "pointer-events-none absolute z-2 opacity-0 transition-opacity duration-base ease-out",
-        "before:absolute before:inset-0 before:backdrop-blur-(--pb-fade-blur) before:content-[''] before:[-webkit-backdrop-filter:blur(var(--pb-fade-blur))]",
-        "[@media(prefers-reduced-transparency:reduce)]:before:hidden",
-        edgeClasses[edge],
-      )}
-    />
+      className={cn("pointer-events-none absolute z-2 opacity-0 transition-opacity duration-base ease-out", edgeClasses[edge])}
+    >
+      {blurLayers.map((layer) => (
+        <span
+          key={layer.reach}
+          className={cn("absolute [@media(prefers-reduced-transparency:reduce)]:hidden", layerAnchors[edge])}
+          style={{
+            [along]: layer.reach,
+            backdropFilter: `blur(calc(var(--pb-fade-blur) / ${layer.share}))`,
+            WebkitBackdropFilter: `blur(calc(var(--pb-fade-blur) / ${layer.share}))`,
+          }}
+        />
+      ))}
+    </div>
   )
 }
 

@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger } from "@
 import { Stat, StatLabel, StatValue } from "@plumbago/ui/stat"
 import { Switch } from "@plumbago/ui/switch"
 import { Tag, type TagVariant } from "@plumbago/ui/tag"
-import { ArrowDownUp, Download, Ellipsis, ListFilter } from "lucide-react"
+import { ArrowDownUp, Download, Ellipsis, ListFilter, Printer } from "lucide-react"
 import { type CSSProperties, type RefObject, useEffect, useMemo, useRef, useState } from "react"
 import { colorTokens, type Preset, shapeTokens, type ThemeMode } from "../../../../packages/cli/src/presets.ts"
 
@@ -143,10 +143,10 @@ export function CreatePreview({ preset, mode, frameRef }: { preset: Preset; mode
             <h2 className="text-title1 font-bold text-balance">Tonight</h2>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Button variant="secondary" size="sm">
-              Print list
+            <Button variant="secondary" size="icon-sm" aria-label="Print list">
+              <Printer strokeWidth={1.75} aria-hidden="true" />
             </Button>
-            <Avatar name="Marta Rossi" size="lg" />
+            <Avatar name="Marta Rossi" />
           </div>
         </header>
         <div className="grid items-start gap-6 @2xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
