@@ -1,7 +1,7 @@
 import { Button } from "@plumbago/ui/button"
 import { ScrollFade } from "@plumbago/ui/scroll-fade"
 import { Sheet, SheetContent } from "@plumbago/ui/sheet"
-import { ChevronRight, Menu, Search } from "lucide-react"
+import { ChevronRight, Search } from "lucide-react"
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { createItem, navGroups } from "./nav.ts"
@@ -51,7 +51,7 @@ export function Layout({ children }: { children: ReactNode }) {
               </Button>
               <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
                 <Button variant="plain" size="icon" aria-label="Open navigation" onClick={() => setMenuOpen(true)}>
-                  <Menu strokeWidth={1.75} aria-hidden="true" />
+                  <MenuIcon />
                 </Button>
                 <SheetContent title="Docs" initialFocus={currentNavLink} className="overflow-hidden">
                   <MobileNav onNavigate={() => setMenuOpen(false)} />
@@ -64,6 +64,14 @@ export function Layout({ children }: { children: ReactNode }) {
         {children}
       </div>
     </div>
+  )
+}
+
+function MenuIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden="true">
+      <path d="M4.5 8.5h15M4.5 15.5h15" />
+    </svg>
   )
 }
 
