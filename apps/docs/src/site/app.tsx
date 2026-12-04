@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { ComponentPage } from "./component-page.tsx"
 import { componentNamed, loadComponent } from "./content.ts"
 import { CreatePage } from "./create.tsx"
@@ -6,6 +7,7 @@ import { HomePage } from "./home.tsx"
 import { Layout } from "./layout.tsx"
 import { NotFoundPage } from "./not-found.tsx"
 import { setPagePreparer, usePath } from "./router.tsx"
+import { startSmoothScroll } from "./smooth-scroll.ts"
 
 const guidePages: Record<string, () => React.JSX.Element> = {
   "/": HomePage,
@@ -22,6 +24,7 @@ setPagePreparer(async (path) => {
 
 export function App() {
   const path = usePath()
+  useEffect(() => startSmoothScroll(), [])
   return (
     <Layout>
       <div data-page="">
