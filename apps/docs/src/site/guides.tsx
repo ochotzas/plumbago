@@ -318,19 +318,3 @@ function Options({ options }: { options: { flag: string; body: string }[] }) {
     </dl>
   )
 }
-
-export function NotFoundPage() {
-  return (
-    <DocPage title="Page not found" description="That page doesn't exist. It may have moved when the docs were reorganized." toc={[]}>
-      <Prose>
-        <p>
-          Go to the{" "}
-          <Link href="/" className={inlineLink}>
-            introduction
-          </Link>{" "}
-          or press ⌘K to search.
-        </p>
-      </Prose>
-    </DocPage>
-  )
-}

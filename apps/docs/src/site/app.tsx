@@ -1,9 +1,10 @@
 import { ComponentPage } from "./component-page.tsx"
 import { componentNamed, loadComponent } from "./content.ts"
 import { CreatePage } from "./create.tsx"
-import { CliPage, InstallationPage, NotFoundPage, ThemingPage } from "./guides.tsx"
+import { CliPage, InstallationPage, ThemingPage } from "./guides.tsx"
 import { HomePage } from "./home.tsx"
 import { Layout } from "./layout.tsx"
+import { NotFoundPage } from "./not-found.tsx"
 import { setPagePreparer, usePath } from "./router.tsx"
 
 const guidePages: Record<string, () => React.JSX.Element> = {
@@ -35,5 +36,5 @@ function Page({ path }: { path: string }) {
   if (Guide) return <Guide />
   const component = path.startsWith("/components/") ? componentNamed(path.slice("/components/".length)) : undefined
   if (component) return <ComponentPage component={component} />
-  return <NotFoundPage />
+  return <NotFoundPage path={path} />
 }
