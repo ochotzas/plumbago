@@ -11,6 +11,8 @@ import { Link, usePath } from "./router.tsx"
 import { MobileSearch, SidebarSearch, useSearchShortcut } from "./search.tsx"
 import { ThemeToggle } from "./theme-toggle.tsx"
 
+const headerFade = (hidden: boolean) => `transition-[opacity,filter] duration-spring ease-spring ${hidden ? "opacity-0 motion-safe:blur-[6px]" : ""}`
+
 export function Layout({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false)
   const sidebarInputRef = useRef<HTMLInputElement>(null)
@@ -41,16 +43,23 @@ export function Layout({ children }: { children: ReactNode }) {
       </aside>
       <div className="min-w-0">
         <header className="sticky top-0 z-40 -mx-gutter h-16 bg-bg/85 backdrop-blur-xl lg:hidden">
-          <div
-            inert={searchOpen}
-            className={`flex h-full items-center gap-2 px-gutter transition-[opacity,filter] duration-spring ease-spring ${searchOpen ? "opacity-0 motion-safe:blur-[6px]" : ""}`}
-          >
-            <Logo className="-ml-2" />
+          <div inert={searchOpen} className="flex h-full items-center gap-2 px-gutter">
+            <Logo className={`-ml-2 ${headerFade(searchOpen)}`} />
             <div className="ml-auto flex items-center gap-1">
-              <Button ref={searchIconRef} variant="plain" size="icon" aria-label="Search" onClick={openSearch}>
+              <Button
+                ref={searchIconRef}
+                variant="plain"
+                size="icon"
+                aria-label="Search"
+                onClick={openSearch}
+                className={searchOpen ? "opacity-0" : ""}
+                style={{ transition: searchOpen ? "none" : "opacity 70ms linear 150ms, scale var(--pb-dur-spring) var(--pb-spring)" }}
+              >
                 <Search strokeWidth={1.75} aria-hidden="true" />
               </Button>
-              <MobileMenu />
+              <div className={headerFade(searchOpen)}>
+                <MobileMenu />
+              </div>
             </div>
           </div>
           <MobileSearch open={searchOpen} onOpenChange={setSearchOpen} iconRef={searchIconRef} inputRef={mobileInputRef} />

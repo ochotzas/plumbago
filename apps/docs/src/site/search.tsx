@@ -208,6 +208,11 @@ type MobileSearchProps = {
   inputRef: RefObject<HTMLInputElement | null>
 }
 
+const searchContentMotion = (open: boolean) =>
+  open
+    ? "transition-[opacity,filter,translate,scale] delay-100 duration-spring ease-spring"
+    : "opacity-0 transition-[opacity,filter,translate,scale] duration-fast ease-in motion-safe:-translate-y-1 motion-safe:scale-98 motion-safe:blur-[8px]"
+
 export function MobileSearch({ open, onOpenChange, iconRef, inputRef }: MobileSearchProps) {
   const [query, setQuery] = useState("")
   const rowRef = useRef<HTMLDivElement>(null)
@@ -283,15 +288,25 @@ export function MobileSearch({ open, onOpenChange, iconRef, inputRef }: MobileSe
         <div
           ref={rowRef}
           inert={!open}
+          data-open={open ? "" : undefined}
           className={cn(
-            "flex h-11 w-full items-center gap-1 transition-[clip-path,opacity,filter] duration-spring ease-spring",
+            "group/search flex h-11 w-full items-center gap-1",
             open
-              ? "pointer-events-auto [clip-path:inset(0_0_0_0_round_999px)] opacity-100"
-              : "[clip-path:inset(0_var(--from-right,0px)_0_var(--from-left,0px)_round_999px)] opacity-0 motion-safe:blur-[6px]",
+              ? "pointer-events-auto [clip-path:inset(0_0_0_0_round_999px)] opacity-100 transition-[clip-path] duration-spring ease-spring"
+              : "[clip-path:inset(0_var(--from-right,0px)_0_var(--from-left,0px)_round_999px)] opacity-0 [transition:clip-path_220ms_var(--pb-ease-out),opacity_70ms_linear_150ms] motion-reduce:[clip-path:inset(0_0_0_0_round_999px)] motion-reduce:[transition:opacity_var(--pb-dur-base)_var(--pb-ease-out)]",
           )}
         >
           <div className="flex h-full min-w-0 flex-1 items-center gap-3 rounded-full bg-surface pr-2 pl-4 text-ink-2">
-            <Search className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <Search
+              className={cn(
+                "size-5 shrink-0",
+                open
+                  ? "text-ink-2 transition-[translate,color] duration-spring ease-spring"
+                  : "text-ink transition-[translate,color] duration-[220ms] ease-out motion-safe:translate-x-[calc(var(--from-left,0px)-4px)]",
+              )}
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
             <Autocomplete.Input
               ref={inputRef}
               aria-label="Search the docs"
@@ -303,7 +318,7 @@ export function MobileSearch({ open, onOpenChange, iconRef, inputRef }: MobileSe
                   close()
                 }
               }}
-              className="h-full min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-2"
+              className={cn("h-full min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-2", searchContentMotion(open))}
             />
             <button
               type="button"
@@ -325,7 +340,7 @@ export function MobileSearch({ open, onOpenChange, iconRef, inputRef }: MobileSe
           <button
             type="button"
             onClick={close}
-            className="h-11 shrink-0 cursor-pointer rounded-full px-3 text-[15px] font-medium text-ink transition-[scale] duration-spring ease-spring active:scale-press"
+            className={cn("h-11 shrink-0 cursor-pointer rounded-full px-3 text-[15px] font-medium text-ink active:scale-press", searchContentMotion(open))}
           >
             Cancel
           </button>
