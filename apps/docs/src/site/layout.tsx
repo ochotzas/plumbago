@@ -42,7 +42,8 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <div className="min-w-0">
-        <header className="sticky top-0 z-40 -mx-gutter h-16 bg-bg/85 backdrop-blur-xl lg:hidden">
+        <div aria-hidden="true" className="h-16 lg:hidden" />
+        <header className="fixed inset-x-0 top-0 z-40 h-16 bg-bg/85 backdrop-blur-xl lg:hidden">
           <div inert={searchOpen} className="flex h-full items-center gap-2 px-gutter">
             <Logo className={`-ml-2 ${headerFade(searchOpen)}`} />
             <div className="ml-auto flex items-center gap-1">
