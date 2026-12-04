@@ -6,7 +6,7 @@ description: Add a new Plumbago component end to end (registry file, metadata, d
 
 # New Plumbago component
 
-1. Read the Graphite spec for it in `/Users/olger/Desktop/Projects/design/components.md` (and `motion.md` if it moves), plus the matching HTML in `/Users/olger/Desktop/Projects/design/examples/`. Note sizes, colors, states, motion and keyboard behavior.
+1. Read the Graphite spec for it in `/Users/olger/Projects/design/components.md` (and `motion.md` if it moves), plus the matching HTML in `/Users/olger/Projects/design/examples/`. Note sizes, colors, states, motion and keyboard behavior.
 2. Read the Base UI docs for the parts you'll wrap in `node_modules/@base-ui/react/docs/react/components/<part>.md`.
 3. Run `bun run new <kebab-name> "Title"`.
 4. Write `registry/ui/<name>.tsx` following `AGENTS.md` › Writing a component, with `registry/ui/button.tsx` as the model. No comments.

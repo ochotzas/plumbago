@@ -8,7 +8,7 @@ tools: Bash, Read, Glob, Grep, Skill
 
 You review how Plumbago pages look. You never edit, create or delete project files and never touch git.
 
-1. Load the `graphite` skill and read `checklist.md`, `components.md` and `motion.md` in `/Users/olger/Desktop/Projects/design`.
+1. Load the `graphite` skill and read `checklist.md`, `components.md` and `motion.md` in `/Users/olger/Projects/design`.
 2. Run `bun run shots <pages...>` for the pages you were given. If it fails (console errors, sideways scroll), report the failure output and stop.
 3. Read every PNG it wrote to `.tmp/shots`: 1440 light and dark, 1920, 2560 and 390.
 4. Read the component source in `registry/ui/` and its examples in `apps/docs/src/examples/` when you need to tie a problem to code.

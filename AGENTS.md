@@ -29,7 +29,7 @@ bun run format               Biome fix and format
 ## Hard rules
 
 - **No code comments and no doc strings, in any file**, including config and CSS. Names and structure explain the code. `tests/registry.test.ts` fails on comments in registry files.
-- Look and behavior come from Graphite, in `/Users/olger/Desktop/Projects/design` (also the `graphite` skill for Claude): `components.md`, `motion.md`, `foundations.md`, `checklist.md`, and the working HTML references in `examples/` (`showcase.html`, `selectors.html`, `motion.html`). When Graphite and a habit disagree, Graphite wins.
+- Look and behavior come from Graphite, in `/Users/olger/Projects/design` (also the `graphite` skill for Claude): `components.md`, `motion.md`, `foundations.md`, `checklist.md`, and the working HTML references in `examples/` (`showcase.html`, `selectors.html`, `motion.html`). When Graphite and a habit disagree, Graphite wins.
 - Behavior and accessibility come from Base UI (`@base-ui/react`). Its docs ship in `node_modules/@base-ui/react/docs/react/` (`components/*.md`, `handbook/*.md`, `utils/`). They are the source of truth for its API; don't rely on memory of older Base UI or Radix.
 - Inside `registry/`, import other registry files only as `@plumbago/lib/<name>` and `@plumbago/ui/<name>`, never relatively. The CLI rewrites these per project.
 - Only import npm packages pinned in the root `package.json`. Adding one means adding it there first.
