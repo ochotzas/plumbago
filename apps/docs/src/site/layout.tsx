@@ -3,7 +3,7 @@ import { BlurSwap } from "@plumbago/lib/blur-swap"
 import { morphColor, morphFromTrigger, morphPanel } from "@plumbago/lib/morph"
 import { Button } from "@plumbago/ui/button"
 import { ScrollFade } from "@plumbago/ui/scroll-fade"
-import { ChevronDown, ChevronRight, Search, X } from "lucide-react"
+import { ChevronDown, ChevronRight, Heart, Search, X } from "lucide-react"
 import { type CSSProperties, type ReactNode, type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import cliPackage from "../../../../packages/cli/package.json"
@@ -75,11 +75,29 @@ export function Layout({ children }: { children: ReactNode }) {
 
 function SiteFooter() {
   return (
-    <footer className="border-t border-line py-8 text-footnote text-ink-2">
-      Plumbago · Apache-2.0 · CLI {cliPackage.version} · Styled with{" "}
-      <Link href="/theming" className="text-ink underline-offset-4 hover:underline">
-        Graphite
-      </Link>
+    <footer className="flex flex-col gap-5 border-t border-line pt-8 pb-10 text-footnote text-ink-2 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-2">
+        <Link href="/" className="flex w-fit items-center gap-2 text-body font-semibold text-ink">
+          <LogoMark className="size-5 fill-ink stroke-ink" />
+          Plumbago
+        </Link>
+        <p>
+          Apache-2.0 · CLI {cliPackage.version} · Styled with{" "}
+          <Link href="/theming" className="text-ink underline-offset-4 hover:underline">
+            Graphite
+          </Link>
+        </p>
+      </div>
+      <p className="flex items-center gap-1.5">
+        <Heart strokeWidth={1.75} aria-hidden="true" className="size-3.5 fill-current text-cat-rose-text" />
+        <span>
+          Built with love by{" "}
+          <a href="https://ochotzas.com" target="_blank" rel="noreferrer" className="text-ink underline-offset-4 hover:underline">
+            ochotzas
+          </a>{" "}
+          and Claude
+        </span>
+      </p>
     </footer>
   )
 }
