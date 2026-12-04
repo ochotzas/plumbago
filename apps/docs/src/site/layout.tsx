@@ -218,10 +218,12 @@ function MobileNav({ onNavigate }: { onNavigate: () => void }) {
 }
 
 function ScrollEdge({ side, visible }: { side: "top" | "bottom"; visible: boolean }) {
+  const blur = `blur(${visible ? 6 : 0}px)`
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-0 h-8 backdrop-blur-[6px] transition-opacity duration-base ease-out [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none ${
+      style={{ backdropFilter: blur, WebkitBackdropFilter: blur }}
+      className={`pointer-events-none absolute inset-x-0 h-10 transition-[opacity,backdrop-filter,-webkit-backdrop-filter] duration-base ease-out [@media(prefers-reduced-transparency:reduce)]:[backdrop-filter:none]! [@media(prefers-reduced-transparency:reduce)]:[-webkit-backdrop-filter:none]! ${
         side === "top"
           ? "top-0 bg-linear-to-b from-bg to-transparent [mask-image:linear-gradient(black,transparent)]"
           : "bottom-0 bg-linear-to-t from-bg to-transparent [mask-image:linear-gradient(transparent,black)]"
