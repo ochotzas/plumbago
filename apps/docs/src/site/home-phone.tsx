@@ -69,7 +69,7 @@ function SheetPanel({ open, onOpenChange, post }: { open: boolean; onOpenChange:
     if (!current) return
     current.tracker.add(event.clientY)
     const raw = event.clientY - current.startY
-    current.offset = (raw < 0 ? raw * 0.2 : raw) / current.scale
+    current.offset = (raw < 0 ? -Math.sqrt(-raw) * 2 : raw) / current.scale
     event.currentTarget.style.translate = `0 ${current.offset}px`
   }
 
@@ -98,7 +98,7 @@ function SheetPanel({ open, onOpenChange, post }: { open: boolean; onOpenChange:
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
-        className={`absolute inset-x-0 bottom-0 z-30 flex h-[54%] cursor-grab touch-none flex-col rounded-t-xl bg-bg pb-8 shadow-float transition-[translate,opacity] duration-spring ease-spring select-none active:cursor-grabbing ${
+        className={`absolute inset-x-0 bottom-0 z-30 flex h-[54%] cursor-grab touch-none flex-col rounded-t-xl bg-bg pb-8 shadow-float after:absolute after:inset-x-0 after:top-full after:h-24 after:bg-bg transition-[translate,opacity] duration-spring ease-spring select-none active:cursor-grabbing ${
           open ? "translate-y-0" : "translate-y-[105%] motion-reduce:translate-y-0 motion-reduce:opacity-0"
         }`}
       >
