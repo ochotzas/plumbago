@@ -37,9 +37,9 @@ const guideText: Record<GuidePath, PageText & { name: string }> = {
     title: "CLI · Plumbago",
     description: "Every plumbago command and option: init, add, apply and list. The components ship inside the CLI, so it works offline.",
   },
-  "/ai": {
-    name: "Use with AI",
-    title: "Use with AI · Plumbago",
+  "/agents": {
+    name: "AI agents",
+    title: "AI agents · Plumbago",
     description:
       "Give Claude Code, Cursor and other agents Plumbago's docs as Markdown, a Claude Code skill and an MCP server, so they add components instead of writing look-alikes.",
   },

@@ -34,7 +34,7 @@ Give Claude Code, Cursor or another agent the Plumbago MCP server, and it can fi
 claude mcp add plumbago -- npx -y plumbago@latest mcp
 ```
 
-Setup for other agents, the Claude Code skill and docs as Markdown: https://plumbago.ochotzas.com/ai
+Setup for other agents, the Claude Code skill and docs as Markdown: https://plumbago.ochotzas.com/agents
 
 ## License
 

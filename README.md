@@ -64,7 +64,7 @@ The full guide is in [Installation](https://plumbago.ochotzas.com/installation).
 - **One theme, light and dark.** Colors, type, corners and motion are CSS variables mapped to Tailwind utilities, so `bg-surface` and `rounded-lg` mean the same thing everywhere.
 - **Make it yours in a minute.** Pick an accent, grays, corners, density and fonts on the [Create](https://plumbago.ochotzas.com/create) page and get a short code: `npx plumbago init --preset <code>` for a new project, `npx plumbago apply <code>` for one you already have.
 - **Works offline.** The registry ships inside the CLI, so `add` never waits on a server.
-- **Made for agents too.** A Claude Code skill (`npx plumbago skill`), an MCP server (`npx plumbago mcp`) and docs as Markdown with [llms.txt](https://plumbago.ochotzas.com/llms.txt) mean Claude Code, Cursor and others add components instead of writing look-alikes. See [Use with AI](https://plumbago.ochotzas.com/ai).
+- **Made for agents too.** A Claude Code skill (`npx plumbago skill`), an MCP server (`npx plumbago mcp`) and docs as Markdown with [llms.txt](https://plumbago.ochotzas.com/llms.txt) mean Claude Code, Cursor and others add components instead of writing look-alikes. See [AI agents](https://plumbago.ochotzas.com/agents).
 
 ## Components
 

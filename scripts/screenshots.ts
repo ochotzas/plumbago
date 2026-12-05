@@ -9,7 +9,7 @@ const guidePaths: Record<string, string> = {
   introduction: "/",
   installation: "/installation",
   theming: "/theming",
-  ai: "/ai",
+  agents: "/agents",
   create: "/create",
   cli: "/cli",
   changelog: "/changelog",

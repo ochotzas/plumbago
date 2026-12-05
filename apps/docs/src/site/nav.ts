@@ -10,8 +10,8 @@ export const guides: NavItem[] = [
   { title: "Theming", path: "/theming", icon: Palette, description: "The Graphite tokens behind every component, in light and dark." },
   { title: "CLI", path: "/cli", icon: SquareTerminal, description: "Every plumbago command and option." },
   {
-    title: "Use with AI",
-    path: "/ai",
+    title: "AI agents",
+    path: "/agents",
     icon: Bot,
     description: "Docs, a skill and an MCP server so Claude Code, Cursor and other agents add Plumbago components instead of writing look-alikes.",
     keywords: ["claude", "cursor", "agent", "mcp", "llms", "skill"],

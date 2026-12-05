@@ -264,13 +264,13 @@ const commands = [
   {
     id: "skill",
     command: "npx plumbago skill",
-    body: "Adds the Plumbago skill for Claude Code to .claude/skills/plumbago, so Claude adds and styles components the Plumbago way. See Use with AI.",
+    body: "Adds the Plumbago skill for Claude Code to .claude/skills/plumbago, so Claude adds and styles components the Plumbago way. See AI agents.",
     options: [{ flag: "--overwrite", body: "Replace a skill you've changed with the latest one." }],
   },
   {
     id: "mcp",
     command: "npx -y plumbago@latest mcp",
-    body: "Runs the MCP server that agents connect to, with tools to list, view and add components. You add it to your agent once; see Use with AI.",
+    body: "Runs the MCP server that agents connect to, with tools to list, view and add components. You add it to your agent once; see AI agents.",
     options: [],
   },
 ]

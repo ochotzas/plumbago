@@ -50,8 +50,8 @@ const linkTo = (path: string, label: string) => (
   </a>
 )
 
-export function AiPage() {
-  const { title, description } = guides.find((item) => item.path === "/ai") ?? { title: "", description: "" }
+export function AgentsPage() {
+  const { title, description } = guides.find((item) => item.path === "/agents") ?? { title: "", description: "" }
   return (
     <DocPage
       title={title}
