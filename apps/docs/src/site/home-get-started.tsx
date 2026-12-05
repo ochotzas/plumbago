@@ -192,20 +192,17 @@ function StepList({ activeStep }: { activeStep: number }) {
 export function GetStarted() {
   const playback = useSessionPlayback()
   return (
-    <section aria-labelledby="get-started" className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-10 sm:gap-14 lg:gap-20">
-      <div className="grid min-w-0 gap-6 sm:gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-8">
-        <div className="flex flex-col gap-3 lg:col-start-1 lg:row-start-1">
-          <h2 id="get-started" className="text-title1 font-bold text-balance">
-            Two commands, then it’s your code
-          </h2>
-          <p className="max-w-read text-body text-ink-2 text-pretty sm:text-headline sm:font-normal">
-            It works the way shadcn/ui does: you copy the source in and own it.
-          </p>
-        </div>
-        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
-          <Terminal playback={playback} />
-        </div>
-        <div className="flex min-w-0 flex-col gap-6 sm:gap-8 lg:col-start-1 lg:row-start-2">
+    <section aria-labelledby="get-started" className="@container mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-10 sm:gap-14">
+      <div className="flex flex-col gap-3">
+        <h2 id="get-started" className="text-title1 font-bold text-balance">
+          Two commands, then it’s your code
+        </h2>
+        <p className="max-w-read text-body text-ink-2 text-pretty sm:text-headline sm:font-normal">
+          It works the way shadcn/ui does: you copy the source in and own it.
+        </p>
+      </div>
+      <div className="grid min-w-0 gap-6 sm:gap-10 @3xl:grid-cols-2 @3xl:items-start @3xl:gap-x-12 @5xl:gap-x-16">
+        <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
           <StepList activeStep={playback.activeStep} />
           <div className="grid gap-3 sm:flex">
             <Button size="lg" nativeButton={false} render={<Link href="/installation" />}>
@@ -216,14 +213,17 @@ export function GetStarted() {
             </Button>
           </div>
         </div>
+        <div className="min-w-0 @max-3xl:order-first">
+          <Terminal playback={playback} />
+        </div>
       </div>
-      <ul className="grid max-sm:on-surface max-sm:rounded-lg max-sm:bg-surface max-sm:px-4 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-8 lg:grid-cols-3">
+      <ul className="on-surface grid rounded-lg bg-surface max-sm:px-4 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-8 sm:p-8 @4xl:grid-cols-3">
         {benefits.map((item) => (
           <li
             key={item.title}
             className="flex min-w-0 items-center gap-3 max-sm:min-h-12 max-sm:border-line max-sm:py-2 max-sm:not-last:border-b sm:items-start sm:gap-3.5"
           >
-            <span className="grid size-7 shrink-0 place-items-center text-ink-2 sm:size-9 sm:rounded-full sm:bg-surface">
+            <span className="grid size-7 shrink-0 place-items-center text-ink-2 sm:size-9 sm:rounded-full sm:bg-fill-secondary">
               <item.icon className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
             </span>
             <div className="flex min-w-0 flex-col gap-1 sm:pt-1.5">
