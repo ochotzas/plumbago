@@ -7,11 +7,12 @@ import { CliPage, InstallationPage, ThemingPage } from "./guides.tsx"
 import { HomePage } from "./home.tsx"
 import { Layout } from "./layout.tsx"
 import { NotFoundPage } from "./not-found.tsx"
+import type { GuidePath } from "./page-paths.ts"
 import { PrivacyPage } from "./privacy.tsx"
 import { setPagePreparer, usePath } from "./router.tsx"
 import { startSmoothScroll } from "./smooth-scroll.ts"
 
-const guidePages: Record<string, () => React.JSX.Element> = {
+const guidePages: Record<GuidePath, () => React.JSX.Element> = {
   "/": HomePage,
   "/installation": InstallationPage,
   "/theming": ThemingPage,
@@ -39,7 +40,7 @@ export function App() {
 }
 
 function Page({ path }: { path: string }) {
-  const Guide = guidePages[path]
+  const Guide = guidePages[path as GuidePath]
   if (Guide) return <Guide />
   const component = path.startsWith("/components/") ? componentNamed(path.slice("/components/".length)) : undefined
   if (component) return <ComponentPage component={component} />
