@@ -1,5 +1,5 @@
 import { Button } from "@plumbago/ui/button"
-import { Accessibility, FileCheck, FileCode, Hand, Moon, RotateCcw, Zap } from "lucide-react"
+import { Accessibility, ArrowRight, Bot, FileCheck, FileCode, Hand, Moon, RotateCcw, Zap } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { CopyButton } from "./code-block.tsx"
 import { components } from "./content.ts"
@@ -229,6 +229,30 @@ export function GetStarted() {
             </div>
           </li>
         ))}
+        <li className="flex min-w-0 items-start gap-3 max-sm:py-3.5 sm:col-span-full sm:gap-3.5 sm:border-t sm:border-line sm:pt-8">
+          <span className="grid size-6 shrink-0 place-items-center text-ink-2 sm:size-9 sm:rounded-full sm:bg-fill-secondary">
+            <Bot className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-6 sm:pt-0.5">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:gap-1">
+              <h3 className="text-body font-semibold">Works with agents</h3>
+              <p className="max-w-read text-footnote text-ink-2 text-pretty">
+                A Claude Code skill, an MCP server and Markdown docs, so Claude Code and Cursor add components instead of writing look-alikes.
+              </p>
+            </div>
+            <Link
+              href="/agents"
+              className="group/agents mt-1.5 inline-flex shrink-0 items-center gap-1 self-start text-footnote font-semibold text-ink sm:mt-0 sm:self-center"
+            >
+              Set up your agent
+              <ArrowRight
+                className="size-4 transition-transform duration-fast ease-out group-hover/agents:translate-x-0.5"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
+        </li>
       </ul>
     </section>
   )

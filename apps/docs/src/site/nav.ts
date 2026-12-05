@@ -7,8 +7,6 @@ export type NavGroup = { title: string; items: NavItem[] }
 export const guides: NavItem[] = [
   { title: "Introduction", path: "/", icon: BookOpen, description: "What Plumbago is and how it differs from a component package." },
   { title: "Installation", path: "/installation", icon: Download, description: "Set up a React and Tailwind project, then add your first component." },
-  { title: "Theming", path: "/theming", icon: Palette, description: "The Graphite tokens behind every component, in light and dark." },
-  { title: "CLI", path: "/cli", icon: SquareTerminal, description: "Every plumbago command and option." },
   {
     title: "AI agents",
     path: "/agents",
@@ -16,6 +14,8 @@ export const guides: NavItem[] = [
     description: "Docs, a skill and an MCP server so Claude Code, Cursor and other agents add Plumbago components instead of writing look-alikes.",
     keywords: ["claude", "cursor", "agent", "mcp", "llms", "skill"],
   },
+  { title: "Theming", path: "/theming", icon: Palette, description: "The Graphite tokens behind every component, in light and dark." },
+  { title: "CLI", path: "/cli", icon: SquareTerminal, description: "Every plumbago command and option." },
 ]
 
 export const createItem: NavItem = {

@@ -112,7 +112,7 @@ function componentMarkdown(component: DocsComponent, withSource: boolean) {
 const componentList = () => components.map((component) => `- [${component.title}](${markdownUrl(component.path)}): ${component.description}`).join("\n")
 
 const guideList = () =>
-  ["/installation", "/theming", "/cli", "/create", "/agents"]
+  ["/installation", "/agents", "/theming", "/cli", "/create"]
     .map((path) => `- [${headOf(path).title.replace(/ · Plumbago$/, "")}](${markdownUrl(path)}): ${headOf(path).description}`)
     .join("\n")
 
@@ -167,9 +167,9 @@ export async function markdownPages(): Promise<MarkdownPage[]> {
   const guidePages: [string, () => string][] = [
     ["/", homeMarkdown],
     ["/installation", () => guideMarkdown("/installation", InstallationPage)],
+    ["/agents", () => guideMarkdown("/agents", AgentsPage)],
     ["/theming", () => guideMarkdown("/theming", ThemingPage)],
     ["/cli", () => guideMarkdown("/cli", CliPage)],
-    ["/agents", () => guideMarkdown("/agents", AgentsPage)],
     ["/create", createMarkdown],
     ["/changelog", () => guideMarkdown("/changelog", ChangelogPage)],
     ["/privacy", () => guideMarkdown("/privacy", PrivacyPage)],

@@ -80,6 +80,15 @@ export function App() {
             },
           ]}
         />
+        <Prose>
+          <p>
+            Working with Claude Code, Cursor or another agent? Give it the Plumbago skill or MCP server so it adds components instead of writing its own. See{" "}
+            <Link href="/agents" className={inlineLink}>
+              AI agents
+            </Link>
+            .
+          </p>
+        </Prose>
       </Section>
       <Section id="fonts" title="Fonts">
         <Prose>
