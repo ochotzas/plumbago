@@ -1,3 +1,4 @@
+import { BlurSwap } from "@plumbago/lib/blur-swap"
 import { createVelocityTracker, springEasing } from "@plumbago/lib/spring"
 import { Avatar } from "@plumbago/ui/avatar"
 import { Button } from "@plumbago/ui/button"
@@ -145,10 +146,35 @@ function SheetPanel({ open, onOpenChange, post }: { open: boolean; onOpenChange:
   )
 }
 
+const clockFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" })
+
+const statusBarTime = (date: Date) =>
+  clockFormat
+    .formatToParts(date)
+    .filter((part) => part.type === "hour" || part.type === "minute" || (part.type === "literal" && part.value.trim() !== ""))
+    .map((part) => part.value)
+    .join("")
+
+function useClock() {
+  const [time, setTime] = useState(() => statusBarTime(new Date()))
+  useEffect(() => {
+    let timer = 0
+    const tick = () => {
+      const now = new Date()
+      setTime(statusBarTime(now))
+      timer = window.setTimeout(tick, 60_000 - (now.getSeconds() * 1000 + now.getMilliseconds()))
+    }
+    tick()
+    return () => window.clearTimeout(timer)
+  }, [])
+  return time
+}
+
 function StatusBar() {
+  const time = useClock()
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-40 flex h-[54px] items-center justify-between px-9 pt-2 text-ink">
-      <span className="text-[17px] font-semibold tabular-nums">9:41</span>
+      <BlurSwap text={time} className="text-[17px] font-semibold tabular-nums" />
       <div className="flex items-center gap-1.5">
         <svg aria-hidden="true" viewBox="0 0 18 12" className="h-3 w-[18px] fill-current">
           <rect x="0" y="8" width="3" height="4" rx="1" />
