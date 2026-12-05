@@ -181,9 +181,11 @@ export function Section({ id, title, children, level = 2 }: { id: string; title:
   )
 }
 
-export function Prose({ children }: { children: ReactNode }) {
+export function Prose({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
-    <div className="flex max-w-read flex-col gap-4 text-ink-2 text-pretty [&_code]:font-mono [&_code]:text-[14px] [&_code]:text-ink [&_strong]:font-semibold [&_strong]:text-ink">
+    <div
+      className={`flex ${wide ? "" : "max-w-read"} flex-col gap-4 text-ink-2 text-pretty [&_code]:font-mono [&_code]:text-[14px] [&_code]:text-ink [&_strong]:font-semibold [&_strong]:text-ink`}
+    >
       {children}
     </div>
   )
