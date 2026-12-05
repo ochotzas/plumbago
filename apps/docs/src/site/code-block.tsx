@@ -6,7 +6,7 @@ import { SmoothHeight } from "./smooth-height.tsx"
 
 type CodeBlockProps = {
   code: string
-  language?: "tsx" | "shell" | "css" | "json"
+  language?: "tsx" | "shell" | "css" | "json" | "markdown"
   fileName?: string
   collapsible?: boolean
   className?: string
@@ -15,7 +15,10 @@ type CodeBlockProps = {
 const collapsedLines = 14
 
 export function CodeBlock({ code, language = "tsx", fileName, collapsible = false, className = "" }: CodeBlockProps) {
-  const tokens = useMemo(() => (language === "shell" ? [{ value: code, className: "", offset: 0 }] : highlightedTokens(code)), [code, language])
+  const tokens = useMemo(
+    () => (language === "shell" || language === "markdown" ? [{ value: code, className: "", offset: 0 }] : highlightedTokens(code)),
+    [code, language],
+  )
   const long = collapsible && code.split("\n").length > collapsedLines
   const [expanded, setExpanded] = useState(false)
   const collapsed = long && !expanded
@@ -43,7 +46,7 @@ export function CodeBlock({ code, language = "tsx", fileName, collapsible = fals
             viewportClassName={collapsed ? "max-h-[340px] overflow-hidden!" : "max-h-[640px]"}
           >
             <pre
-              data-language={language === "shell" ? "sh" : language}
+              data-language={language === "shell" ? "sh" : language === "markdown" ? "md" : language}
               className={`m-0 py-4 pl-5 font-mono text-[13px]/[22px] text-ink ${fileName ? "pr-5" : "pr-2"}`}
             >
               <code className={language === "shell" ? "before:mr-3 before:text-ink-3 before:content-['$']" : undefined}>

@@ -1,6 +1,6 @@
 {
   "name": "plumbago",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Add Plumbago components to your React + Tailwind project. Calm, graphite-toned, Apple-simple.",
   "keywords": [
     "react",

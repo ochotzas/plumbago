@@ -21,8 +21,20 @@ npx plumbago add button sheet
 | `add <names...>` | Copies components into your project                         |
 | `list`           | Shows every component you can add                           |
 | `apply <preset>` | Restyles your theme with a preset code from the Create page |
+| `skill`          | Adds the Plumbago skill for Claude Code to your project     |
+| `mcp`            | Runs the MCP server that agents connect to                  |
 
 Files you've changed are kept when you run `add` again, unless you pass `--overwrite`. The CLI works offline: the components ship inside it.
+
+## With agents
+
+Give Claude Code, Cursor or another agent the Plumbago MCP server, and it can find, read and add components itself:
+
+```sh
+claude mcp add plumbago -- npx -y plumbago@latest mcp
+```
+
+Setup for other agents, the Claude Code skill and docs as Markdown: https://plumbago.ochotzas.com/agents
 
 ## License
 

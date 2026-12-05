@@ -210,3 +210,63 @@ describe("presets", () => {
     await expect(quiet(["apply", "a99", "--cwd", dir])).rejects.toThrow("isn't a Plumbago preset code")
   })
 })
+
+describe("skill", () => {
+  test("writes the Claude Code skill and keeps a changed copy unless --overwrite", async () => {
+    const dir = await makeProject({ alias: true })
+    const path = join(dir, ".claude/skills/plumbago/SKILL.md")
+    await quiet(["skill", "--cwd", dir])
+    const written = await readFile(path, "utf8")
+    expect(written.startsWith("---\nname: plumbago\n")).toBe(true)
+    await writeFile(path, "mine")
+    await quiet(["skill", "--cwd", dir])
+    expect(await readFile(path, "utf8")).toBe("mine")
+    await quiet(["skill", "--cwd", dir, "--overwrite"])
+    expect(await readFile(path, "utf8")).toBe(written)
+  })
+})
+
+describe("mcp", () => {
+  async function session(dir: string, requests: object[]) {
+    const { PassThrough } = await import("node:stream")
+    const { mcp } = await import("../packages/cli/src/commands/mcp.ts")
+    const input = new PassThrough()
+    const output = new PassThrough()
+    const chunks: string[] = []
+    output.on("data", (chunk) => chunks.push(String(chunk)))
+    const done = mcp({ cwd: dir, registry: registryDir, input, output })
+    for (const request of requests) input.write(`${JSON.stringify({ jsonrpc: "2.0", ...request })}\n`)
+    input.end()
+    await done
+    const replies = chunks
+      .join("")
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => JSON.parse(line))
+    return new Map(replies.map((reply) => [reply.id, reply]))
+  }
+
+  test("answers initialize, lists its tools, finds, shows and adds components", async () => {
+    const dir = await makeProject({ alias: true })
+    await quiet(["init", "--cwd", dir, "--registry", registryDir, "--no-install"])
+    const replies = await session(dir, [
+      { id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } } },
+      { method: "notifications/initialized" },
+      { id: 2, method: "tools/list" },
+      { id: 3, method: "tools/call", params: { name: "list_components", arguments: { query: "sheet" } } },
+      { id: 4, method: "tools/call", params: { name: "view_component", arguments: { name: "switch" } } },
+      { id: 5, method: "tools/call", params: { name: "add_components", arguments: { names: ["switch"] } } },
+      { id: 6, method: "tools/call", params: { name: "view_component", arguments: { name: "nope" } } },
+      { id: 7, method: "nope" },
+    ])
+    expect(replies.get(1).result.serverInfo.name).toBe("plumbago")
+    expect(replies.get(2).result.tools.map((tool: { name: string }) => tool.name)).toEqual(["list_components", "view_component", "add_components"])
+    expect(replies.get(3).result.content[0].text).toContain("sheet: ")
+    expect(replies.get(4).result.content[0].text).toContain("export function Switch")
+    expect(replies.get(5).result.content[0].text).toContain("switch.tsx")
+    expect(existsSync(join(dir, "src/components/ui/switch.tsx"))).toBe(true)
+    expect(replies.get(6).result.isError).toBe(true)
+    expect(replies.get(7).error.code).toBe(-32601)
+    expect(replies.size).toBe(7)
+  })
+})
