@@ -1,0 +1,23 @@
+name: Component request
+description: Ask for a component or a variant that's missing.
+labels: [component]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Component
+      placeholder: Context menu, rating, carousel
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: What you'd use it for
+      description: The screen or app you're building and why the current components don't cover it.
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: How it should feel
+      description: An iOS app or screen that does it well, with a link or screenshot if you have one.

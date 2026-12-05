@@ -1,0 +1,28 @@
+name: Bug
+description: Something looks wrong, moves wrong or doesn't work.
+labels: [bug]
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Component or command
+      placeholder: sheet, npx plumbago add
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead. A screenshot or screen recording helps a lot with motion.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device
+      placeholder: Safari 26 on iPhone, Chrome 142 on macOS
+  - type: input
+    id: version
+    attributes:
+      label: plumbago version
+      placeholder: 0.1.0
