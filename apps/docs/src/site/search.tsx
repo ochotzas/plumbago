@@ -354,6 +354,9 @@ export function MobileSearch({ open, onOpenChange, iconRef, inputRef }: MobileSe
             open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
           )}
         >
+          <div aria-hidden="true" className="pointer-events-none sticky top-16 z-10 -mx-gutter -mb-6 h-6">
+            <div className="scroll-edge-self size-full bg-linear-to-b from-bg/85 to-transparent" />
+          </div>
           {hasQuery && <EmptyMessage query={query} className="pt-6" />}
           <Autocomplete.List className="flex flex-col gap-0.5 pt-1 pb-6 outline-none empty:hidden">
             {(item: NavItem) => <ResultRow key={item.path} item={item} onChoose={choose} />}

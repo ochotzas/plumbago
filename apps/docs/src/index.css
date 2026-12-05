@@ -73,10 +73,16 @@
 }
 
 @supports (animation-timeline: scroll()) {
-  .scroll-edge::before {
+  .scroll-edge::before,
+  .scroll-edge-self,
+  .scroll-edge-page {
     opacity: 0;
     animation: scroll-edge-in linear both;
     animation-timeline: scroll(nearest);
     animation-range: 0 24px;
+  }
+
+  .scroll-edge-page {
+    animation-timeline: scroll(root);
   }
 }
