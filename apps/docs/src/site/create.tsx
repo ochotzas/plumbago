@@ -21,7 +21,6 @@ import {
   describePreset,
   encodePreset,
   type FontOption,
-  fontImport,
   fonts,
   type HeadingOption,
   headings,
@@ -49,18 +48,6 @@ function siteMode(): ThemeMode {
 function presetFromUrl() {
   const code = new URLSearchParams(window.location.search).get("preset")
   return (code && decodePreset(code)) || defaultPreset
-}
-
-const loadedFonts = new Set<string>()
-
-function loadFont(preset: Preset) {
-  const href = /url\("([^"]+)"\)/.exec(fontImport(preset) ?? "")?.[1]
-  if (!href || loadedFonts.has(href)) return
-  loadedFonts.add(href)
-  const link = document.createElement("link")
-  link.rel = "stylesheet"
-  link.href = href
-  document.head.appendChild(link)
 }
 
 function transitionPreview(shell: HTMLElement | null, update: () => void) {
@@ -372,12 +359,6 @@ export function CreatePage() {
 
   useEffect(() => {
     document.title = `${createItem.title} · Plumbago`
-  }, [])
-
-  useEffect(() => {
-    for (const font of fonts) loadFont({ ...defaultPreset, font })
-    const system = fonts.find((font) => font.googleFamily === null) ?? defaultPreset.font
-    for (const heading of headings) loadFont({ ...defaultPreset, font: system, heading })
   }, [])
 
   useEffect(() => {

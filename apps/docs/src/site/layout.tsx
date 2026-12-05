@@ -101,7 +101,12 @@ function SiteFooter() {
           </a>
         </span>
       </p>
-      <p className="mt-1.5 text-ink-3 lg:order-2 lg:mt-0">Apache 2.0 · Version {cliPackage.version}</p>
+      <p className="mt-1.5 text-ink-3 lg:order-2 lg:mt-0">
+        Apache 2.0 · Version {cliPackage.version} ·{" "}
+        <Link href="/privacy" className="relative text-ink-2 underline-offset-4 after:absolute after:-inset-x-1.5 after:-inset-y-3.5 hover:underline">
+          Privacy
+        </Link>
+      </p>
     </footer>
   )
 }

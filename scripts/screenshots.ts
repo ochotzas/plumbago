@@ -12,6 +12,7 @@ const guidePaths: Record<string, string> = {
   create: "/create",
   cli: "/cli",
   changelog: "/changelog",
+  privacy: "/privacy",
 }
 const pages = process.argv.slice(2).length > 0 ? process.argv.slice(2) : ["introduction"]
 const pathOf = (page: string) => guidePaths[page] ?? `/components/${page}`

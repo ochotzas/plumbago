@@ -2,3 +2,13 @@ Plumbago
 Copyright 2026 Olger Chotza
 
 The look and behavior come from the Graphite design system by the same author.
+
+The documentation site includes the following third-party work:
+
+- Base UI (https://base-ui.com), MIT License, Copyright (c) 2019 Material-UI SAS
+- Lucide icons (https://lucide.dev), ISC License, Copyright (c) 2026 Lucide Icons and Contributors
+- Figtree, Inter, Geist, Fraunces, Newsreader and Bricolage Grotesque fonts,
+  SIL Open Font License 1.1, served through Fontsource (https://fontsource.org);
+  each font's license ships in its @fontsource-variable package
+- Portrait photos in apps/docs/public/people from Unsplash (https://unsplash.com),
+  used under the Unsplash License; the names shown with them are made up
