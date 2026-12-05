@@ -1,14 +1,13 @@
-import { BlurSwap } from "@plumbago/lib/blur-swap"
 import { createVelocityTracker, springEasing } from "@plumbago/lib/spring"
 import { Avatar } from "@plumbago/ui/avatar"
 import { Button } from "@plumbago/ui/button"
-import { Island } from "@plumbago/ui/island"
-import { SegmentedControl, SegmentedControlItem } from "@plumbago/ui/segmented-control"
-import { StatValue } from "@plumbago/ui/stat"
-import { SwipeRow } from "@plumbago/ui/swipe-row"
+import { PageStack } from "@plumbago/ui/page-stack"
+import { TabBarContent, TabBarItem, TabBarList, TabBarPanel, TabBarRoot } from "@plumbago/ui/tab-bar"
 import { toast } from "@plumbago/ui/toast"
-import { ArrowUp, Heart, MessageCircle, Repeat2 } from "lucide-react"
-import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react"
+import { Bell, Home, Plus, Search, UserRound } from "lucide-react"
+import { type CSSProperties, type PointerEvent, type ReactNode, type RefObject, useEffect, useRef, useState } from "react"
+import { type Author, ana, focaccia, type Post, people } from "./home-chorus-data.ts"
+import { ActivityPage, type ChorusApp, ChorusContext, FeedPage, MePage, ProfilePage, SearchPage } from "./home-chorus-pages.tsx"
 
 export type PhoneAccent = { light: string; dark: string; tintLight: string; tintDark: string }
 
@@ -18,113 +17,18 @@ export type PhoneProps = {
   sheetOpen: boolean
   onSheetOpenChange: (open: boolean) => void
   nudge: number
+  resetKey: number
   topLiked: boolean
   incoming: IncomingPosts
   accent: PhoneAccent | null
 }
 
-type Post = {
-  id: string
-  name: string
-  handle: string
-  time: string
-  photo: string
-  text: string
-  replies: number
-  reposts: number
-  likes: number
-  suggestFollow?: boolean
-  fresh?: boolean
-}
+export const phoneWidth = 417
+export const phoneHeight = 876
 
-const firstPost: Post = {
-  id: "ana-focaccia",
-  name: "Ana Lima",
-  handle: "analima",
-  time: "2h",
-  photo: "/people/ana-lima.webp",
-  text: "Slow Sunday: no-knead focaccia with rosemary and sea salt. The crust is still crackling on the counter.",
-  replies: 24,
-  reposts: 18,
-  likes: 1283,
-}
-
-const feed: Post[] = [
-  {
-    id: "tom-harbour",
-    name: "Tom Okafor",
-    handle: "tomokafor",
-    time: "now",
-    photo: "/people/tom-okafor.webp",
-    text: "Sunrise run on Saturday? I'll bring the thermos and the good route along the river.",
-    replies: 3,
-    reposts: 1,
-    likes: 24,
-    fresh: true,
-  },
-  {
-    id: "marta-book",
-    name: "Marta Rossi",
-    handle: "martarossi",
-    time: "1m",
-    photo: "/people/marta-rossi.webp",
-    text: "Finished a book I'll be thinking about all week. No spoilers, just go read it.",
-    replies: 6,
-    reposts: 2,
-    likes: 58,
-    fresh: true,
-  },
-  firstPost,
-  {
-    id: "jonas-tip",
-    name: "Jonas Weber",
-    handle: "jonasw",
-    time: "4h",
-    photo: "/people/jonas-weber.webp",
-    text: "Design tip: if a screen needs three buttons, one of them is probably a link.",
-    replies: 41,
-    reposts: 96,
-    likes: 842,
-    suggestFollow: true,
-  },
-  {
-    id: "marta-run",
-    name: "Marta Rossi",
-    handle: "martarossi",
-    time: "5h",
-    photo: "/people/marta-rossi.webp",
-    text: "First 10k before breakfast. My legs say no, the sunrise says come back tomorrow.",
-    replies: 12,
-    reposts: 7,
-    likes: 410,
-  },
-  {
-    id: "tom-walk",
-    name: "Tom Okafor",
-    handle: "tomokafor",
-    time: "7h",
-    photo: "/people/tom-okafor.webp",
-    text: "Photo walk through the old harbour. The light on wet cobblestones is hard to beat.",
-    replies: 9,
-    reposts: 14,
-    likes: 267,
-  },
-  {
-    id: "ana-water",
-    name: "Ana Lima",
-    handle: "analima",
-    time: "9h",
-    photo: "/people/ana-lima.webp",
-    text: "Reminder to drink some water. That's the whole post.",
-    replies: 3,
-    reposts: 5,
-    likes: 98,
-  },
-]
-
-const allIds = feed.map((post) => post.id)
-const dismissDistance = 80
+const dismissDistance = 120
 const flingSpeed = 700
+const startingFollowed = people.filter((person) => person.startsFollowed).map((person) => person.handle)
 
 export function accentStyle(accent: PhoneAccent | null): CSSProperties | undefined {
   if (!accent) return undefined
@@ -139,11 +43,14 @@ export function accentStyle(accent: PhoneAccent | null): CSSProperties | undefin
 export const accentClasses =
   "[--pb-accent:var(--phone-accent-light)] [--pb-accent-tint:var(--phone-tint-light)] dark:[--pb-accent:var(--phone-accent-dark)] dark:[--pb-accent-tint:var(--phone-tint-dark)]"
 
-const tabClasses = "h-7 px-2.5 text-footnote after:-inset-y-2 data-active:text-accent"
+function toggled(list: string[], id: string, on: boolean) {
+  const without = list.filter((item) => item !== id)
+  return on ? [...without, id] : without
+}
 
-const firstName = (post: Post) => post.name.split(" ")[0]
+const firstName = (post: Post) => post.author.name.split(" ")[0]
 
-function SheetPanel({ open, onOpenChange, post }: { open: boolean; onOpenChange: (open: boolean) => void; post: Post }) {
+function SheetPanel({ open, onOpenChange, post }: { open: boolean; onOpenChange: (open: boolean) => void; post: Post | null }) {
   const drag = useRef<{ startY: number; tracker: ReturnType<typeof createVelocityTracker>; offset: number; scale: number } | null>(null)
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -152,8 +59,8 @@ function SheetPanel({ open, onOpenChange, post }: { open: boolean; onOpenChange:
     tracker.add(event.clientY)
     const box = event.currentTarget
     drag.current = { startY: event.clientY, tracker, offset: 0, scale: box.getBoundingClientRect().height / box.offsetHeight || 1 }
-    event.currentTarget.setPointerCapture(event.pointerId)
-    event.currentTarget.style.transitionDuration = "0s"
+    box.setPointerCapture(event.pointerId)
+    box.style.transitionDuration = "0s"
   }
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -172,7 +79,7 @@ function SheetPanel({ open, onOpenChange, post }: { open: boolean; onOpenChange:
     const panel = event.currentTarget
     panel.style.transitionDuration = ""
     panel.style.translate = ""
-    if (current.offset * current.scale > dismissDistance || current.tracker.velocity() > flingSpeed) onOpenChange(false)
+    if (current.offset > dismissDistance || current.tracker.velocity() > flingSpeed) onOpenChange(false)
   }
 
   return (
@@ -184,184 +91,64 @@ function SheetPanel({ open, onOpenChange, post }: { open: boolean; onOpenChange:
       />
       <div
         role="dialog"
-        aria-label={`Reply to ${firstName(post)}`}
+        aria-label={post ? `Reply to ${firstName(post)}` : "New post"}
         inert={!open}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
-        className={`absolute inset-x-0 bottom-0 z-30 flex cursor-grab touch-none flex-col gap-3 rounded-t-xl bg-bg px-3 pt-2.5 pb-8 shadow-[0_200px_0_0_var(--pb-bg),var(--pb-shadow-float)] transition-[translate,opacity] duration-spring ease-spring select-none active:cursor-grabbing ${
+        className={`absolute inset-x-0 bottom-0 z-30 flex h-[54%] cursor-grab touch-none flex-col rounded-t-xl bg-bg pb-8 shadow-float transition-[translate,opacity] duration-spring ease-spring select-none active:cursor-grabbing ${
           open ? "translate-y-0" : "translate-y-[105%] motion-reduce:translate-y-0 motion-reduce:opacity-0"
         }`}
       >
-        <div aria-hidden="true" className="mx-auto h-1 w-9 rounded-full bg-line" />
-        <h3 className="px-1 text-headline font-bold">Reply to {firstName(post)}</h3>
-        <Island className="flex flex-col gap-3 p-3">
-          <div className="flex items-start gap-2.5">
-            <Avatar size="sm" name={post.name} src={post.photo} />
-            <div className="flex min-w-0 flex-col">
-              <p className="text-footnote font-semibold">{post.name}</p>
-              <p className="line-clamp-2 text-footnote text-ink-2">{post.text}</p>
+        <div aria-hidden="true" className="mx-auto mt-2 h-[5px] w-9 shrink-0 rounded-full bg-line" />
+        <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center px-4 pt-1">
+          <Button variant="plain" onClick={() => onOpenChange(false)} className="-ml-3 justify-self-start px-3 text-[17px] font-normal">
+            Cancel
+          </Button>
+          <h3 className="text-[17px]/6 font-semibold">{post ? "Reply" : "New post"}</h3>
+          <Button
+            size="sm"
+            className="h-8 justify-self-end bg-accent px-4 text-[15px] text-on-ink after:-inset-y-1.5"
+            onClick={() => {
+              onOpenChange(false)
+              toast({ title: post ? "Reply posted" : "Post published" })
+            }}
+          >
+            Post
+          </Button>
+        </div>
+        <div className="flex flex-col px-4 pt-3">
+          {post && (
+            <div className="flex gap-3">
+              <div className="flex flex-col items-center gap-1.5">
+                <Avatar size="md" name={post.author.name} src={post.author.photo} className="size-10" />
+                <span aria-hidden="true" className="min-h-6 w-0.5 flex-1 rounded-full bg-line" />
+              </div>
+              <div className="flex min-w-0 flex-col gap-0.5 pb-4">
+                <p className="text-[15px]/5">
+                  <span className="font-semibold">{post.author.name}</span> <span className="text-ink-2">@{post.author.handle}</span>
+                </p>
+                <p className="text-[15px]/5 text-pretty text-ink-2">{post.text}</p>
+              </div>
             </div>
+          )}
+          <div className="flex gap-3">
+            <Avatar size="md" name="Noa Berg" className="size-10" />
+            <p className={`min-w-0 pt-1.5 text-[17px]/6 text-pretty ${post ? "" : "text-ink-3"}`}>
+              {post ? "That crust looks great. Which flour do you use?" : "What's on your mind?"}
+            </p>
           </div>
-          <div className="rounded-md bg-fill-field px-3 py-2.5 text-footnote text-pretty">That crust looks great. Which flour do you use?</div>
-        </Island>
-        <Button
-          size="lg"
-          className="bg-accent text-on-ink"
-          onClick={() => {
-            onOpenChange(false)
-            toast({ title: "Reply posted" })
-          }}
-        >
-          Post
-        </Button>
+        </div>
       </div>
     </>
   )
 }
 
-function ActionButton({
-  label,
-  count,
-  active,
-  onClick,
-  children,
-}: {
-  label: string
-  count: number
-  active?: boolean
-  onClick: () => void
-  children: ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={active}
-      onClick={onClick}
-      className={`relative inline-flex h-8 cursor-pointer items-center gap-1 text-caption font-medium outline-none transition-colors duration-base ease-out after:absolute after:-inset-x-2 after:-inset-y-1.5 after:content-[''] focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px] ${active ? "text-accent" : "text-ink-2"}`}
-    >
-      {children}
-      <StatValue className="text-caption font-medium text-inherit">{count.toLocaleString("en-US")}</StatValue>
-    </button>
-  )
-}
-
-function LikeIcon({ liked }: { liked: boolean }) {
-  return (
-    <span aria-hidden="true" className="relative grid size-[18px] place-items-center">
-      <Heart strokeWidth={1.75} className="col-start-1 row-start-1" />
-      <Heart
-        strokeWidth={1.75}
-        className={`col-start-1 row-start-1 fill-accent transition-[opacity,filter,scale] duration-spring ease-spring ${
-          liked ? "opacity-100" : "opacity-0 motion-safe:scale-50 motion-safe:blur-[3px]"
-        }`}
-      />
-    </span>
-  )
-}
-
-function FollowButton() {
-  const [followed, setFollowed] = useState(false)
-  return (
-    <Button
-      size="sm"
-      aria-pressed={followed}
-      onClick={() => setFollowed(!followed)}
-      className={`ml-auto h-7 px-3 text-caption after:-inset-x-2 after:-inset-y-[18px] ${followed ? "bg-fill-secondary text-ink" : "bg-accent text-on-ink"}`}
-    >
-      <BlurSwap text={followed ? "Following" : "Follow"} align="center" />
-    </Button>
-  )
-}
-
-const itemShown = "grid-rows-[1fr] opacity-100 duration-spring ease-spring"
-const itemHidden = "pointer-events-none grid-rows-[0fr] opacity-0 duration-base ease-in motion-safe:translate-y-1.5 motion-safe:scale-98 motion-safe:blur-[8px]"
-
-function PostItem({
-  post,
-  shown,
-  liked,
-  reposted,
-  onLike,
-  onRepost,
-  onReply,
-  onHide,
-}: {
-  post: Post
-  shown: boolean
-  liked: boolean
-  reposted: boolean
-  onLike: () => void
-  onRepost: () => void
-  onReply: () => void
-  onHide: () => void
-}) {
-  return (
-    <div
-      data-slot="feed-item"
-      data-shown={shown ? "" : undefined}
-      inert={!shown}
-      className={`grid transition-[grid-template-rows,opacity,filter,translate,scale] ${shown ? itemShown : itemHidden}`}
-    >
-      <div className="min-h-0 overflow-hidden">
-        <SwipeRow onDelete={onHide} deleteLabel="Hide" className="border-b border-line">
-          <div className="flex w-full min-w-0 items-start gap-3">
-            <Avatar size="md" name={post.name} src={post.photo} />
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <div className="flex min-w-0 items-center gap-1.5 text-footnote">
-                <span className="shrink-0 font-semibold">{post.name}</span>
-                <span className="truncate text-ink-2">
-                  @{post.handle} · {post.time}
-                </span>
-                {post.suggestFollow && <FollowButton />}
-              </div>
-              <p className="text-footnote text-pretty">{post.text}</p>
-              <div className="-mb-1.5 mt-1 flex items-center gap-5">
-                <ActionButton label={`Reply to ${firstName(post)}`} count={post.replies} onClick={onReply}>
-                  <MessageCircle strokeWidth={1.75} aria-hidden="true" />
-                </ActionButton>
-                <ActionButton label="Repost" count={post.reposts + (reposted ? 1 : 0)} active={reposted} onClick={onRepost}>
-                  <Repeat2 strokeWidth={1.75} aria-hidden="true" />
-                </ActionButton>
-                <ActionButton label="Like" count={post.likes + (liked ? 1 : 0)} active={liked} onClick={onLike}>
-                  <LikeIcon liked={liked} />
-                </ActionButton>
-              </div>
-            </div>
-          </div>
-        </SwipeRow>
-      </div>
-    </div>
-  )
-}
-
-function toggled(list: string[], id: string, on: boolean) {
-  const without = list.filter((item) => item !== id)
-  return on ? [...without, id] : without
-}
-
-function Wordmark() {
-  return (
-    <div className="flex items-center gap-2">
-      <span aria-hidden="true" className="grid size-7 place-items-center rounded-full bg-ink text-on-ink">
-        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 fill-current">
-          <rect x="1.5" y="6" width="2.5" height="4" rx="1.25" />
-          <rect x="5.5" y="3" width="2.5" height="10" rx="1.25" />
-          <rect x="9.5" y="5" width="2.5" height="6" rx="1.25" />
-          <rect x="13" y="7" width="2" height="2" rx="1" />
-        </svg>
-      </span>
-      <span className="text-headline font-bold tracking-tight">Chorus</span>
-    </div>
-  )
-}
-
 function StatusBar() {
   return (
-    <div aria-hidden="true" className="relative flex h-11 shrink-0 items-center justify-between px-7 pt-1 text-ink">
-      <span className="text-footnote font-semibold tabular-nums">9:41</span>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-40 flex h-[54px] items-center justify-between px-9 pt-2 text-ink">
+      <span className="text-[17px] font-semibold tabular-nums">9:41</span>
       <div className="flex items-center gap-1.5">
         <svg aria-hidden="true" viewBox="0 0 18 12" className="h-3 w-[18px] fill-current">
           <rect x="0" y="8" width="3" height="4" rx="1" />
@@ -385,18 +172,19 @@ function StatusBar() {
 }
 
 function Frame({ children }: { children: ReactNode }) {
-  const sideButton = "absolute -z-10 w-[3px] bg-ink-3"
+  const sideButton = "absolute -z-10 w-1 bg-ink-3"
   return (
     <>
-      <span aria-hidden="true" className={`${sideButton} top-24 -left-[3px] h-7 rounded-l-sm`} />
-      <span aria-hidden="true" className={`${sideButton} top-40 -left-[3px] h-11 rounded-l-sm`} />
-      <span aria-hidden="true" className={`${sideButton} top-56 -left-[3px] h-11 rounded-l-sm`} />
-      <span aria-hidden="true" className={`${sideButton} top-44 -right-[3px] h-[72px] rounded-r-sm`} />
-      <div className="h-full rounded-[52px] bg-ink-3 p-[3px] shadow-float ring-1 ring-ink/10">
-        <div className="h-full rounded-[49px] bg-black p-[9px]">
-          <div className="relative isolate flex h-full flex-col overflow-hidden rounded-[40px] bg-bg">
-            <span aria-hidden="true" className="absolute top-2.5 left-1/2 z-40 h-[26px] w-[92px] -translate-x-1/2 rounded-full bg-black" />
-            <span aria-hidden="true" className="absolute bottom-2 left-1/2 z-40 h-1 w-28 -translate-x-1/2 rounded-full bg-ink" />
+      <span aria-hidden="true" className={`${sideButton} top-[118px] -left-1 h-8 rounded-l-sm`} />
+      <span aria-hidden="true" className={`${sideButton} top-[178px] -left-1 h-14 rounded-l-sm`} />
+      <span aria-hidden="true" className={`${sideButton} top-[250px] -left-1 h-14 rounded-l-sm`} />
+      <span aria-hidden="true" className={`${sideButton} top-[210px] -right-1 h-24 rounded-r-sm`} />
+      <div className="h-full rounded-[67px] bg-ink-3 p-1 shadow-float ring-1 ring-ink/10">
+        <div className="h-full rounded-[63px] bg-black p-2">
+          <div className="relative isolate flex h-full flex-col overflow-hidden rounded-[55px] bg-bg">
+            <span aria-hidden="true" className="absolute top-[11px] left-1/2 z-50 h-[37px] w-[126px] -translate-x-1/2 rounded-full bg-black" />
+            <span aria-hidden="true" className="absolute bottom-2 left-1/2 z-50 h-[5px] w-[134px] -translate-x-1/2 rounded-full bg-ink" />
+            <StatusBar />
             {children}
           </div>
         </div>
@@ -405,9 +193,9 @@ function Frame({ children }: { children: ReactNode }) {
   )
 }
 
-function useSwipeNudge(nudge: number, rowsRef: React.RefObject<HTMLDivElement | null>) {
+function useSwipeNudge(nudge: number, rootRef: RefObject<HTMLElement | null>) {
   useEffect(() => {
-    const row = rowsRef.current?.querySelector<HTMLElement>("[data-shown] [data-slot=swipe-row]")
+    const row = rootRef.current?.querySelector<HTMLElement>("[data-slot=feed-item][data-shown] [data-slot=swipe-row]")
     const front = row?.querySelector<HTMLElement>("[data-slot=swipe-row-front]")
     if (nudge === 0 || !row || !front || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const easing = springEasing(row)
@@ -433,26 +221,32 @@ function useSwipeNudge(nudge: number, rowsRef: React.RefObject<HTMLDivElement | 
       window.clearTimeout(timer)
       finish()
     }
-  }, [nudge, rowsRef])
+  }, [nudge, rootRef])
 }
 
-export function Phone({ sheetOpen, onSheetOpenChange, nudge, topLiked, incoming, accent }: PhoneProps) {
-  const rowsRef = useRef<HTMLDivElement>(null)
-  const [ids, setIds] = useState(allIds)
+const tabItemClasses = "data-active:text-accent"
+
+export function Phone({ sheetOpen, onSheetOpenChange, nudge, resetKey, topLiked, incoming, accent }: PhoneProps) {
+  const rootRef = useRef<HTMLElement>(null)
+  const feedScroll = useRef(0)
+  const resetSeen = useRef(resetKey)
+  const [tab, setTab] = useState("home")
+  const [path, setPath] = useState("/")
+  const [feedTab, setFeedTab] = useState("for-you")
+  const [hidden, setHidden] = useState<string[]>([])
   const [liked, setLiked] = useState<string[]>([])
   const [reposted, setReposted] = useState<string[]>([])
-  const [replyId, setReplyId] = useState(firstPost.id)
+  const [followed, setFollowed] = useState(startingFollowed)
+  const [sheetPost, setSheetPost] = useState<Post | null>(focaccia)
   const [revealed, setRevealed] = useState(false)
-  const [tab, setTab] = useState("for-you")
-  useSwipeNudge(nudge, rowsRef)
+  useSwipeNudge(nudge, rootRef)
 
   const newShown = incoming === "shown" || revealed
-  const pillShown = incoming === "pill" && !revealed
-  const visibleCount = feed.filter((post) => ids.includes(post.id) && (!post.fresh || newShown)).length
-  const replyPost = feed.find((post) => post.id === replyId) ?? firstPost
+  const pillShown = incoming === "pill" && !revealed && path === "/" && feedTab === "for-you" && tab === "home"
+  const profileAuthor: Author | null = path === "/" ? null : (people.find((person) => `/${person.handle}` === path) ?? ana)
 
   useEffect(() => {
-    setLiked((current) => toggled(current, firstPost.id, topLiked))
+    setLiked((current) => toggled(current, focaccia.id, topLiked))
   }, [topLiked])
 
   useEffect(() => {
@@ -460,66 +254,122 @@ export function Phone({ sheetOpen, onSheetOpenChange, nudge, topLiked, incoming,
   }, [incoming])
 
   useEffect(() => {
-    if (visibleCount > 0) return
-    const timer = window.setTimeout(() => setIds(allIds), 1200)
+    if (resetSeen.current === resetKey) return
+    resetSeen.current = resetKey
+    feedScroll.current = 0
+    rootRef.current?.querySelector<HTMLElement>("[data-scroller=feed]")?.scrollTo({ top: 0 })
+    setTab("home")
+    setPath("/")
+    setFeedTab("for-you")
+    setSheetPost(focaccia)
+  })
+
+  useEffect(() => {
+    if (hidden.length < 5 || feedTab !== "for-you") return
+    const timer = window.setTimeout(() => setHidden([]), 1200)
     return () => window.clearTimeout(timer)
-  }, [visibleCount])
+  }, [hidden, feedTab])
+
+  const app: ChorusApp = {
+    feedTab,
+    setFeedTab,
+    hidden,
+    hide: (id) => setHidden((current) => [...current, id]),
+    newShown,
+    liked,
+    reposted,
+    followed,
+    toggleLike: (id) => setLiked((current) => toggled(current, id, !current.includes(id))),
+    toggleRepost: (id) => setReposted((current) => toggled(current, id, !current.includes(id))),
+    toggleFollow: (handle) => setFollowed((current) => toggled(current, handle, !current.includes(handle))),
+    openProfile: (author) => setPath(`/${author.handle}`),
+    closeProfile: () => setPath("/"),
+    openReply: (post) => {
+      setSheetPost(post)
+      onSheetOpenChange(true)
+    },
+    openCompose: () => {
+      setSheetPost(null)
+      onSheetOpenChange(true)
+    },
+    feedScroll,
+  }
 
   return (
     <section
+      ref={rootRef}
+      data-lenis-prevent
       aria-label="A sample social feed called Chorus. You can touch it."
       style={accentStyle(accent)}
-      className={`relative isolate h-[736px] w-[340px] shrink-0 lg:h-[min(680px,calc(100dvh-120px))] ${accent ? accentClasses : ""}`}
+      className={`relative isolate h-[876px] w-[417px] shrink-0 ${accent ? accentClasses : ""}`}
     >
-      <Frame>
-        <StatusBar />
-        <div className="flex shrink-0 items-center justify-between gap-2 px-3 pb-2.5">
-          <Wordmark />
-          <SegmentedControl aria-label="Feed" value={tab} onValueChange={setTab} className="ml-auto p-0.5">
-            <SegmentedControlItem value="for-you" className={tabClasses}>
-              For you
-            </SegmentedControlItem>
-            <SegmentedControlItem value="following" className={tabClasses}>
-              Following
-            </SegmentedControlItem>
-          </SegmentedControl>
-        </div>
-        <div ref={rowsRef} className="relative min-h-0 flex-1 overflow-hidden px-2.5">
-          <Island variant="list">
-            {feed
-              .filter((post) => ids.includes(post.id))
-              .map((post) => (
-                <PostItem
-                  key={post.id}
-                  post={post}
-                  shown={!post.fresh || newShown}
-                  liked={liked.includes(post.id)}
-                  reposted={reposted.includes(post.id)}
-                  onLike={() => setLiked((current) => toggled(current, post.id, !current.includes(post.id)))}
-                  onRepost={() => setReposted((current) => toggled(current, post.id, !current.includes(post.id)))}
-                  onReply={() => {
-                    setReplyId(post.id)
-                    onSheetOpenChange(true)
-                  }}
-                  onHide={() => setIds((current) => current.filter((id) => id !== post.id))}
-                />
-              ))}
-          </Island>
-          <div
-            inert={!pillShown}
-            className={`pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center transition-[opacity,filter,translate,scale] ${
-              pillShown
-                ? "opacity-100 duration-spring ease-spring"
-                : "opacity-0 duration-base ease-in motion-safe:translate-y-1.5 motion-safe:scale-98 motion-safe:blur-[8px]"
-            }`}
-          >
-            <Button size="sm" className="pointer-events-auto bg-accent text-on-ink shadow-float" onClick={() => setRevealed(true)}>
-              <ArrowUp strokeWidth={1.75} aria-hidden="true" />2 new posts
-            </Button>
-          </div>
-        </div>
-        <SheetPanel open={sheetOpen} onOpenChange={onSheetOpenChange} post={replyPost} />
-      </Frame>
+      <ChorusContext value={app}>
+        <Frame>
+          <TabBarRoot value={tab} onValueChange={(value) => setTab(String(value))} className="h-full">
+            <TabBarContent>
+              <TabBarPanel value="home" className="relative">
+                <PageStack path={path} onBack={app.closeProfile} className="min-h-0 flex-1">
+                  {profileAuthor ? <ProfilePage author={profileAuthor} /> : <FeedPage />}
+                </PageStack>
+                <div
+                  inert={!pillShown}
+                  className={`pointer-events-none absolute inset-x-0 top-[168px] z-10 flex justify-center transition-[opacity,filter,translate,scale] ${
+                    pillShown
+                      ? "opacity-100 duration-spring ease-spring"
+                      : "opacity-0 duration-base ease-in motion-safe:translate-y-1.5 motion-safe:scale-98 motion-safe:blur-[8px]"
+                  }`}
+                >
+                  <Button size="sm" className="pointer-events-auto bg-accent text-on-ink shadow-float" onClick={() => setRevealed(true)}>
+                    2 new posts
+                  </Button>
+                </div>
+              </TabBarPanel>
+              <TabBarPanel value="search">
+                <SearchPage />
+              </TabBarPanel>
+              <TabBarPanel value="activity">
+                <ActivityPage />
+              </TabBarPanel>
+              <TabBarPanel value="profile">
+                <MePage />
+              </TabBarPanel>
+            </TabBarContent>
+            <TabBarList aria-label="Sections" className="on-surface pb-8">
+              <TabBarItem
+                value="home"
+                icon={<Home strokeWidth={1.75} />}
+                className={tabItemClasses}
+                onReselect={() => {
+                  setPath("/")
+                  rootRef.current?.querySelector<HTMLElement>("[data-scroller=feed]")?.scrollTo({ top: 0, behavior: "smooth" })
+                }}
+              >
+                Home
+              </TabBarItem>
+              <TabBarItem value="search" icon={<Search strokeWidth={1.75} />} className={tabItemClasses}>
+                Search
+              </TabBarItem>
+              <button
+                type="button"
+                aria-label="New post"
+                onClick={app.openCompose}
+                className="group/compose relative flex h-[50px] min-w-0 flex-1 cursor-pointer items-center justify-center rounded-full outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="grid h-9 w-12 place-items-center rounded-full bg-fill-secondary text-ink transition-transform duration-[90ms] group-active/compose:scale-press">
+                  <Plus className="size-5" strokeWidth={2} aria-hidden="true" />
+                </span>
+              </button>
+              <TabBarItem value="activity" icon={<Bell strokeWidth={1.75} />} className={tabItemClasses}>
+                Activity
+              </TabBarItem>
+              <TabBarItem value="profile" icon={<UserRound strokeWidth={1.75} />} className={tabItemClasses}>
+                Profile
+              </TabBarItem>
+            </TabBarList>
+          </TabBarRoot>
+          <SheetPanel open={sheetOpen} onOpenChange={onSheetOpenChange} post={sheetPost} />
+        </Frame>
+      </ChorusContext>
     </section>
   )
 }

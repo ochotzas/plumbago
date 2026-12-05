@@ -1,8 +1,8 @@
 import { Button } from "@plumbago/ui/button"
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react"
+import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { accents } from "../../../../packages/cli/src/presets.ts"
 import { CodeBlock } from "./code-block.tsx"
-import { accentClasses, accentStyle, type IncomingPosts, Phone, type PhoneAccent } from "./home-phone.tsx"
+import { accentClasses, accentStyle, type IncomingPosts, Phone, type PhoneAccent, phoneHeight, phoneWidth } from "./home-phone.tsx"
 import { Link } from "./router.tsx"
 
 const customAccent: PhoneAccent = { light: "#b24404", dark: "#fe9970", tintLight: "#f6dccb", tintDark: "#3a2519" }
@@ -115,27 +115,17 @@ function useActiveStep(
   return active
 }
 
-const phoneWidth = 340
-const phoneHeight = 736
-
 function useStageScale(areaRef: React.RefObject<HTMLElement | null>) {
-  const [scale, setScale] = useState<number | null>(null)
+  const [scale, setScale] = useState(0.6)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const area = areaRef.current
     if (!area) return
-    const measure = () => {
-      if (window.matchMedia(desktopQuery).matches) return setScale(null)
-      setScale(Math.min(1, area.clientWidth / phoneWidth, area.clientHeight / phoneHeight))
-    }
+    const measure = () => setScale(Math.min(1, area.clientWidth / phoneWidth, area.clientHeight / phoneHeight))
     const observer = new ResizeObserver(measure)
     observer.observe(area)
-    window.addEventListener("resize", measure)
     measure()
-    return () => {
-      observer.disconnect()
-      window.removeEventListener("resize", measure)
-    }
+    return () => observer.disconnect()
   }, [areaRef])
 
   return scale
@@ -286,11 +276,13 @@ export function Story() {
   const [topLiked, setTopLiked] = useState(false)
   const [incoming, setIncoming] = useState<IncomingPosts>("none")
   const [nudge, setNudge] = useState(0)
+  const [resetKey, setResetKey] = useState(0)
   const [accent, setAccent] = useState<PhoneAccent | null>(null)
 
   useEffect(() => {
     const timers: number[] = []
     const later = (delay: number, run: () => void) => timers.push(window.setTimeout(run, delay))
+    setResetKey((key) => key + 1)
     setSheetOpen(false)
     setTopLiked(step > 2)
     setIncoming("none")
@@ -331,10 +323,18 @@ export function Story() {
         ref={stageRef}
         className="sticky top-16 z-10 flex h-[calc(100svh-4rem)] flex-col items-center gap-4 pb-4 max-lg:order-first max-lg:pt-6 lg:col-start-2 lg:row-start-1 lg:top-0 lg:h-dvh lg:justify-center lg:p-0"
       >
-        <div ref={areaRef} className="flex min-h-0 w-full flex-1 items-center justify-center lg:w-auto lg:flex-none">
-          <div style={scale === null ? undefined : { width: phoneWidth * scale, height: phoneHeight * scale }}>
-            <div style={scale === null ? undefined : { width: phoneWidth, height: phoneHeight, transform: `scale(${scale})`, transformOrigin: "top left" }}>
-              <Phone sheetOpen={sheetOpen} onSheetOpenChange={setSheetOpen} topLiked={topLiked} incoming={incoming} nudge={nudge} accent={accent} />
+        <div ref={areaRef} className="flex min-h-0 w-full flex-1 items-center justify-center lg:h-[min(680px,calc(100dvh-120px))] lg:w-[340px] lg:flex-none">
+          <div style={{ width: phoneWidth * scale, height: phoneHeight * scale }}>
+            <div style={{ width: phoneWidth, height: phoneHeight, transform: `scale(${scale})`, transformOrigin: "top left" }}>
+              <Phone
+                sheetOpen={sheetOpen}
+                onSheetOpenChange={setSheetOpen}
+                topLiked={topLiked}
+                incoming={incoming}
+                nudge={nudge}
+                resetKey={resetKey}
+                accent={accent}
+              />
             </div>
           </div>
         </div>
