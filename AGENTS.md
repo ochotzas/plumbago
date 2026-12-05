@@ -55,6 +55,15 @@ bun run format               Biome fix and format
 - Every behavior change gets a test in `tests/cli.test.ts` that runs `run([...])` against a temp project with `--registry .tmp/registry --no-install`.
 - Messages are plain sentences that say what to do next.
 
+## Working on GitHub
+
+- `main` is protected: every change goes through a branch and a pull request, the `check` workflow must pass, and pull requests merge as one squashed commit. Name branches after the change (`fix-sheet-gap`, `add-rating`).
+- Write the pull request title as the commit message it becomes: one plain sentence about what changed.
+- Issues use the forms in `.github/ISSUE_TEMPLATE`; questions go to Discussions; security reports go privately to the address in `SECURITY.md`.
+
 ## Releasing
 
-- Bump `packages/cli/package.json` version, then `bun run build` (which bundles the registry into the CLI) and `npm publish` from `packages/cli`. Tag `v<version>` on main. The repo is private for now; ask before publishing anything.
+- `CHANGELOG.md` is the one record of releases; the docs Changelog page and the GitHub release both read it. Sections are `## <version> - <YYYY-MM-DD>` followed by `- ` lines in plain words. `tests/repo.test.ts` fails when its newest version differs from `packages/cli/package.json`.
+- In a pull request, bump `packages/cli/package.json` and add the changelog section. After it merges, tag main with `v<version>` and push the tag.
+- `.github/workflows/release.yml` then checks that the tag matches the version and the changelog, runs the checks, publishes to npm with provenance through trusted publishing (no token) and creates the GitHub release with the changelog notes. Never run `npm publish` by hand, and ask before pushing a release tag.
+- The README's component table links every component's docs page; `tests/repo.test.ts` fails when a new component is missing from it.

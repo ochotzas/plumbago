@@ -1,22 +1,14 @@
-import { components } from "./content.ts"
 import { DocPage, Prose, Section } from "./doc-page.tsx"
 import { changelogItem } from "./nav.ts"
+import { releases } from "./releases.ts"
 import { Link } from "./router.tsx"
 
-type Release = { version: string; status: string; changes: string[] }
+const releaseDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
 
-const releases: Release[] = [
-  {
-    version: "0.1.0",
-    status: "Not published to npm yet",
-    changes: [
-      `${components.length} components, from buttons and fields to sheets you drag, rows you swipe and cards that zoom open.`,
-      "The init, add, apply and list commands, with the registry bundled into the CLI so it works offline.",
-      "Preset codes for accent, grays, corners, density, menu style and fonts, made on the Create page.",
-      "Light and dark themes from the Graphite tokens.",
-    ],
-  },
-]
+function InlineCode({ text }: { text: string }) {
+  const codeSpans = new Set(Array.from(text.matchAll(/`([^`]+)`/g), (match) => match[1]))
+  return text.split(/`([^`]+)`/).map((part) => (codeSpans.has(part) ? <code key={`code-${part}`}>{part}</code> : part))
+}
 
 const releaseId = (version: string) => `v${version.replaceAll(".", "-")}`
 
@@ -38,10 +30,17 @@ export function ChangelogPage() {
       </Prose>
       {releases.map((release) => (
         <Section key={release.version} id={releaseId(release.version)} title={release.version}>
-          <p className="text-footnote text-ink-2">{release.status}</p>
-          <ul className="flex max-w-read list-disc flex-col gap-2 pl-5 text-body text-ink marker:text-ink-3">
+          <p className="text-footnote text-ink-2">
+            {releaseDate.format(new Date(release.date))} ·{" "}
+            <a href={`https://www.npmjs.com/package/plumbago/v/${release.version}`} target="_blank" rel="noreferrer" className={inlineLink}>
+              On npm
+            </a>
+          </p>
+          <ul className="flex max-w-read list-disc flex-col gap-2 pl-5 text-body text-ink marker:text-ink-3 [&_code]:font-mono [&_code]:text-[14px]">
             {release.changes.map((change) => (
-              <li key={change}>{change}</li>
+              <li key={change}>
+                <InlineCode text={change} />
+              </li>
             ))}
           </ul>
         </Section>

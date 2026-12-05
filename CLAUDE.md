@@ -7,6 +7,10 @@
 - Read Base UI's bundled docs in `node_modules/@base-ui/react/docs/react/` before using a Base UI part.
 - Verify visually with `bun run shots <name>` and read the PNGs in `.tmp/shots`; don't call UI work done from code alone.
 
+## Git
+
+- Work on a branch, never on `main`. When a step is done and `bun run check` passes, commit, push, and open the pull request with `gh pr create`. Merge it with `gh pr merge --squash --delete-branch` once the `check` workflow passes, then switch back to an updated `main`.
+
 ## Working as a team
 
 The main session (Opus) leads: it plans, writes briefs, reviews diffs, makes judgment calls and commits. Hand the hands-on work to cheaper agents to save usage; the user has asked for this.
