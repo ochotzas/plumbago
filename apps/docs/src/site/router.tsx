@@ -72,12 +72,12 @@ function subscribe(listener: () => void) {
   }
 }
 
-const currentPath = () => window.location.pathname.replace(/\/+$/, "") || "/"
+const currentPath = () => (typeof window === "undefined" ? "/" : window.location.pathname.replace(/\/+$/, "") || "/")
 
 let shownPath = currentPath()
 
 export function usePath() {
-  return useSyncExternalStore(subscribe, currentPath)
+  return useSyncExternalStore(subscribe, currentPath, currentPath)
 }
 
 let preparePage: (path: string) => Promise<unknown> = () => Promise.resolve()

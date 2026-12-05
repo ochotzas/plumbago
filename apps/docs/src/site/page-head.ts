@@ -2,6 +2,8 @@ import type { GuidePath } from "./page-paths.ts"
 
 export const siteUrl = "https://plumbago.ochotzas.com"
 const siteName = "Plumbago"
+
+export const markdownUrl = (path: string) => `${siteUrl}${path === "/" ? "/index" : path}.md`
 const repositoryUrl = "https://github.com/ochotzas/plumbago"
 
 type PageText = { title: string; description: string }
@@ -126,7 +128,11 @@ export function headTags(head: PageHead): HeadTag[] {
     { tag: "meta", attributes: { name: "twitter:description", content: head.description } },
   ]
   if (head.indexable) {
-    tags.push({ tag: "link", attributes: { rel: "canonical", href: head.url } }, { tag: "meta", attributes: { property: "og:url", content: head.url } })
+    tags.push(
+      { tag: "link", attributes: { rel: "canonical", href: head.url } },
+      { tag: "link", attributes: { rel: "alternate", type: "text/markdown", href: markdownUrl(new URL(head.url).pathname) } },
+      { tag: "meta", attributes: { property: "og:url", content: head.url } },
+    )
   } else {
     tags.push({ tag: "meta", attributes: { name: "robots", content: "noindex" } })
   }

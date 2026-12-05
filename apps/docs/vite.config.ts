@@ -3,11 +3,16 @@ import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
-import { defineConfig, type Plugin } from "vite"
+import { createServer, defineConfig, type Plugin, type ResolvedConfig, type ViteDevServer } from "vite"
 import { type ComponentText, headHtml, pageHead, siteUrl, stripHead } from "./src/site/page-head.ts"
 import { guidePaths } from "./src/site/page-paths.ts"
 
 const registry = fileURLToPath(new URL("../../registry", import.meta.url))
+
+const registryAliases = [
+  { find: /^@plumbago\/ui\/(.*)$/, replacement: `${registry}/ui/$1` },
+  { find: /^@plumbago\/lib\/(.*)$/, replacement: `${registry}/lib/$1` },
+]
 
 async function registryComponents() {
   const files = (await readdir(join(registry, "ui"))).filter((file) => file.endsWith(".json")).sort()
@@ -38,14 +43,38 @@ function withPage(html: string, path: string, components: ComponentText[], compo
     .replace('<div id="root"></div>', `<div id="root"></div>\n    ${crawlerContent(path, components, componentNamed)}`)
 }
 
+type MarkdownModule = typeof import("./src/markdown/pages.tsx")
+
+async function markdownFiles(server: ViteDevServer) {
+  const markdown = (await server.ssrLoadModule("/src/markdown/pages.tsx")) as MarkdownModule
+  const pages = await markdown.markdownPages()
+  return new Map<string, string>([
+    ...pages.map((page): [string, string] => [page.file, page.markdown]),
+    ["llms.txt", markdown.llmsText()],
+    ["llms-full.txt", markdown.llmsFullText(pages)],
+  ])
+}
+
 function staticPages(): Plugin {
   let outDir = "dist"
   let building = false
+  let config: ResolvedConfig
   return {
     name: "static-pages",
-    configResolved(config) {
+    configResolved(resolvedConfig) {
+      config = resolvedConfig
       outDir = resolve(config.root, config.build.outDir)
       building = config.command === "build"
+    },
+    configureServer(server) {
+      server.middlewares.use(async (request, response, next) => {
+        const file = decodeURIComponent((request.url ?? "").split("?")[0] ?? "").slice(1)
+        if (!file.endsWith(".md") && file !== "llms.txt" && file !== "llms-full.txt") return next()
+        const text = (await markdownFiles(server)).get(file)
+        if (text === undefined) return next()
+        response.setHeader("Content-Type", `${file.endsWith(".md") ? "text/markdown" : "text/plain"}; charset=utf-8`)
+        response.end(text)
+      })
     },
     async transformIndexHtml(html) {
       const components = await registryComponents()
@@ -64,6 +93,23 @@ function staticPages(): Plugin {
         await mkdir(dirname(page), { recursive: true })
         await writeFile(page, withPage(index, path, components, componentNamed))
       }
+      const server = await createServer({
+        configFile: false,
+        root: config.root,
+        plugins: [react()],
+        resolve: { alias: registryAliases },
+        server: { middlewareMode: true, hmr: false, ws: false },
+        appType: "custom",
+        logLevel: "error",
+      })
+      try {
+        for (const [file, text] of await markdownFiles(server)) {
+          await mkdir(dirname(join(outDir, file)), { recursive: true })
+          await writeFile(join(outDir, file), text)
+        }
+      } finally {
+        await server.close()
+      }
       const urls = pagePaths.map((path) => `  <url><loc>${path === "/" ? `${siteUrl}/` : `${siteUrl}${path}`}</loc></url>`).join("\n")
       await writeFile(
         join(outDir, "sitemap.xml"),
@@ -77,10 +123,5 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), staticPages()],
   server: { host: true },
   preview: { host: true },
-  resolve: {
-    alias: [
-      { find: /^@plumbago\/ui\/(.*)$/, replacement: `${registry}/ui/$1` },
-      { find: /^@plumbago\/lib\/(.*)$/, replacement: `${registry}/lib/$1` },
-    ],
-  },
+  resolve: { alias: registryAliases },
 })

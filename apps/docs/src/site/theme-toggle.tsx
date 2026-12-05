@@ -31,7 +31,12 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener)
 }
 
-const useTheme = () => useSyncExternalStore(subscribe, () => currentTheme)
+const useTheme = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => currentTheme,
+    () => currentTheme,
+  )
 
 export function ThemeToggle({ fill = "bg-surface" }: { fill?: string }) {
   const theme = useTheme()
