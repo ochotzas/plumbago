@@ -40,7 +40,8 @@ function useApp() {
 
 const scroller = "h-full overflow-y-auto overscroll-contain [scrollbar-width:none] max-lg:overflow-hidden [&::-webkit-scrollbar]:hidden"
 
-const stickyHeader = "sticky top-0 z-10 bg-bg/85 pt-[54px] backdrop-blur-xl"
+const stickyHeader =
+  "sticky top-0 z-10 pt-[54px] before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-bottom-6 before:-z-10 before:bg-bg/85 before:backdrop-blur-xl before:[mask-image:linear-gradient(to_bottom,black_calc(100%-36px),transparent)]"
 
 const firstName = (post: Post) => post.author.name.split(" ")[0]
 
