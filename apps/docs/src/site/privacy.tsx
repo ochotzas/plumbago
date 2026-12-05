@@ -33,12 +33,12 @@ function PolicySection({ id, title, children }: { id: string; title: string; chi
   return (
     <section
       aria-labelledby={id}
-      className="on-surface mb-4 flex break-inside-avoid flex-col gap-3 rounded-lg bg-surface p-6 text-ink-2 text-pretty [&_code]:font-mono [&_code]:text-[14px] [&_code]:text-ink"
+      className="grid gap-3 border-line py-8 not-last:border-b first:pt-0 last:pb-0 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-x-12 xl:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]"
     >
-      <h2 id={id} className="scroll-mt-20 text-headline font-semibold text-ink lg:scroll-mt-8">
+      <h2 id={id} className="scroll-mt-20 text-headline font-semibold text-ink text-balance lg:scroll-mt-8">
         {title}
       </h2>
-      {children}
+      <div className="flex max-w-read flex-col gap-4 text-ink-2 text-pretty [&_code]:font-mono [&_code]:text-[14px] [&_code]:text-ink">{children}</div>
     </section>
   )
 }
@@ -50,7 +50,7 @@ export function PrivacyPage() {
   }, [])
 
   return (
-    <main className="flex min-w-0 flex-col gap-10 pt-6 pb-24 lg:gap-12 lg:pt-14">
+    <main className="flex min-w-0 max-w-5xl flex-col gap-10 pt-6 pb-24 lg:gap-14 lg:pt-14">
       <header className="flex flex-col gap-4">
         <h1 className="text-title1 font-bold text-balance">Privacy Policy</h1>
         <p className="max-w-read text-headline font-normal text-ink-2 text-pretty">This site collects nothing about you. Last updated {lastUpdated}.</p>
@@ -65,7 +65,7 @@ export function PrivacyPage() {
         ))}
       </dl>
 
-      <div className="-mb-4 columns-1 gap-4 lg:columns-2 2xl:columns-3">
+      <div className="flex flex-col">
         <PolicySection id="who" title="Who runs this site">
           <p>
             Plumbago is run by Olger Chotza, a private person in Greece. It's a free, open-source project with no ads and nothing for sale. For any question
