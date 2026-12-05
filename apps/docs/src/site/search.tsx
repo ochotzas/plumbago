@@ -350,11 +350,11 @@ export function MobileSearch({ open, onOpenChange, iconRef, inputRef }: MobileSe
         <div
           inert={!open}
           className={cn(
-            "fixed inset-0 z-30 overflow-y-auto overscroll-contain bg-bg px-gutter pt-16 pb-[env(keyboard-inset-height,0px)] [scroll-padding-block:72px_8px] transition-opacity duration-base ease-out lg:hidden",
+            "fixed inset-0 z-30 overflow-y-auto overscroll-contain bg-bg px-gutter pb-[env(keyboard-inset-height,0px)] [scroll-padding-block:72px_8px] transition-opacity duration-base ease-out lg:hidden",
             open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
           )}
         >
-          <div aria-hidden="true" className="pointer-events-none sticky top-16 z-10 -mx-gutter -mb-6 h-6">
+          <div aria-hidden="true" className="pointer-events-none sticky top-16 z-10 -mx-gutter mt-16 -mb-6 h-6">
             <div className="scroll-edge-self size-full bg-linear-to-b from-bg/85 to-transparent" />
           </div>
           {hasQuery && <EmptyMessage query={query} className="pt-6" />}
