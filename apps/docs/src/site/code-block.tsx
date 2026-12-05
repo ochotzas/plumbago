@@ -87,10 +87,34 @@ export function CodeBlock({ code, language = "tsx", fileName, collapsible = fals
   )
 }
 
+function copyWithSelection(text: string) {
+  const field = document.createElement("textarea")
+  field.value = text
+  field.setAttribute("readonly", "")
+  field.style.position = "fixed"
+  field.style.opacity = "0"
+  field.style.fontSize = "16px"
+  document.body.append(field)
+  field.select()
+  field.setSelectionRange(0, text.length)
+  const copied = document.execCommand("copy")
+  field.remove()
+  return copied
+}
+
+export async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    return copyWithSelection(text)
+  }
+}
+
 export function CopyButton({ text, label = "Copy code" }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false)
   const copy = async () => {
-    await navigator.clipboard.writeText(text).catch(() => undefined)
+    if (!(await copyText(text))) return
     setCopied(true)
     window.setTimeout(() => setCopied(false), 1600)
   }

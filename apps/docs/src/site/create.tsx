@@ -32,7 +32,7 @@ import {
   type ToneOption,
   tones,
 } from "../../../../packages/cli/src/presets.ts"
-import { CodeBlock } from "./code-block.tsx"
+import { CodeBlock, copyText } from "./code-block.tsx"
 import { CreatePreview } from "./create-preview.tsx"
 import { createItem } from "./nav.ts"
 
@@ -554,7 +554,7 @@ function PresetBar({
   useEffect(() => () => clearTimeout(timer.current), [])
 
   const copy = async () => {
-    await navigator.clipboard.writeText(`npx plumbago init --preset ${code}`).catch(() => undefined)
+    if (!(await copyText(`npx plumbago init --preset ${code}`))) return
     setCopied(true)
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setCopied(false), 1600)
