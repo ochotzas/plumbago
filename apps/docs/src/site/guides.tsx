@@ -261,6 +261,18 @@ const commands = [
     body: `Shows every component with its description. There are ${components.length} right now.`,
     options: [],
   },
+  {
+    id: "skill",
+    command: "npx plumbago skill",
+    body: "Adds the Plumbago skill for Claude Code to .claude/skills/plumbago, so Claude adds and styles components the Plumbago way. See Use with AI.",
+    options: [{ flag: "--overwrite", body: "Replace a skill you've changed with the latest one." }],
+  },
+  {
+    id: "mcp",
+    command: "npx -y plumbago@latest mcp",
+    body: "Runs the MCP server that agents connect to, with tools to list, view and add components. You add it to your agent once; see Use with AI.",
+    options: [],
+  },
 ]
 
 const sharedOptions = [

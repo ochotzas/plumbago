@@ -5,6 +5,8 @@ import { add } from "./commands/add.ts"
 import { apply } from "./commands/apply.ts"
 import { init } from "./commands/init.ts"
 import { list } from "./commands/list.ts"
+import { mcp } from "./commands/mcp.ts"
+import { skill } from "./commands/skill.ts"
 import { bold, CliError, dim, say } from "./output.ts"
 
 const help = `${bold("plumbago")} ${dim(manifest.version)}
@@ -15,13 +17,15 @@ ${bold("Usage")}
   npx plumbago apply <preset>    Restyle the theme with a preset code from the Create page
   npx plumbago add <names...>    Add components, with what they depend on
   npx plumbago list              Show every component
+  npx plumbago skill             Add the Plumbago skill for Claude Code to this project
+  npx plumbago mcp               Run the MCP server that agents connect to
 
 ${bold("Options")}
   --cwd <path>        Project root (default: current folder)
   --css <path>        Your Tailwind CSS file, for init
   --preset <code>     Start from a preset code made on the Create page, for init
   --registry <url>    Read components from another registry (URL or folder)
-  --overwrite         Replace files you've changed (add)
+  --overwrite         Replace files you've changed (add, skill)
   --force             Set up again over an existing plumbago.json (init)
   --no-install        Print the packages to install instead of installing them
   -h, --help          Show this help
@@ -55,5 +59,7 @@ export async function run(argv: string[]) {
   }
   if (command === "apply") return apply(rest[0] ?? values.preset, { cwd })
   if (command === "list") return list({ cwd, registry: values.registry })
+  if (command === "skill") return skill({ cwd, overwrite: values.overwrite })
+  if (command === "mcp") return mcp({ cwd, registry: values.registry })
   throw new CliError(`Unknown command "${command}". Run "npx plumbago --help".`)
 }

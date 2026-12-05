@@ -3,6 +3,7 @@ import type { ComponentType } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import TurndownService from "turndown"
 import cliPackage from "../../../../packages/cli/package.json"
+import { AiPage } from "../site/ai.tsx"
 import { ChangelogPage } from "../site/changelog.tsx"
 import { components, type DocsComponent, loadComponent } from "../site/content.ts"
 import { CliPage, InstallationPage, ThemingPage } from "../site/guides.tsx"
@@ -111,7 +112,7 @@ function componentMarkdown(component: DocsComponent, withSource: boolean) {
 const componentList = () => components.map((component) => `- [${component.title}](${markdownUrl(component.path)}): ${component.description}`).join("\n")
 
 const guideList = () =>
-  ["/installation", "/theming", "/cli", "/create"]
+  ["/installation", "/theming", "/cli", "/create", "/ai"]
     .map((path) => `- [${headOf(path).title.replace(/ · Plumbago$/, "")}](${markdownUrl(path)}): ${headOf(path).description}`)
     .join("\n")
 
@@ -121,6 +122,7 @@ const facts = `- Requires React 19, Tailwind CSS v4 and TypeScript, such as a ne
 - Set up a project with \`npx plumbago init\`, then add components with \`npx plumbago add <name>\`. They land in \`components/ui\`, and the \`cn\` helper in \`lib\`.
 - Import them as \`@/components/ui/<name>\`. Named exports only; every component accepts \`className\`.
 - Colors, type, corners and motion are CSS variables (\`--pb-*\`) mapped to Tailwind utilities such as \`bg-surface\`, \`text-ink\`, \`rounded-lg\` and \`ease-spring\`.
+- Agents can also use the Claude Code skill (\`npx plumbago skill\`) or the MCP server (\`npx -y plumbago@latest mcp\`), described in ${markdownUrl("/ai")}.
 - The latest CLI version is ${cliPackage.version}. The source is at https://github.com/ochotzas/plumbago.`
 
 function homeMarkdown() {
@@ -167,6 +169,7 @@ export async function markdownPages(): Promise<MarkdownPage[]> {
     ["/installation", () => guideMarkdown("/installation", InstallationPage)],
     ["/theming", () => guideMarkdown("/theming", ThemingPage)],
     ["/cli", () => guideMarkdown("/cli", CliPage)],
+    ["/ai", () => guideMarkdown("/ai", AiPage)],
     ["/create", createMarkdown],
     ["/changelog", () => guideMarkdown("/changelog", ChangelogPage)],
     ["/privacy", () => guideMarkdown("/privacy", PrivacyPage)],

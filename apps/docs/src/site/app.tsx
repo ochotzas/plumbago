@@ -1,4 +1,5 @@
 import { useEffect } from "react"
+import { AiPage } from "./ai.tsx"
 import { ChangelogPage } from "./changelog.tsx"
 import { ComponentPage } from "./component-page.tsx"
 import { componentNamed, loadComponent } from "./content.ts"
@@ -19,6 +20,7 @@ const guidePages: Record<GuidePath, () => React.JSX.Element> = {
   "/theming": ThemingPage,
   "/create": CreatePage,
   "/cli": CliPage,
+  "/ai": AiPage,
   "/changelog": ChangelogPage,
   "/privacy": PrivacyPage,
 }
