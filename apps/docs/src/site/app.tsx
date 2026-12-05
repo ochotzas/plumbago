@@ -7,6 +7,7 @@ import { CliPage, InstallationPage, ThemingPage } from "./guides.tsx"
 import { HomePage } from "./home.tsx"
 import { Layout } from "./layout.tsx"
 import { NotFoundPage } from "./not-found.tsx"
+import { applyHead, pageHead } from "./page-head.ts"
 import type { GuidePath } from "./page-paths.ts"
 import { PrivacyPage } from "./privacy.tsx"
 import { setPagePreparer, usePath } from "./router.tsx"
@@ -30,6 +31,7 @@ setPagePreparer(async (path) => {
 export function App() {
   const path = usePath()
   useEffect(() => startSmoothScroll(), [])
+  useEffect(() => applyHead(pageHead(path, componentNamed)), [path])
   return (
     <Layout>
       <div data-page="">
