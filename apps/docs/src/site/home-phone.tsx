@@ -98,7 +98,7 @@ function SheetPanel({ open, onOpenChange, post }: { open: boolean; onOpenChange:
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
-        className={`absolute inset-x-0 bottom-0 z-30 flex h-[54%] cursor-grab touch-none flex-col rounded-t-xl bg-bg pb-8 shadow-float after:absolute after:inset-x-0 after:top-full after:h-24 after:bg-bg transition-[translate,opacity] duration-spring ease-spring select-none active:cursor-grabbing ${
+        className={`absolute inset-x-0 -bottom-24 z-30 flex h-[calc(54%+6rem)] cursor-grab touch-none flex-col rounded-t-xl bg-bg pb-32 shadow-float transition-[translate,opacity] duration-spring ease-spring select-none active:cursor-grabbing ${
           open ? "translate-y-0" : "translate-y-[105%] motion-reduce:translate-y-0 motion-reduce:opacity-0"
         }`}
       >
