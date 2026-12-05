@@ -2,12 +2,29 @@
   "name": "plumbago",
   "version": "0.1.0",
   "description": "Add Plumbago components to your React + Tailwind project. Calm, graphite-toned, Apple-simple.",
+  "keywords": [
+    "react",
+    "components",
+    "tailwind",
+    "base-ui",
+    "design-system",
+    "cli"
+  ],
+  "homepage": "https://plumbago.ochotzas.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ochotzas/plumbago.git",
+    "directory": "packages/cli"
+  },
+  "license": "Apache-2.0",
+  "author": "Olger Chotza",
   "type": "module",
   "bin": {
     "plumbago": "dist/index.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "NOTICE"
   ],
   "engines": {
     "node": ">=20"
@@ -19,7 +36,5 @@
   "devDependencies": {
     "typescript": "^7.0.2",
     "@types/node": "^24.0.0"
-  },
-  "license": "Apache-2.0",
-  "author": "Olger Chotza"
+  }
 }
