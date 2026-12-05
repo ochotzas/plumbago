@@ -28,24 +28,28 @@ function FallbackMark({ className }: { className: string }) {
 export function HeroMark({ className = "" }: { className?: string }) {
   const hostRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [ready, setReady] = useState(false)
+  const [mode, setMode] = useState<"loading" | "ready" | "flat">("loading")
 
   useEffect(() => {
     const host = hostRef.current
     const canvas = canvasRef.current
-    if (!host || !canvas || reducedMotion()) return
+    if (!host || !canvas) return
+    if (reducedMotion()) {
+      setMode("flat")
+      return
+    }
     let cancelled = false
     let cleanup = () => {}
 
     const start = async () => {
-      const THREE = await import("three")
-      const { RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js")
+      const [THREE, { RoomEnvironment }] = await Promise.all([import("three"), import("three/addons/environments/RoomEnvironment.js")])
       if (cancelled) return
 
       let renderer: InstanceType<typeof THREE.WebGLRenderer>
       try {
         renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" })
       } catch {
+        setMode("flat")
         return
       }
       renderer.setClearColor(0x000000, 0)
@@ -135,7 +139,7 @@ export function HeroMark({ className = "" }: { className?: string }) {
       let turn = 0
       let last = performance.now()
       let frame = 0
-      let first = true
+      let framesDrawn = 0
 
       const render = (now: number) => {
         frame = requestAnimationFrame(render)
@@ -153,10 +157,8 @@ export function HeroMark({ className = "" }: { className?: string }) {
           prism.position.set(x * (1 + explode * 0.45), y * (1 + explode * 0.45), (index - 1) * explode * 1.1)
         })
         renderer.render(scene, camera)
-        if (first) {
-          first = false
-          setReady(true)
-        }
+        framesDrawn += 1
+        if (framesDrawn === 2) setMode("ready")
       }
 
       let visible = true
@@ -195,18 +197,22 @@ export function HeroMark({ className = "" }: { className?: string }) {
       }
     }
 
-    start()
+    start().catch(() => setMode("flat"))
     return () => {
       cancelled = true
       cleanup()
     }
   }, [])
 
-  const fade = "transition-[opacity,filter,translate] duration-spring ease-spring"
   return (
     <div ref={hostRef} aria-hidden="true" className={`relative ${className}`}>
-      <FallbackMark className={`absolute inset-0 m-auto size-3/5 fill-ink stroke-ink ${fade} ${ready ? "opacity-0 motion-safe:blur-[8px]" : ""}`} />
-      <canvas ref={canvasRef} className={`absolute inset-0 size-full ${fade} ${ready ? "" : "opacity-0 motion-safe:translate-y-1.5 motion-safe:blur-[8px]"}`} />
+      {mode === "flat" && (
+        <FallbackMark className="absolute inset-0 m-auto size-3/5 fill-ink stroke-ink transition-[opacity,filter,translate] duration-spring ease-spring starting:opacity-0 motion-safe:starting:translate-y-1.5 motion-safe:starting:blur-[8px]" />
+      )}
+      <canvas
+        ref={canvasRef}
+        className={`absolute inset-0 size-full transition-[opacity,filter,translate] duration-spring ease-spring ${mode === "ready" ? "" : "opacity-0 motion-safe:translate-y-1.5 motion-safe:blur-[8px]"}`}
+      />
     </div>
   )
 }

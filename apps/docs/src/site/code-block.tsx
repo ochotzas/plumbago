@@ -42,7 +42,10 @@ export function CodeBlock({ code, language = "tsx", fileName, collapsible = fals
             viewportRef={viewportRef}
             viewportClassName={collapsed ? "max-h-[340px] overflow-hidden!" : "max-h-[640px]"}
           >
-            <pre className={`m-0 py-4 pl-5 font-mono text-[13px]/[22px] text-ink ${fileName ? "pr-5" : "pr-2"}`}>
+            <pre
+              data-language={language === "shell" ? "sh" : language}
+              className={`m-0 py-4 pl-5 font-mono text-[13px]/[22px] text-ink ${fileName ? "pr-5" : "pr-2"}`}
+            >
               <code className={language === "shell" ? "before:mr-3 before:text-ink-3 before:content-['$']" : undefined}>
                 {tokens.map((token) => (
                   <span key={token.offset} className={token.className}>
