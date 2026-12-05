@@ -338,7 +338,7 @@ export function Story() {
             </div>
           </div>
         </div>
-        <div className="grid h-[168px] w-full shrink-0 items-start px-gutter lg:hidden">
+        <div className="grid h-[168px] w-full shrink-0 items-start lg:hidden">
           {steps.map((item, index) => (
             <Caption key={item.title} step={item} index={index} active={step} accent={accent} onAccent={setAccent} />
           ))}
