@@ -151,7 +151,7 @@ function Terminal({ playback }: { playback: ReturnType<typeof useSessionPlayback
             <span
               key={lineKey(line)}
               aria-hidden={index >= playback.shown || undefined}
-              className={`block transition-[opacity,filter,translate] ${
+              className={`block transition-[opacity,filter,translate] ${line.kind === "note" || line.kind === "done" ? "max-sm:hidden" : ""} ${
                 index < playback.shown ? "duration-spring ease-spring" : "opacity-0 duration-base ease-in motion-safe:-translate-y-0.5 motion-safe:blur-[3px]"
               }`}
             >
@@ -166,7 +166,7 @@ function Terminal({ playback }: { playback: ReturnType<typeof useSessionPlayback
 
 function StepList({ activeStep }: { activeStep: number }) {
   return (
-    <ol className="flex flex-col gap-5">
+    <ol className="flex flex-col gap-5 max-sm:hidden">
       {steps.map((step, index) => {
         const reached = index <= activeStep
         return (
@@ -192,18 +192,20 @@ function StepList({ activeStep }: { activeStep: number }) {
 export function GetStarted() {
   const playback = useSessionPlayback()
   return (
-    <section aria-labelledby="get-started" className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-14 lg:gap-20">
-      <div className="grid min-w-0 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-8">
+    <section aria-labelledby="get-started" className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-10 sm:gap-14 lg:gap-20">
+      <div className="grid min-w-0 gap-6 sm:gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-8">
         <div className="flex flex-col gap-3 lg:col-start-1 lg:row-start-1">
           <h2 id="get-started" className="text-title1 font-bold text-balance">
             Two commands, then it’s your code
           </h2>
-          <p className="max-w-read text-headline font-normal text-ink-2 text-pretty">It works the way shadcn/ui does: you copy the source in and own it.</p>
+          <p className="max-w-read text-body text-ink-2 text-pretty sm:text-headline sm:font-normal">
+            It works the way shadcn/ui does: you copy the source in and own it.
+          </p>
         </div>
         <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
           <Terminal playback={playback} />
         </div>
-        <div className="flex min-w-0 flex-col gap-8 lg:col-start-1 lg:row-start-2">
+        <div className="flex min-w-0 flex-col gap-6 sm:gap-8 lg:col-start-1 lg:row-start-2">
           <StepList activeStep={playback.activeStep} />
           <div className="grid gap-3 sm:flex">
             <Button size="lg" nativeButton={false} render={<Link href="/installation" />}>
@@ -215,15 +217,18 @@ export function GetStarted() {
           </div>
         </div>
       </div>
-      <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid max-sm:on-surface max-sm:rounded-lg max-sm:bg-surface max-sm:px-4 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-8 lg:grid-cols-3">
         {benefits.map((item) => (
-          <li key={item.title} className="flex gap-3.5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-ink-2">
+          <li
+            key={item.title}
+            className="flex min-w-0 items-center gap-3 max-sm:min-h-12 max-sm:border-line max-sm:py-2 max-sm:not-last:border-b sm:items-start sm:gap-3.5"
+          >
+            <span className="grid size-7 shrink-0 place-items-center text-ink-2 sm:size-9 sm:rounded-full sm:bg-surface">
               <item.icon className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
             </span>
-            <div className="flex min-w-0 flex-col gap-1 pt-1.5">
-              <h3 className="text-body font-semibold">{item.title}</h3>
-              <p className="text-footnote text-ink-2 text-pretty">{item.body}</p>
+            <div className="flex min-w-0 flex-col gap-1 sm:pt-1.5">
+              <h3 className="text-body font-semibold max-sm:font-medium">{item.title}</h3>
+              <p className="text-footnote text-ink-2 text-pretty max-sm:hidden">{item.body}</p>
             </div>
           </li>
         ))}
