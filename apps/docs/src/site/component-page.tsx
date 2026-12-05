@@ -1,7 +1,7 @@
 import { SegmentedControlItem, SegmentedControlList, SegmentedControlPanel, SegmentedControlPanels, SegmentedControlRoot } from "@plumbago/ui/segmented-control"
 import { Skeleton } from "@plumbago/ui/skeleton"
 import { ArrowUpRight } from "lucide-react"
-import { type ReactNode, type RefObject, Suspense, use, useLayoutEffect, useRef, useState } from "react"
+import { type ReactNode, type RefObject, Suspense, use, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { CodeBlock } from "./code-block.tsx"
 import { type ComponentSummary, componentNamed, type DocsComponent, type Example, loadComponent } from "./content.ts"
 import { DocPage, Prose, Section, type TocItem, useScrollToHash } from "./doc-page.tsx"
@@ -120,6 +120,17 @@ function usePairedFrameHeights(gridRef: RefObject<HTMLDivElement | null>) {
 function ExampleView({ example, size = "regular" }: { example: Example; size?: "regular" | "large" }) {
   const frame = size === "large" ? "min-h-[240px] sm:min-h-[360px] sm:p-12" : "min-h-[180px] sm:min-h-[max(240px,var(--pair-content,0px))] sm:p-10"
   const [view, setView] = useState("preview")
+  const frameRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const frame = frameRef.current
+    if (!frame) return
+    const keepDemoLinksInPlace = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest("a[href]") : null
+      if (link && !/^(https?:|mailto:)/.test(link.getAttribute("href") ?? "")) event.preventDefault()
+    }
+    frame.addEventListener("click", keepDemoLinksInPlace, true)
+    return () => frame.removeEventListener("click", keepDemoLinksInPlace, true)
+  }, [])
   return (
     <SegmentedControlRoot defaultValue="preview" onValueChange={(value) => setView(String(value))} className="min-w-0 flex-1 gap-3">
       <SegmentedControlList aria-label={`${example.title} view`} className="w-fit">
@@ -134,6 +145,7 @@ function ExampleView({ example, size = "regular" }: { example: Example; size?: "
         <SegmentedControlPanels>
           <SegmentedControlPanel value="preview" keepMounted className="flex flex-1 flex-col data-hidden:hidden">
             <div
+              ref={frameRef}
               data-example-frame
               className={`on-bg flex min-w-0 flex-1 items-center justify-center rounded-lg bg-bg p-5 ring-1 ring-line ring-inset ${frame}`}
             >

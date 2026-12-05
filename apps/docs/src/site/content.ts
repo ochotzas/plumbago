@@ -92,6 +92,8 @@ function summaryFrom(metaPath: string, meta: Meta): ComponentSummary {
   }
 }
 
+const baseUiUtilities = new Set(["merge-props", "use-render", "csp-provider", "direction-provider"])
+
 async function loadDetails(summary: ComponentSummary): Promise<DocsComponent> {
   const [source, loadedExamples] = await Promise.all([
     sources[`../../../../registry/ui/${summary.name}.tsx`]?.() ?? Promise.resolve(""),
@@ -106,7 +108,7 @@ async function loadDetails(summary: ComponentSummary): Promise<DocsComponent> {
     registryDependencies: [...new Set(imports.filter((specifier) => specifier.startsWith("@plumbago/")).map(fileNameOf))],
     baseUiParts: [...new Set(external.filter((specifier) => specifier.startsWith("@base-ui/react/")).map(fileNameOf))].map((part) => ({
       name: titleOf(part),
-      href: `https://base-ui.com/react/components/${part}`,
+      href: `https://base-ui.com/react/${baseUiUtilities.has(part) ? "utils" : "components"}/${part}`,
     })),
     loadedExamples,
   }
